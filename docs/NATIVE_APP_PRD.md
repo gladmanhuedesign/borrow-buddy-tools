@@ -426,3 +426,12 @@ Projects is a main navigation destination.
 
 ### Out of scope for Phase 1
 Ask the group, Request all, starting a project from a tool page, sharing projects with groups, materials lists.
+## Stand-in photos for tools without a photo
+
+Same rule as the web app; the native app must use the same stand-in images.
+
+- Which photo to show, everywhere a tool photo appears (tiles, lists, tool page, request page): the tool's own `image_url` if set; otherwise the stand-in of its `tool_type` if `tool_types.stock_image_path` is set; otherwise the grey "No photo yet" tile. Tools with no `tool_type` always get the grey tile. No "example" label on the photo.
+- Loading the stand-in: read `slug, label, stock_image_path` from `tool_types`, then create signed URLs for the paths in the private storage bucket `tool-type-images` (one batch call, e.g. `createSignedUrls(paths, 604800)`). The path is `<slug>.webp`. Cache the signed URLs and refresh them when they expire.
+- Lazy generation: when a photo-less tool is on screen and its type has no `stock_image_path`, call the edge function `generate-tool-type-image` with `{ "tool_type": "<slug>" }` once per type per app session. On `{ status: "ready" }` reload the tool type list; on `{ status: "busy" }` reload it after about 45 seconds; on any error keep the grey tile and do not retry in that session. Never generate images on the device.
+- Owner nudge: on the owner's own tool page and on their My Tools tile, while the tool has no photo of its own, show an "Add your own photo" button that opens Edit tool. Only the owner sees it.
+- Uploading a photo sets `tools.image_url`, which replaces the stand-in immediately.

@@ -805,3 +805,40 @@ Enforced in the database, so it applies to every screen, direct link and client.
 **Indexes**: `group_members(user_id)`, `tool_requests(requester_id, tool_id)`; `tool_group_visibility(tool_id, group_id)` is already unique.
 
 **Checks**: `supabase/tests/tool_visibility.sql` runs the scenarios as each person against temporary rows and rolls everything back.
+
+## Stand-in photos for tools without a photo
+
+A tool with no photo of its own (`tools.image_url` empty) shows a typical photo of its tool type. There is one stand-in per tool type, generated once by AI and reused for every tool of that type. A real photo always wins. Tools with no `tool_type` keep the "No photo yet" tile.
+
+### tool_types (new columns)
+
+| Column | Type | Nullable | Default | Description |
+|--------|------|----------|---------|-------------|
+| stock_image_path | text | YES | - | Path of the stand-in photo in the `tool-type-images` bucket (e.g. `claw_hammer.webp`). Empty until one is ready |
+| stock_image_status | text | NO | 'none' | `none`, `generating`, `ready` or `failed` |
+| stock_image_started_at | timestamptz | YES | - | When the current generation was claimed |
+| stock_image_attempts | integer | NO | 0 | Attempts so far; generation stops after 3 |
+
+Signed-in users can only read `tool_types`. Only the backend writes these columns.
+
+### stock_image_requests
+
+Log of stand-in photos triggered from the app, used only for the request limit (5 per user per hour, 30 per day in total). Columns: `id`, `user_id`, `tool_type` (references `tool_types.slug`), `created_at`. RLS is on with no policies: not readable or writable from any client.
+
+### Functions (backend only, not callable from clients)
+
+- `claim_stock_image(p_slug)` → boolean. Atomically claims a type for generation. True only when the type exists, has no stand-in, has had fewer than 3 attempts and is not already being generated (a claim older than 10 minutes counts as abandoned). This is the duplicate guard.
+- `finish_stock_image(p_slug, p_outcome, p_path)`. Ends a claim: `ready` (stores the path), `failed` (keeps the attempt) or `released` (gives the attempt back, used when the AI service is out of credits or throttled).
+
+### Storage bucket: tool-type-images (private)
+
+- One file per type: `<slug>.webp`, 1024×768, about 60 KB.
+- Signed-in users can read (via signed URLs); nobody can upload, replace or delete from a client. Only the backend writes.
+- Private because the workspace does not allow new public buckets.
+
+### Edge function: generate-tool-type-image
+
+- `POST { "tool_type": "<slug>" }` with the user's token. Returns `{ status: "ready", path }` when the stand-in exists or was just made, `{ status: "busy" }` when another request is making it (or it gave up after 3 attempts).
+- Refuses unless: the caller is signed in (401); the slug exists (404); the caller can see at least one tool of that type without a photo, under the normal visibility rule (403); the caller is under the request limit (429).
+- A second entrance for the one-off backfill uses the `x-backfill-key` header (secret `STOCK_IMAGE_BACKFILL_KEY`); it skips the per-user checks but keeps the claim guard.
+- Checks: `supabase/tests/stock_image_claim.sql`.

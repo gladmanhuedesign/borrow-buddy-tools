@@ -12,6 +12,10 @@
 - Who can see a tool is decided only by `tool_shared_groups` in the database (used by the `tools` read policy, request creation, `get_group_tools`, `get_tool_visible_groups` and project matching); screens never filter by hide settings themselves. Why: hide settings are readable only by the owner, and one rule must cover web, native and direct links.
 - Database rule checks live in `supabase/tests/*.sql` as self-rolling-back scripts.
 
+## Tool photos
+- Screens get a tool's photo only through `useToolPhotos` (rule in `supabase/functions/_shared/stockImage.ts`, re-exported from `src/utils/toolPhoto.ts`); never read `image_url` straight into an image. Why: a tool without its own photo shows its tool type's stand-in, and that rule must be the same on every screen.
+- Stand-in photos are made only by the `generate-tool-type-image` edge function, one per tool type, guarded by `claim_stock_image`; never per tool and never from the browser. Why: one generation per type keeps cost bounded.
+
 ## Styling
 - Colours, shadows and radii come from the theme tokens in `src/index.css` / `tailwind.config.ts` (including status tokens `brand`, `danger`, `warning` and their `-soft` backgrounds); components never use raw colour utilities. Why: one visual style across the app.
 - Signed-in pages get their title from the shared header: set it with `usePageHeader` (`src/components/layout/page-header-context.ts`) instead of rendering an `<h1>`; `Layout` supplies a per-route default. Why: one header component, one `<h1>` per page.
