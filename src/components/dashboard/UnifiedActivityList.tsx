@@ -1,7 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
@@ -12,6 +11,7 @@ import { ArrowDownLeft, ArrowUpRight, Clock, MessageCircle } from "lucide-react"
 import { Skeleton } from "@/components/ui/skeleton";
 import { UserAvatar } from "@/components/ui/user-avatar";
 import { PhotoTile } from "@/components/tools/PhotoTile";
+import { activityHeadline, sortByUrgency } from "@/utils/activityOrder";
 
 type ActivityType = "borrowing" | "lending" | "pending_to_me" | "pending_from_me";
 
@@ -335,19 +335,17 @@ export const UnifiedActivityList = () => {
   };
 
   const shell = (content: React.ReactNode) => (
-    <Card>
-      <CardHeader>
-        <CardTitle className="text-xl font-bold">My Activity</CardTitle>
-      </CardHeader>
-      <CardContent>{content}</CardContent>
-    </Card>
+    <section aria-labelledby="who-has-what" className="space-y-4">
+      <h2 id="who-has-what" className="text-[22px] font-extrabold leading-tight">Who has what</h2>
+      {content}
+    </section>
   );
 
   if (isLoading) {
     return shell(
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-        {[1, 2, 3].map((i) => (
-          <div key={i} className="flex h-[300px] flex-col justify-end rounded-3xl bg-secondary p-3">
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-3 md:auto-rows-[200px]" aria-busy="true">
+        {["min-h-[280px] md:col-span-2 md:row-span-2", "min-h-[300px] md:min-h-0", "min-h-[300px] md:min-h-0"].map((size, i) => (
+          <div key={i} className={cn("flex animate-pulse flex-col justify-end rounded-3xl bg-secondary p-3", size)}>
             <div className="space-y-2 rounded-[18px] bg-card p-3.5">
               <Skeleton className="h-4 w-3/4" />
               <Skeleton className="h-3 w-1/2" />
@@ -360,113 +358,178 @@ export const UnifiedActivityList = () => {
 
   if (activities.length === 0) {
     return shell(
-      <p className="text-muted-foreground text-center py-10">No active borrowing, lending, or pending requests</p>
+      <p className="py-10 text-center text-muted-foreground">No active borrowing, lending, or pending requests</p>
     );
   }
 
-  return shell(
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-      {activities.map((activity) => {
-        const badgeInfo = getActivityBadge(activity.type);
-        const BadgeIcon = badgeInfo.icon;
-        const busy = processingId === activity.id;
+  const renderActions = (activity: ActivityItem) => {
+    const busy = processingId === activity.id;
+    if (activity.type === 'pending_to_me') {
+      return (
+        <>
+          <Button size="sm" onClick={() => handleAction(activity.id, 'approve')} disabled={busy}>
+            Approve
+          </Button>
+          <Button size="sm" variant="secondary" onClick={() => handleAction(activity.id, 'deny')} disabled={busy}>
+            Deny
+          </Button>
+        </>
+      );
+    }
+    if (activity.type === 'pending_from_me') {
+      return (
+        <Button size="sm" variant="secondary" onClick={() => handleAction(activity.id, 'cancel')} disabled={busy}>
+          Cancel Request
+        </Button>
+      );
+    }
+    if (activity.type === 'borrowing' && activity.status === 'approved') {
+      return (
+        <Button size="sm" onClick={() => handleAction(activity.id, 'confirm_pickup')} disabled={busy}>
+          Confirm Pickup
+        </Button>
+      );
+    }
+    if (activity.type === 'borrowing' && (activity.status === 'picked_up' || activity.status === 'overdue')) {
+      return (
+        <Button size="sm" onClick={() => handleAction(activity.id, 'initiate_return')} disabled={busy}>
+          Initiate Return
+        </Button>
+      );
+    }
+    if (activity.type === 'lending' && activity.status === 'return_pending') {
+      return (
+        <Button size="sm" onClick={() => handleAction(activity.id, 'confirm_return')} disabled={busy}>
+          Confirm Return
+        </Button>
+      );
+    }
+    return null;
+  };
 
-        let actions: React.ReactNode = null;
-        if (activity.type === 'pending_to_me') {
-          actions = (
-            <>
-              <Button size="sm" onClick={() => handleAction(activity.id, 'approve')} disabled={busy}>
-                Approve
-              </Button>
-              <Button size="sm" variant="secondary" onClick={() => handleAction(activity.id, 'deny')} disabled={busy}>
-                Deny
-              </Button>
-            </>
-          );
-        } else if (activity.type === 'pending_from_me') {
-          actions = (
-            <Button size="sm" variant="secondary" onClick={() => handleAction(activity.id, 'cancel')} disabled={busy}>
-              Cancel Request
-            </Button>
-          );
-        } else if (activity.type === 'borrowing' && activity.status === 'approved') {
-          actions = (
-            <Button size="sm" onClick={() => handleAction(activity.id, 'confirm_pickup')} disabled={busy}>
-              Confirm Pickup
-            </Button>
-          );
-        } else if (activity.type === 'borrowing' && (activity.status === 'picked_up' || activity.status === 'overdue')) {
-          actions = (
-            <Button size="sm" onClick={() => handleAction(activity.id, 'initiate_return')} disabled={busy}>
-              Initiate Return
-            </Button>
-          );
-        } else if (activity.type === 'lending' && activity.status === 'return_pending') {
-          actions = (
-            <Button size="sm" onClick={() => handleAction(activity.id, 'confirm_return')} disabled={busy}>
-              Confirm Return
-            </Button>
-          );
+  const personLine = (activity: ActivityItem) =>
+    activity.type === 'borrowing' ? `from ${activity.other_party_name}` :
+    activity.type === 'lending' ? `to ${activity.other_party_name}` :
+    `by ${activity.other_party_name}`;
+
+  const dueLine = (activity: ActivityItem) =>
+    activity.end_date && (
+      <div
+        className={cn(
+          "flex items-center text-sm",
+          activity.isOverdue ? "font-semibold text-danger" : "text-muted-foreground",
+        )}
+      >
+        <Clock className="h-3.5 w-3.5 mr-1.5" />
+        Due: {format(new Date(activity.end_date), "MMM d, yyyy")}
+      </div>
+    );
+
+  const fullDetails = (activity: ActivityItem, className?: string) => (
+    <div className={cn("space-y-1.5", className)}>
+      <div className="flex items-center gap-2 text-sm text-muted-foreground">
+        <UserAvatar
+          displayName={activity.other_party_name}
+          avatarUrl={activity.other_party_avatar}
+          size="sm"
+        />
+        <span className="truncate">{personLine(activity)}</span>
+      </div>
+      {dueLine(activity)}
+    </div>
+  );
+
+  const renderTile = (activity: ActivityItem, size: "normal" | "large" | "small", className?: string) => {
+    const badgeInfo = getActivityBadge(activity.type);
+    const BadgeIcon = badgeInfo.icon;
+
+    return (
+      <PhotoTile
+        key={activity.id}
+        size={size}
+        className={className}
+        to={`/requests/${activity.id}`}
+        title={size === "large" ? activityHeadline(activity) : activity.tool_name}
+        imageUrl={activity.tool_image}
+        leading={
+          size === "large" ? (
+            <UserAvatar
+              displayName={activity.other_party_name}
+              avatarUrl={activity.other_party_avatar}
+              size="md"
+              className="self-start"
+            />
+          ) : undefined
         }
-
-        return (
-          <PhotoTile
-            key={activity.id}
-            to={`/requests/${activity.id}`}
-            title={activity.tool_name}
-            imageUrl={activity.tool_image}
-            topLeft={
-              <Badge variant="outline" className="flex items-center gap-1.5">
-                <BadgeIcon className="h-3 w-3" />
-                {badgeInfo.label}
+        topLeft={
+          <Badge variant="outline" className="flex items-center gap-1.5">
+            <BadgeIcon className="h-3 w-3" />
+            {badgeInfo.label}
+          </Badge>
+        }
+        topRight={
+          <>
+            {/* Show overdue OR status, not both */}
+            {activity.isOverdue ? (
+              <Badge variant="destructive">Overdue</Badge>
+            ) : (
+              <Badge variant={getStatusVariant(activity.status, false)}>
+                {getStatusLabel(activity.status)}
               </Badge>
-            }
-            topRight={
-              <>
-                {/* Show overdue OR status, not both */}
-                {activity.isOverdue ? (
-                  <Badge variant="destructive">Overdue</Badge>
-                ) : (
-                  <Badge variant={getStatusVariant(activity.status, false)}>
-                    {getStatusLabel(activity.status)}
-                  </Badge>
-                )}
-                {activity.unread_messages > 0 && (
-                  <Badge variant="default">
-                    <MessageCircle className="h-3 w-3 mr-1" />
-                    {activity.unread_messages}
-                  </Badge>
-                )}
-              </>
-            }
-            actions={actions}
-          >
-            <div className="flex items-center gap-2 text-sm text-muted-foreground">
-              <UserAvatar
-                displayName={activity.other_party_name}
-                avatarUrl={activity.other_party_avatar}
-                size="sm"
-              />
-              <span className="truncate">
-                {activity.type === 'borrowing' ? `from ${activity.other_party_name}` :
-                 activity.type === 'lending' ? `to ${activity.other_party_name}` :
-                 `by ${activity.other_party_name}`}
-              </span>
-            </div>
-            {activity.end_date && (
-              <div
-                className={cn(
-                  "flex items-center text-sm",
-                  activity.isOverdue ? "font-semibold text-danger" : "text-muted-foreground",
-                )}
-              >
-                <Clock className="h-3.5 w-3.5 mr-1.5" />
-                Due: {format(new Date(activity.end_date), "MMM d, yyyy")}
-              </div>
             )}
-          </PhotoTile>
-        );
-      })}
+            {activity.unread_messages > 0 && (
+              <Badge variant="default">
+                <MessageCircle className="h-3 w-3 mr-1" />
+                {activity.unread_messages}
+              </Badge>
+            )}
+          </>
+        }
+        actions={renderActions(activity)}
+      >
+        {size === "large" && dueLine(activity)}
+        {size === "normal" && fullDetails(activity)}
+        {size === "small" && (
+          <>
+            {/* Phones show the tile at normal size with the full details */}
+            {fullDetails(activity, "md:hidden")}
+            <p
+              className={cn(
+                "hidden truncate text-sm md:block",
+                activity.isOverdue ? "font-semibold text-danger" : "text-muted-foreground",
+              )}
+            >
+              {activity.end_date
+                ? `Due ${format(new Date(activity.end_date), "MMM d")} · ${personLine(activity)}`
+                : personLine(activity)}
+            </p>
+          </>
+        )}
+      </PhotoTile>
+    );
+  };
+
+  const [featured, ...others] = sortByUrgency(activities);
+  const side = others.slice(0, 2);
+  const rest = others.slice(2);
+
+  return shell(
+    <div className="space-y-5">
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-3 md:auto-rows-[minmax(200px,auto)]">
+        {renderTile(
+          featured,
+          "large",
+          cn("md:row-span-2", side.length === 0 ? "md:col-span-3" : "md:col-span-2"),
+        )}
+        {side.map((activity) =>
+          renderTile(activity, "small", side.length === 1 ? "md:row-span-2" : undefined),
+        )}
+      </div>
+      {rest.length > 0 && (
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+          {rest.map((activity) => renderTile(activity, "normal"))}
+        </div>
+      )}
     </div>
   );
 };
