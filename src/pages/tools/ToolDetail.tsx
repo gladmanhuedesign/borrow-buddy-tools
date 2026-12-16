@@ -7,8 +7,8 @@ import { toast } from "@/hooks/use-toast";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Tool } from "@/types";
-import { toolConditionLabels, toolStatusLabels, toolPowerSourceLabels } from "@/config/toolCategories";
-import { ArrowLeft, AlertCircle, Clock, Loader2, Zap, Battery, Fuel, Wrench, Wind, Trash2, ShieldAlert, ListChecks, Hammer, Sparkles } from "lucide-react";
+import { toolConditionLabels, toolStatusLabels } from "@/config/toolCategories";
+import { ArrowLeft, AlertCircle, Clock, Loader2, Trash2, ShieldAlert, ListChecks, Hammer, Sparkles } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { RequestToolDialog } from "@/components/tools/RequestToolDialog";
 import {
@@ -25,6 +25,7 @@ import {
 import { ToolHistory } from "@/components/tools/ToolHistory";
 import { ToolSection } from "@/components/tools/ToolSection";
 import { useToolTypes } from "@/hooks/useToolTypes";
+import { PowerSourceIcon } from "@/components/tools/PowerSourceIcon";
 
 interface ToolCategory {
   id: string;
@@ -214,20 +215,6 @@ const ToolDetail = () => {
   const category = categories.find(c => c.id === tool.categoryId);
 
 
-  // Helper function to get power source icon
-  const getPowerSourceIcon = (powerSource?: string) => {
-    if (!powerSource) return null;
-    switch (powerSource) {
-      case 'battery': return <Battery className="h-4 w-4" />;
-      case 'corded': return <Zap className="h-4 w-4" />;
-      case 'gas': return <Fuel className="h-4 w-4" />;
-      case 'manual': return <Wrench className="h-4 w-4" />;
-      case 'pneumatic': return <Wind className="h-4 w-4" />;
-      case 'hybrid': return <><Zap className="h-3 w-3" /><Battery className="h-3 w-3" /></>;
-      default: return null;
-    }
-  };
-
   return (
     <div className="space-y-6">
       <Button variant="ghost" size="sm" onClick={() => navigate('/tools')} className="-ml-2">
@@ -306,10 +293,7 @@ const ToolDetail = () => {
               {tool.powerSource && (
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">Power Source</span>
-                  <div className="flex items-center gap-2">
-                    {getPowerSourceIcon(tool.powerSource)}
-                    <span>{toolPowerSourceLabels[tool.powerSource as keyof typeof toolPowerSourceLabels] || tool.powerSource}</span>
-                  </div>
+                  <PowerSourceIcon source={tool.powerSource} showLabel />
                 </div>
               )}
               

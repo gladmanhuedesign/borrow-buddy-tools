@@ -10,10 +10,10 @@ import { useToast } from "@/hooks/use-toast";
 import { useState } from "react";
 import { format, isPast } from "date-fns";
 import { useNavigate } from "react-router-dom";
-import { toolPowerSourceLabels } from "@/config/toolCategories";
-import { Zap, MessageCircle } from "lucide-react";
+import { MessageCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { UserAvatar } from "@/components/ui/user-avatar";
+import { PowerSourceIcon } from "@/components/tools/PowerSourceIcon";
 
 const getStatusColor = (status: string, isOverdue: boolean) => {
   if (isOverdue) return "bg-red-100 text-red-800 border-red-200";
@@ -203,10 +203,7 @@ export const ActiveLendingList = () => {
                       <div className="flex gap-2 mb-1 text-xs text-muted-foreground">
                         {tool.brand && <span className="font-medium">{tool.brand}</span>}
                         {tool.power_source && (
-                          <span className="flex items-center gap-1">
-                            <Zap className="h-3 w-3" />
-                            {toolPowerSourceLabels[tool.power_source as keyof typeof toolPowerSourceLabels]}
-                          </span>
+                          <PowerSourceIcon source={tool.power_source} />
                         )}
                       </div>
                     )}

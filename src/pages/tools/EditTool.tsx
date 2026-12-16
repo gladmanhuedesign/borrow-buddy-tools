@@ -32,6 +32,7 @@ import {
 } from "@/components/ui/form";
 import { ToolCondition, toolConditionLabels, ToolPowerSource, toolPowerSourceLabels } from "@/config/toolCategories";
 import { supabase } from "@/integrations/supabase/client";
+import { PowerSourceIcon } from "@/components/tools/PowerSourceIcon";
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
 const ACCEPTED_IMAGE_TYPES = ["image/jpeg", "image/jpg", "image/png", "image/webp"];
@@ -535,7 +536,7 @@ const EditTool = () => {
 
           <Collapsible open={isSectionsOpen} onOpenChange={setIsSectionsOpen}>
             <CollapsibleTrigger asChild>
-              <Button variant="ghost" type="button" className="-ml-2 flex h-11 items-center gap-2 px-2">
+              <Button variant="ghost" type="button" className="-ml-2 flex h-auto min-h-11 max-w-full items-center justify-start gap-2 whitespace-normal px-2 py-2 text-left">
                 {isSectionsOpen ? (
                   <ChevronDown className="h-4 w-4" />
                 ) : (
@@ -682,7 +683,7 @@ const EditTool = () => {
                     <SelectContent>
                       {Object.entries(toolPowerSourceLabels).map(([value, label]) => (
                         <SelectItem key={value} value={value}>
-                          {label}
+                          <PowerSourceIcon source={value} showLabel />
                         </SelectItem>
                       ))}
                     </SelectContent>
@@ -697,7 +698,7 @@ const EditTool = () => {
           {groups.length > 0 && (
             <Collapsible open={isAdvancedOpen} onOpenChange={setIsAdvancedOpen}>
               <CollapsibleTrigger asChild>
-                <Button variant="ghost" type="button" className="-ml-2 flex h-11 items-center gap-2 px-2">
+                <Button variant="ghost" type="button" className="-ml-2 flex h-auto min-h-11 max-w-full items-center justify-start gap-2 whitespace-normal px-2 py-2 text-left">
                   {isAdvancedOpen ? (
                     <ChevronDown className="h-4 w-4" />
                   ) : (

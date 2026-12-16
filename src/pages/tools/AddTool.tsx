@@ -37,6 +37,7 @@ import { ToolDraft, ToolAISuggestion } from "@/types/toolDraft";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { arrayToBullets } from "@/utils/toolSections";
+import { PowerSourceIcon } from "@/components/tools/PowerSourceIcon";
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
 const ACCEPTED_IMAGE_TYPES = ["image/jpeg", "image/jpg", "image/png", "image/webp"];
@@ -978,7 +979,7 @@ const AddTool = () => {
 
           <Collapsible open={isSectionsOpen} onOpenChange={setIsSectionsOpen}>
             <CollapsibleTrigger asChild>
-              <Button variant="ghost" type="button" className="-ml-2 flex h-11 items-center gap-2 px-2">
+              <Button variant="ghost" type="button" className="-ml-2 flex h-auto min-h-11 max-w-full items-center justify-start gap-2 whitespace-normal px-2 py-2 text-left">
                 {isSectionsOpen ? (
                   <ChevronDown className="h-4 w-4" />
                 ) : (
@@ -1127,7 +1128,7 @@ const AddTool = () => {
                   <RadioGroup
                     onValueChange={field.onChange}
                     value={field.value}
-                    className="grid grid-cols-2 md:grid-cols-3 gap-2"
+                    className="grid grid-cols-1 gap-2 sm:grid-cols-2 md:grid-cols-3"
                   >
                     {Object.entries(toolPowerSourceLabels).map(([value, label]) => (
                       <div key={value} className="flex items-center space-x-2">
@@ -1140,7 +1141,7 @@ const AddTool = () => {
                           htmlFor={`power-${value}`}
                           className="flex-1 cursor-pointer flex min-h-11 items-center rounded-xl bg-secondary px-4 py-2 text-sm font-medium transition-colors hover:bg-muted-foreground/15 peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2 peer-data-[state=checked]:border-primary peer-data-[state=checked]:bg-primary peer-data-[state=checked]:text-primary-foreground text-center"
                         >
-                          {label}
+                          <PowerSourceIcon source={value} showLabel />
                         </label>
                       </div>
                     ))}
@@ -1155,7 +1156,7 @@ const AddTool = () => {
           {groups.length > 0 && (
             <Collapsible open={isAdvancedOpen} onOpenChange={setIsAdvancedOpen}>
               <CollapsibleTrigger asChild>
-                <Button variant="ghost" type="button" className="-ml-2 flex h-11 items-center gap-2 px-2">
+                <Button variant="ghost" type="button" className="-ml-2 flex h-auto min-h-11 max-w-full items-center justify-start gap-2 whitespace-normal px-2 py-2 text-left">
                   {isAdvancedOpen ? (
                     <ChevronDown className="h-4 w-4" />
                   ) : (

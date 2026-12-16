@@ -47,6 +47,7 @@ import {
 import { ArrowLeft, Share2, Users, Plus, Loader2 } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
+import { PowerSourceIcon } from "@/components/tools/PowerSourceIcon";
 
 const inviteFormSchema = z.object({
   email: z.string().email({
@@ -517,7 +518,7 @@ const GroupDetail = () => {
                           <div className="flex gap-2 text-sm text-white/95 drop-shadow-md">
                             {tool.brand && <span className="font-medium line-clamp-1">{tool.brand}</span>}
                             {tool.power_source && (
-                              <span className="line-clamp-1">Power: {tool.power_source}</span>
+                              <PowerSourceIcon source={tool.power_source} />
                             )}
                           </div>
                         )}

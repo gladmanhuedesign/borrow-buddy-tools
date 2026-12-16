@@ -2,16 +2,17 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { Plus, Zap } from "lucide-react";
+import { Plus } from "lucide-react";
 import { PhotoTile } from "@/components/tools/PhotoTile";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { toolStatusLabels, toolPowerSourceLabels } from "@/config/toolCategories";
+import { toolStatusLabels } from "@/config/toolCategories";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "@/components/ui/use-toast";
 import { UserAvatar } from "@/components/ui/user-avatar";
 import { useProfile } from "@/hooks/useProfile";
+import { PowerSourceIcon } from "@/components/tools/PowerSourceIcon";
 
 interface Tool {
   id: string;
@@ -111,6 +112,16 @@ const Tools = () => {
               to={`/tools/${tool.id}`}
               title={tool.name}
               imageUrl={tool.image_url}
+              leading={
+                <span title="Owned by you" className="shrink-0">
+                  <UserAvatar
+                    displayName={currentUser?.displayName || "You"}
+                    avatarUrl={profile?.avatar_url}
+                    size="md"
+                  />
+                  <span className="sr-only">Owned by you</span>
+                </span>
+              }
               topRight={
                 <Badge variant={
                   tool.status === 'available' ? 'success' :
@@ -122,25 +133,13 @@ const Tools = () => {
               }
             >
               {(tool.brand || tool.power_source) && (
-                <div className="flex flex-wrap gap-x-3 gap-y-1 text-sm text-muted-foreground">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
                   {tool.brand && <span className="font-medium">{tool.brand}</span>}
                   {tool.power_source && (
-                    <span className="flex items-center gap-1">
-                      <Zap className="h-3.5 w-3.5" />
-                      {toolPowerSourceLabels[tool.power_source as keyof typeof toolPowerSourceLabels]}
-                    </span>
+                    <PowerSourceIcon source={tool.power_source} />
                   )}
                 </div>
               )}
-              <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                <UserAvatar
-                  displayName={currentUser?.displayName || "You"}
-                  avatarUrl={profile?.avatar_url}
-                  size="sm"
-                  className="h-6 w-6 text-[10px]"
-                />
-                <span>Owned by you</span>
-              </div>
             </PhotoTile>
           ))}
         </div>
