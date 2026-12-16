@@ -1,5 +1,6 @@
 
 import { useQuery } from "@tanstack/react-query";
+import { useToolPhotos } from "@/hooks/useToolPhotos";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -17,6 +18,7 @@ type NewTool = {
   name: string;
   description: string;
   image_url: string | null;
+  tool_type: string | null;
   created_at: string;
   owner_name: string;
   owner_avatar_url: string | null;
@@ -59,7 +61,7 @@ export const NewToolsFeed = () => {
       // Get tools from group members (excluding current user's tools)
       const { data: toolsData, error: toolsError } = await supabase
         .from('tools')
-        .select('id, name, short_description, image_url, created_at, owner_id, brand, power_source')
+        .select('id, name, short_description, image_url, tool_type, created_at, owner_id, brand, power_source')
         .in('owner_id', memberIds)
         .gte('created_at', new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString())
         .order('created_at', { ascending: false })
@@ -107,6 +109,7 @@ export const NewToolsFeed = () => {
           name: tool.name,
           description: pickSummary(tool.short_description),
           image_url: tool.image_url,
+          tool_type: tool.tool_type,
           created_at: tool.created_at,
           owner_name: ownerData?.name || 'Unknown User',
           owner_avatar_url: ownerData?.avatar || null,
@@ -119,6 +122,10 @@ export const NewToolsFeed = () => {
     },
     enabled: !!currentUser?.id
   });
+
+  const { photoFor } = useToolPhotos(
+    newTools.map((t) => ({ imageUrl: t.image_url, toolType: t.tool_type })),
+  );
 
   if (isLoading) {
     return (
@@ -178,7 +185,11 @@ export const NewToolsFeed = () => {
             <div key={tool.id} className="flex items-center justify-between space-x-3 p-3 rounded-[18px] bg-muted/60 hover:bg-muted transition-colors">
               <div className="flex items-center space-x-3 flex-1">
                 <Avatar className="h-12 w-12">
-                  <AvatarImage src={tool.image_url || undefined} alt={tool.name} />
+                  <AvatarImage
+                    src={photoFor({ imageUrl: tool.image_url, toolType: tool.tool_type }).url || undefined}
+                    alt={tool.name}
+                    className="object-cover"
+                  />
                   <AvatarFallback>
                     <Hammer className="h-6 w-6" />
                   </AvatarFallback>

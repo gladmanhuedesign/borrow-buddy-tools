@@ -8,7 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Tool } from "@/types";
 import { toolConditionLabels, toolStatusLabels } from "@/config/toolCategories";
-import { ArrowLeft, AlertCircle, Clock, Loader2, Trash2, ShieldAlert, ListChecks, Hammer, Sparkles } from "lucide-react";
+import { ArrowLeft, AlertCircle, Clock, Loader2, Trash2, ShieldAlert, ListChecks, Hammer, Sparkles, Camera } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { RequestToolDialog } from "@/components/tools/RequestToolDialog";
 import {
@@ -25,6 +25,7 @@ import {
 import { ToolHistory } from "@/components/tools/ToolHistory";
 import { ToolSection } from "@/components/tools/ToolSection";
 import { useToolTypes } from "@/hooks/useToolTypes";
+import { useToolPhotos } from "@/hooks/useToolPhotos";
 import { PowerSourceIcon } from "@/components/tools/PowerSourceIcon";
 
 interface ToolCategory {
@@ -185,6 +186,10 @@ const ToolDetail = () => {
     }
   };
 
+  const photoSource = { imageUrl: tool?.imageUrl, toolType: toolTypeSlug };
+  const { photoFor } = useToolPhotos(tool ? [photoSource] : []);
+  const photo = photoFor(photoSource);
+
   usePageHeader({
     kicker: (tool && [tool.brand, labelFor(toolTypeSlug)].filter(Boolean).join(" · ")) || "Tool",
     title: tool?.name || (loading ? "Tool" : "This tool isn't available"),
@@ -223,14 +228,23 @@ const ToolDetail = () => {
 
       <div className="grid gap-6 md:grid-cols-2">
         <div>
-          {tool.imageUrl && (
+          {photo.url && (
             <div className="overflow-hidden rounded-card bg-secondary shadow-elevated">
               <img
-                src={tool.imageUrl}
-                alt={tool.name}
+                src={photo.url}
+                alt={photo.isStandIn ? `A typical ${labelFor(toolTypeSlug).toLowerCase()}` : tool.name}
                 className="aspect-[4/3] w-full object-cover"
               />
             </div>
+          )}
+          {isOwner && !tool.imageUrl && (
+            <Button
+              variant="secondary"
+              className={photo.url ? "mt-3 w-full sm:w-auto" : "w-full sm:w-auto"}
+              onClick={() => navigate(`/tools/${tool.id}/edit`)}
+            >
+              <Camera className="h-4 w-4" /> Add your own photo
+            </Button>
           )}
 
           <div className="mt-6 space-y-4">

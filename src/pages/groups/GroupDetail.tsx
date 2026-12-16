@@ -1,6 +1,7 @@
 
 import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
+import { useToolPhotos } from "@/hooks/useToolPhotos";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "@/contexts/AuthContext";
@@ -178,6 +179,7 @@ const GroupDetail = () => {
           name,
           status,
           image_url,
+          tool_type,
           brand,
           power_source,
           category_id,
@@ -192,6 +194,12 @@ const GroupDetail = () => {
     },
     enabled: !!id && !!currentUser && !!group,
   });
+
+  const { photoFor } = useToolPhotos(
+    tools.map((t: any) => ({ imageUrl: t.image_url, toolType: t.tool_type })),
+  );
+  const photoUrl = (t: { image_url: string | null; tool_type: string | null }) =>
+    photoFor({ imageUrl: t.image_url, toolType: t.tool_type }).url;
 
   // Ensure an invite code exists for this group
   const ensureInviteCode = async (groupId: string) => {
@@ -469,9 +477,9 @@ const GroupDetail = () => {
                 >
                   {/* Full Height Image Section */}
                   <div className="absolute inset-0 bg-background/5">
-                    {tool.image_url ? (
+                    {photoUrl(tool) ? (
                       <img
-                        src={tool.image_url}
+                        src={photoUrl(tool)!}
                         alt={tool.name}
                         className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
                       />

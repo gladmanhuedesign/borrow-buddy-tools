@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
+import { useToolPhotos } from "@/hooks/useToolPhotos";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { useAuth } from "@/contexts/AuthContext";
@@ -44,6 +45,7 @@ interface RequestDetail {
     name: string;
     short_description: string | null;
     image_url: string | null;
+    tool_type: string | null;
     brand: string | null;
     condition: string | null;
     status: string;
@@ -112,6 +114,7 @@ const RequestDetail = () => {
               name,
               short_description,
               image_url,
+              tool_type,
               brand,
               condition,
               status,
@@ -333,6 +336,10 @@ const RequestDetail = () => {
     await handleStatusUpdate('returned', returnNotes);
     setReturnNotes("");
   };
+
+  const toolPhotoSource = { imageUrl: request?.tools?.image_url, toolType: request?.tools?.tool_type };
+  const { photoFor } = useToolPhotos(request?.tools ? [toolPhotoSource] : []);
+  const toolPhoto = photoFor(toolPhotoSource);
 
   if (loading) {
     return (
@@ -599,10 +606,10 @@ const RequestDetail = () => {
               <CardTitle>Tool Information</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
-              {request.tools?.image_url && (
+              {toolPhoto.url && (
                 <div className="aspect-square rounded-lg overflow-hidden bg-muted">
                   <img 
-                    src={request.tools.image_url} 
+                    src={toolPhoto.url} 
                     alt={request.tools.name}
                     className="w-full h-full object-cover"
                   />

@@ -16,6 +16,7 @@ type SearchResult = {
   owner_avatar_url: string | null;
   status: string;
   image_url: string | null;
+  tool_type: string | null;
   owner_id: string;
   group_id: string;
   brand: string | null;
@@ -72,6 +73,7 @@ export const useToolSearch = (searchTerm: string, enabled: boolean = true) => {
           owner_id, 
           status, 
           image_url,
+          tool_type,
           brand,
           power_source,
           tool_categories(name)
@@ -119,6 +121,7 @@ export const useToolSearch = (searchTerm: string, enabled: boolean = true) => {
             owner_id, 
             status, 
             image_url,
+            tool_type,
             brand,
             power_source,
             tool_categories(name)
@@ -194,6 +197,7 @@ export const useToolSearch = (searchTerm: string, enabled: boolean = true) => {
           owner_avatar_url: ownerData?.avatar || null,
           status: tool.status,
           image_url: tool.image_url,
+          tool_type: tool.tool_type || null,
           owner_id: tool.owner_id,
           group_id: toolGroups[0]?.id || '',
           brand: tool.brand || null,

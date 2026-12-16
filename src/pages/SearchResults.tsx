@@ -9,6 +9,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToolSearch } from "@/hooks/useToolSearch";
+import { useToolPhotos } from "@/hooks/useToolPhotos";
 import { useFilterOptions } from "@/hooks/useFilterOptions";
 import { cn } from "@/lib/utils";
 import { UserAvatar } from "@/components/ui/user-avatar";
@@ -81,6 +82,12 @@ const SearchResults = () => {
       return true;
     });
   }, [searchResults, categoryFilter, groupFilter, statusFilter]);
+
+  const { photoFor } = useToolPhotos(
+    filteredResults.map((t) => ({ imageUrl: t.image_url, toolType: t.tool_type })),
+  );
+  const photoUrl = (t: { image_url: string | null; tool_type: string | null }) =>
+    photoFor({ imageUrl: t.image_url, toolType: t.tool_type }).url;
 
   const handleSearch = () => {
     if (searchTerm.trim()) {
@@ -222,9 +229,9 @@ const SearchResults = () => {
               >
                 {/* Full Height Image Section */}
                 <div className="absolute inset-0 bg-background/5">
-                  {tool.image_url ? (
+                  {photoUrl(tool) ? (
                     <img
-                      src={tool.image_url}
+                      src={photoUrl(tool)!}
                       alt={tool.name}
                       className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
                     />

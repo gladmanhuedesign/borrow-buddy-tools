@@ -1,8 +1,9 @@
 
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { useToolPhotos } from "@/hooks/useToolPhotos";
 import { Button } from "@/components/ui/button";
-import { Plus } from "lucide-react";
+import { Camera, Plus } from "lucide-react";
 import { PhotoTile } from "@/components/tools/PhotoTile";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -23,6 +24,7 @@ interface Tool {
   created_at: string;
   brand: string | null;
   power_source: string | null;
+  tool_type: string | null;
 }
 
 const Tools = () => {
@@ -31,6 +33,9 @@ const Tools = () => {
   const { profile } = useProfile();
   const [tools, setTools] = useState<Tool[]>([]);
   const [loading, setLoading] = useState(true);
+  const { photoFor } = useToolPhotos(
+    tools.map((t) => ({ imageUrl: t.image_url, toolType: t.tool_type })),
+  );
 
   useEffect(() => {
     const fetchUserTools = async () => {
@@ -111,7 +116,16 @@ const Tools = () => {
               key={tool.id}
               to={`/tools/${tool.id}`}
               title={tool.name}
-              imageUrl={tool.image_url}
+              imageUrl={photoFor({ imageUrl: tool.image_url, toolType: tool.tool_type }).url}
+              actions={
+                !tool.image_url ? (
+                  <Button asChild variant="secondary" size="sm" className="h-11">
+                    <Link to={`/tools/${tool.id}/edit`}>
+                      <Camera className="h-4 w-4" /> Add your own photo
+                    </Link>
+                  </Button>
+                ) : undefined
+              }
               leading={
                 <span title="Owned by you" className="shrink-0">
                   <UserAvatar

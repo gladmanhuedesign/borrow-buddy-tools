@@ -1,0 +1,1 @@
+DROP FUNCTION IF EXISTS public.can_request_stock_image(text);

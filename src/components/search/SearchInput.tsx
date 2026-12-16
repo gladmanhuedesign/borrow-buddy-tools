@@ -5,6 +5,7 @@ import { Search, Hammer } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useToolSearch } from "@/hooks/useToolSearch";
+import { useToolPhotos } from "@/hooks/useToolPhotos";
 import { cn } from "@/lib/utils";
 
 export const SearchInput = ({ onNavigate }: { onNavigate?: () => void } = {}) => {
@@ -21,6 +22,11 @@ export const SearchInput = ({ onNavigate }: { onNavigate?: () => void } = {}) =>
   );
 
   const topResults = searchResults.slice(0, 5);
+  const { photoFor } = useToolPhotos(
+    topResults.map((t) => ({ imageUrl: t.image_url, toolType: t.tool_type })),
+  );
+  const photoUrl = (t: { image_url: string | null; tool_type: string | null }) =>
+    photoFor({ imageUrl: t.image_url, toolType: t.tool_type }).url;
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -132,8 +138,8 @@ export const SearchInput = ({ onNavigate }: { onNavigate?: () => void } = {}) =>
                   )}
                 >
                   <div className="h-12 w-12 rounded-md overflow-hidden bg-muted flex-shrink-0">
-                    {tool.image_url ? (
-                      <img src={tool.image_url} alt={tool.name} className="w-full h-full object-cover" />
+                    {photoUrl(tool) ? (
+                      <img src={photoUrl(tool)!} alt={tool.name} className="w-full h-full object-cover" />
                     ) : (
                       <div className="w-full h-full flex items-center justify-center">
                         <Hammer className="h-6 w-6 text-muted-foreground" />

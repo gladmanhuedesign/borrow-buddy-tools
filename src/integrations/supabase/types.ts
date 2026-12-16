@@ -354,6 +354,36 @@ export type Database = {
           },
         ]
       }
+      stock_image_requests: {
+        Row: {
+          created_at: string
+          id: string
+          tool_type: string
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          tool_type: string
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          tool_type?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "stock_image_requests_tool_type_fkey"
+            columns: ["tool_type"]
+            isOneToOne: false
+            referencedRelation: "tool_types"
+            referencedColumns: ["slug"]
+          },
+        ]
+      }
       tool_categories: {
         Row: {
           created_at: string
@@ -564,17 +594,29 @@ export type Database = {
           label: string
           slug: string
           sort_order: number
+          stock_image_attempts: number
+          stock_image_path: string | null
+          stock_image_started_at: string | null
+          stock_image_status: string
         }
         ComputedFields: never
         Insert: {
           label: string
           slug: string
           sort_order?: number
+          stock_image_attempts?: number
+          stock_image_path?: string | null
+          stock_image_started_at?: string | null
+          stock_image_status?: string
         }
         Update: {
           label?: string
           slug?: string
           sort_order?: number
+          stock_image_attempts?: number
+          stock_image_path?: string | null
+          stock_image_started_at?: string | null
+          stock_image_status?: string
         }
         Relationships: []
       }
@@ -718,6 +760,7 @@ export type Database = {
         Args: { p_owner_id: string; p_tool_id: string }
         Returns: boolean
       }
+      claim_stock_image: { Args: { p_slug: string }; Returns: boolean }
       create_notification: {
         Args: {
           notification_data?: Json
@@ -727,6 +770,10 @@ export type Database = {
           target_user_id: string
         }
         Returns: string
+      }
+      finish_stock_image: {
+        Args: { p_outcome: string; p_path?: string; p_slug: string }
+        Returns: undefined
       }
       get_group_tools: {
         Args: { p_group_id: string }

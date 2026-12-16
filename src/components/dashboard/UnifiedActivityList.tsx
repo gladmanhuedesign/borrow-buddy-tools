@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import { useState } from "react";
+import { useToolPhotos } from "@/hooks/useToolPhotos";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
 import { ArrowDownLeft, ArrowUpRight, Clock, MessageCircle } from "lucide-react";
@@ -21,6 +22,7 @@ type ActivityItem = {
   tool_id: string;
   tool_name: string;
   tool_image: string | null;
+  tool_type: string | null;
   status: string;
   start_date?: string;
   end_date?: string;
@@ -91,6 +93,7 @@ export const UnifiedActivityList = () => {
             id,
             name,
             image_url,
+            tool_type,
             profiles (display_name, avatar_url)
           )
         `)
@@ -119,6 +122,7 @@ export const UnifiedActivityList = () => {
             tool_id: (item.tools as any).id,
             tool_name: (item.tools as any).name,
             tool_image: (item.tools as any).image_url,
+            tool_type: (item.tools as any).tool_type ?? null,
             status: item.status,
             start_date: item.start_date,
             end_date: item.end_date,
@@ -150,7 +154,8 @@ export const UnifiedActivityList = () => {
             tools!inner (
               id,
               name,
-              image_url
+              image_url,
+              tool_type
             ),
             profiles!tool_requests_requester_id_fkey (
               display_name,
@@ -182,6 +187,7 @@ export const UnifiedActivityList = () => {
               tool_id: (item.tools as any).id,
               tool_name: (item.tools as any).name,
               tool_image: (item.tools as any).image_url,
+              tool_type: (item.tools as any).tool_type ?? null,
               status: item.status,
               start_date: item.start_date,
               end_date: item.end_date,
@@ -204,7 +210,8 @@ export const UnifiedActivityList = () => {
             tools (
               id,
               name,
-              image_url
+              image_url,
+              tool_type
             ),
             profiles (
               display_name,
@@ -222,6 +229,7 @@ export const UnifiedActivityList = () => {
               tool_id: (item.tools as any).id,
               tool_name: (item.tools as any).name,
               tool_image: (item.tools as any).image_url,
+              tool_type: (item.tools as any).tool_type ?? null,
               status: item.status,
               other_party_name: (item.profiles as any)?.display_name || 'Unknown',
               other_party_avatar: (item.profiles as any)?.avatar_url,
@@ -244,6 +252,7 @@ export const UnifiedActivityList = () => {
             id,
             name,
             image_url,
+            tool_type,
             profiles (
               display_name,
               avatar_url
@@ -261,6 +270,7 @@ export const UnifiedActivityList = () => {
             tool_id: (item.tools as any).id,
             tool_name: (item.tools as any).name,
             tool_image: (item.tools as any).image_url,
+            tool_type: (item.tools as any).tool_type ?? null,
             status: item.status,
             other_party_name: (item.tools as any).profiles?.display_name || 'Unknown',
             other_party_avatar: (item.tools as any).profiles?.avatar_url,
@@ -275,6 +285,11 @@ export const UnifiedActivityList = () => {
     },
     enabled: !!currentUser
   });
+
+  // Tools without a photo of their own show their tool type's stand-in.
+  const { photoFor } = useToolPhotos(
+    activities.map((a) => ({ imageUrl: a.tool_image, toolType: a.tool_type })),
+  );
 
   const handleAction = async (requestId: string, action: 'approve' | 'deny' | 'cancel' | 'confirm_pickup' | 'initiate_return' | 'confirm_return') => {
     setProcessingId(requestId);
@@ -450,7 +465,7 @@ export const UnifiedActivityList = () => {
         className={className}
         to={`/requests/${activity.id}`}
         title={size === "large" ? activityHeadline(activity) : activity.tool_name}
-        imageUrl={activity.tool_image}
+        imageUrl={photoFor({ imageUrl: activity.tool_image, toolType: activity.tool_type }).url}
         leading={
           size === "large" ? (
             <UserAvatar
