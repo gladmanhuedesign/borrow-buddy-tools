@@ -7,11 +7,11 @@ import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import { useState } from "react";
 import { format } from "date-fns";
-import { useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { ArrowDownLeft, ArrowUpRight, Clock, MessageCircle } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { UserAvatar } from "@/components/ui/user-avatar";
+import { PhotoTile } from "@/components/tools/PhotoTile";
 
 type ActivityType = "borrowing" | "lending" | "pending_to_me" | "pending_from_me";
 
@@ -39,9 +39,9 @@ const getActivityBadge = (type: ActivityType) => {
     case "lending":
       return { label: "Lending", variant: "outline" as const, icon: ArrowUpRight };
     case "pending_to_me":
-      return { label: "Pending Request", variant: "warning" as const, icon: Clock };
+      return { label: "Pending Request", variant: "outline" as const, icon: Clock };
     case "pending_from_me":
-      return { label: "Your Request", variant: "warning" as const, icon: Clock };
+      return { label: "Your Request", variant: "outline" as const, icon: Clock };
   }
 };
 
@@ -70,7 +70,6 @@ const getStatusLabel = (status: string) => {
 export const UnifiedActivityList = () => {
   const { currentUser } = useAuth();
   const { toast } = useToast();
-  const navigate = useNavigate();
   const [processingId, setProcessingId] = useState<string | null>(null);
 
   const { data: activities = [], isLoading, refetch } = useQuery({
@@ -335,208 +334,139 @@ export const UnifiedActivityList = () => {
     }
   };
 
-  if (isLoading) {
-    return (
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-xl font-bold">My Activity</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-            {[1, 2, 3].map((i) => (
-              <div key={i} className="rounded-[20px] overflow-hidden animate-pulse bg-muted/60">
-                <Skeleton className="h-48 w-full" />
-                <div className="p-4 space-y-2">
-                  <Skeleton className="h-4 w-3/4" />
-                  <Skeleton className="h-3 w-1/2" />
-                </div>
-              </div>
-            ))}
-          </div>
-        </CardContent>
-      </Card>
-    );
-  }
-
-  if (activities.length === 0) {
-    return (
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-xl font-bold">My Activity</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <p className="text-muted-foreground text-center py-10">No active borrowing, lending, or pending requests</p>
-        </CardContent>
-      </Card>
-    );
-  }
-
-  return (
+  const shell = (content: React.ReactNode) => (
     <Card>
       <CardHeader>
         <CardTitle className="text-xl font-bold">My Activity</CardTitle>
       </CardHeader>
-      <CardContent>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-          {activities.map((activity) => {
-            const badgeInfo = getActivityBadge(activity.type);
-            const BadgeIcon = badgeInfo.icon;
-
-            return (
-              <div
-                key={activity.id}
-                onClick={() => navigate(`/requests/${activity.id}`)}
-                className="group flex flex-col overflow-hidden rounded-[22px] bg-muted/60 cursor-pointer transition-shadow duration-200 hover:shadow-elevated"
-              >
-                {/* Photo fills the top of the card, with small chips on it */}
-                <div className="relative h-44 overflow-hidden bg-muted">
-                  {activity.tool_image ? (
-                    <img
-                      src={activity.tool_image}
-                      alt={activity.tool_name}
-                      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                    />
-                  ) : (
-                    <div className="flex h-full w-full items-center justify-center">
-                      <span className="text-4xl font-extrabold text-muted-foreground">
-                        {activity.tool_name.substring(0, 2).toUpperCase()}
-                      </span>
-                    </div>
-                  )}
-
-                  {/* Type Badge */}
-                  <div className="absolute top-3 left-3">
-                    <Badge variant={badgeInfo.variant} className="flex items-center gap-1.5">
-                      <BadgeIcon className="h-3 w-3" />
-                      {badgeInfo.label}
-                    </Badge>
-                  </div>
-
-                  {/* Status Badge - Show overdue OR status, not both */}
-                  {activity.isOverdue ? (
-                    <div className="absolute top-3 right-3">
-                      <Badge variant="destructive">
-                        Overdue
-                      </Badge>
-                    </div>
-                  ) : activity.status !== 'pending' && (
-                    <div className="absolute top-3 right-3">
-                      <Badge variant={getStatusVariant(activity.status, false)}>
-                        {getStatusLabel(activity.status)}
-                      </Badge>
-                    </div>
-                  )}
-
-                  {/* Messages Indicator */}
-                  {activity.unread_messages > 0 && (
-                    <div className="absolute top-12 right-3">
-                      <Badge variant="default">
-                        <MessageCircle className="h-3 w-3 mr-1" />
-                        {activity.unread_messages}
-                      </Badge>
-                    </div>
-                  )}
-
-                </div>
-
-                {/* Tool name and party info */}
-                <div className="flex flex-1 flex-col gap-2 p-4">
-                    <h3 className="font-bold text-lg leading-tight">{activity.tool_name}</h3>
-                    <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                      <UserAvatar
-                        displayName={activity.other_party_name}
-                        avatarUrl={activity.other_party_avatar}
-                        size="sm"
-                      />
-                      <span>
-                        {activity.type === 'borrowing' ? `from ${activity.other_party_name}` : 
-                         activity.type === 'lending' ? `to ${activity.other_party_name}` :
-                         `by ${activity.other_party_name}`}
-                      </span>
-                    </div>
-                    
-                    {activity.end_date && (
-                      <div className="flex items-center text-sm text-muted-foreground">
-                        <Clock className="h-3.5 w-3.5 mr-1.5" />
-                        Due: {format(new Date(activity.end_date), "MMM d, yyyy")}
-                      </div>
-                    )}
-                    
-                    {/* Action Buttons - Only show if there are actions */}
-                    {(activity.type === 'pending_to_me' || activity.type === 'pending_from_me' || 
-                      (activity.type === 'borrowing' && (activity.status === 'approved' || activity.status === 'picked_up' || activity.status === 'overdue')) ||
-                      (activity.type === 'lending' && activity.status === 'return_pending')) && (
-                      <div className="mt-auto flex gap-2 pt-2" onClick={(e) => e.stopPropagation()}>
-                        {activity.type === 'pending_to_me' && (
-                          <>
-                            <Button
-                              size="sm"
-                              className="flex-1"
-                              onClick={() => handleAction(activity.id, 'approve')}
-                              disabled={processingId === activity.id}
-                            >
-                              Approve
-                            </Button>
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              className="bg-card"
-                              onClick={() => handleAction(activity.id, 'deny')}
-                              disabled={processingId === activity.id}
-                            >
-                              Deny
-                            </Button>
-                          </>
-                        )}
-                        {activity.type === 'pending_from_me' && (
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            className="flex-1 bg-card"
-                            onClick={() => handleAction(activity.id, 'cancel')}
-                            disabled={processingId === activity.id}
-                          >
-                            Cancel Request
-                          </Button>
-                        )}
-                        {activity.type === 'borrowing' && activity.status === 'approved' && (
-                          <Button
-                            size="sm"
-                            className="flex-1"
-                            onClick={() => handleAction(activity.id, 'confirm_pickup')}
-                            disabled={processingId === activity.id}
-                          >
-                            Confirm Pickup
-                          </Button>
-                        )}
-                        {activity.type === 'borrowing' && (activity.status === 'picked_up' || activity.status === 'overdue') && (
-                          <Button
-                            size="sm"
-                            className="flex-1"
-                            onClick={() => handleAction(activity.id, 'initiate_return')}
-                            disabled={processingId === activity.id}
-                          >
-                            Initiate Return
-                          </Button>
-                        )}
-                        {activity.type === 'lending' && activity.status === 'return_pending' && (
-                          <Button
-                            size="sm"
-                            className="flex-1"
-                            onClick={() => handleAction(activity.id, 'confirm_return')}
-                            disabled={processingId === activity.id}
-                          >
-                            Confirm Return
-                          </Button>
-                        )}
-                      </div>
-                    )}
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </CardContent>
+      <CardContent>{content}</CardContent>
     </Card>
+  );
+
+  if (isLoading) {
+    return shell(
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        {[1, 2, 3].map((i) => (
+          <div key={i} className="flex h-[300px] flex-col justify-end rounded-3xl bg-secondary p-3">
+            <div className="space-y-2 rounded-[18px] bg-card p-3.5">
+              <Skeleton className="h-4 w-3/4" />
+              <Skeleton className="h-3 w-1/2" />
+            </div>
+          </div>
+        ))}
+      </div>
+    );
+  }
+
+  if (activities.length === 0) {
+    return shell(
+      <p className="text-muted-foreground text-center py-10">No active borrowing, lending, or pending requests</p>
+    );
+  }
+
+  return shell(
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+      {activities.map((activity) => {
+        const badgeInfo = getActivityBadge(activity.type);
+        const BadgeIcon = badgeInfo.icon;
+        const busy = processingId === activity.id;
+
+        let actions: React.ReactNode = null;
+        if (activity.type === 'pending_to_me') {
+          actions = (
+            <>
+              <Button size="sm" onClick={() => handleAction(activity.id, 'approve')} disabled={busy}>
+                Approve
+              </Button>
+              <Button size="sm" variant="secondary" onClick={() => handleAction(activity.id, 'deny')} disabled={busy}>
+                Deny
+              </Button>
+            </>
+          );
+        } else if (activity.type === 'pending_from_me') {
+          actions = (
+            <Button size="sm" variant="secondary" onClick={() => handleAction(activity.id, 'cancel')} disabled={busy}>
+              Cancel Request
+            </Button>
+          );
+        } else if (activity.type === 'borrowing' && activity.status === 'approved') {
+          actions = (
+            <Button size="sm" onClick={() => handleAction(activity.id, 'confirm_pickup')} disabled={busy}>
+              Confirm Pickup
+            </Button>
+          );
+        } else if (activity.type === 'borrowing' && (activity.status === 'picked_up' || activity.status === 'overdue')) {
+          actions = (
+            <Button size="sm" onClick={() => handleAction(activity.id, 'initiate_return')} disabled={busy}>
+              Initiate Return
+            </Button>
+          );
+        } else if (activity.type === 'lending' && activity.status === 'return_pending') {
+          actions = (
+            <Button size="sm" onClick={() => handleAction(activity.id, 'confirm_return')} disabled={busy}>
+              Confirm Return
+            </Button>
+          );
+        }
+
+        return (
+          <PhotoTile
+            key={activity.id}
+            to={`/requests/${activity.id}`}
+            title={activity.tool_name}
+            imageUrl={activity.tool_image}
+            topLeft={
+              <Badge variant="outline" className="flex items-center gap-1.5">
+                <BadgeIcon className="h-3 w-3" />
+                {badgeInfo.label}
+              </Badge>
+            }
+            topRight={
+              <>
+                {/* Show overdue OR status, not both */}
+                {activity.isOverdue ? (
+                  <Badge variant="destructive">Overdue</Badge>
+                ) : (
+                  <Badge variant={getStatusVariant(activity.status, false)}>
+                    {getStatusLabel(activity.status)}
+                  </Badge>
+                )}
+                {activity.unread_messages > 0 && (
+                  <Badge variant="default">
+                    <MessageCircle className="h-3 w-3 mr-1" />
+                    {activity.unread_messages}
+                  </Badge>
+                )}
+              </>
+            }
+            actions={actions}
+          >
+            <div className="flex items-center gap-2 text-sm text-muted-foreground">
+              <UserAvatar
+                displayName={activity.other_party_name}
+                avatarUrl={activity.other_party_avatar}
+                size="sm"
+              />
+              <span className="truncate">
+                {activity.type === 'borrowing' ? `from ${activity.other_party_name}` :
+                 activity.type === 'lending' ? `to ${activity.other_party_name}` :
+                 `by ${activity.other_party_name}`}
+              </span>
+            </div>
+            {activity.end_date && (
+              <div
+                className={cn(
+                  "flex items-center text-sm",
+                  activity.isOverdue ? "font-semibold text-danger" : "text-muted-foreground",
+                )}
+              >
+                <Clock className="h-3.5 w-3.5 mr-1.5" />
+                Due: {format(new Date(activity.end_date), "MMM d, yyyy")}
+              </div>
+            )}
+          </PhotoTile>
+        );
+      })}
+    </div>
   );
 };
