@@ -14,7 +14,7 @@ type PageHeaderProps = PageHeaderContent & {
  * a kicker line, the page title and an optional subtitle.
  */
 const PageHeader = ({ kicker, title, subtitle, size = "inner", showNav = true }: PageHeaderProps) => (
-  <header className="relative isolate overflow-hidden border-b border-header-border bg-header pt-[env(safe-area-inset-top)]">
+  <header className="relative isolate overflow-hidden bg-header pt-[env(safe-area-inset-top)]">
     <img
       src={headerPhoto.url}
       alt=""
@@ -22,6 +22,8 @@ const PageHeader = ({ kicker, title, subtitle, size = "inner", showNav = true }:
       className="pointer-events-none absolute inset-0 -z-10 h-full w-full select-none object-cover object-[50%_58%] opacity-[0.32] mix-blend-multiply [filter:grayscale(1)_blur(1px)_brightness(1.55)_contrast(0.55)]"
     />
     <div aria-hidden="true" className="header-overlay pointer-events-none absolute inset-0 -z-10" />
+    {/* Fades the band into the page background instead of ending on a hard edge */}
+    <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-28 bg-gradient-to-b from-background/0 via-background/70 to-background" />
 
     <div
       className={cn(
