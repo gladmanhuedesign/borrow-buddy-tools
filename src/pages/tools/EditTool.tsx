@@ -17,7 +17,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { toast } from "@/hooks/use-toast";
-import { ArrowLeft, Upload, Loader2, ChevronDown, ChevronRight } from "lucide-react";
+import { ArrowLeft, Upload, Loader2, ChevronDown, ChevronRight, Trash2 } from "lucide-react";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -100,6 +100,9 @@ const EditTool = () => {
   const [loadingCategories, setLoadingCategories] = useState(true);
   const [loadingGroups, setLoadingGroups] = useState(true);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  // True once the owner removes the photo; applied when the form is saved.
+  const [photoRemoved, setPhotoRemoved] = useState(false);
+  const [fileInputKey, setFileInputKey] = useState(0);
   const [tool, setTool] = useState<Tool | null>(null);
   const [loadingTool, setLoadingTool] = useState(true);
   const [isAdvancedOpen, setIsAdvancedOpen] = useState(false);
@@ -323,7 +326,7 @@ const EditTool = () => {
     try {
       setIsLoading(true);
       
-      let imageUrl: string | null = tool.image_url;
+      let imageUrl: string | null = photoRemoved ? null : tool.image_url;
       
       // Upload new image if provided
       if (data.image) {
@@ -417,7 +420,17 @@ const EditTool = () => {
     const file = e.target.files?.[0];
     if (file) {
       form.setValue("image", file);
+      setPhotoRemoved(false);
     }
+  };
+
+  // Remove the current or newly chosen photo; saved with "Update Tool".
+  const handleRemovePhoto = () => {
+    form.setValue("image", undefined);
+    form.clearErrors("image");
+    setPreviewUrl(null);
+    setPhotoRemoved(true);
+    setFileInputKey((k) => k + 1);
   };
 
   usePageHeader({ kicker: tool?.name || "My Tools", title: "Edit Tool" });
@@ -785,6 +798,15 @@ const EditTool = () => {
                       alt="Tool preview"
                       className="h-full w-full object-cover"
                     />
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={handleRemovePhoto}
+                      className="absolute right-3 top-3 h-11 shadow-card"
+                    >
+                      <Trash2 className="h-4 w-4" /> Remove photo
+                    </Button>
                   </div>
                 ) : (
                   <div className="flex h-40 flex-col items-center justify-center rounded-xl border border-dashed border-muted-foreground/40 bg-card text-center">
@@ -798,6 +820,7 @@ const EditTool = () => {
                   </div>
                 )}
                 <Input
+                  key={fileInputKey}
                   id="image-upload"
                   type="file"
                   className="mt-3 bg-card"
@@ -805,6 +828,11 @@ const EditTool = () => {
                   onChange={handleFileChange}
                 />
               </div>
+              {photoRemoved && !previewUrl && (
+                <p className="text-sm text-muted-foreground">
+                  The photo will be removed when you update the tool.
+                </p>
+              )}
               {form.formState.errors.image && (
                 <p className="text-sm font-medium text-destructive">
                   {form.formState.errors.image.message}
