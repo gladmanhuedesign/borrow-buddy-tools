@@ -100,6 +100,7 @@ Enable seamless tool sharing through intelligent automation, intuitive interface
 - Condition (Excellent, Good, Fair, Poor)
 - Brand (optional)
 - Power Source (Battery, Corded Electric, Gas, Manual)
+- Tool type (optional, from the shared list of standard tool types; suggested by the photo scanner, editable with a searchable picker)
 - Photos
 
 Not shown or written anymore (columns kept in the database for now): the long description / usage instructions, "What's included", "Tips & tricks".
@@ -511,3 +512,33 @@ Not shown or written anymore (columns kept in the database for now): the long de
 - Competitor analysis
 - Technical architecture docs
 - Database schema documentation
+
+## Projects (Phase 1)
+
+A user describes a project (for example "Build a 4x8 raised garden bed"). The app produces a tool checklist and shows, for each tool, whether the user owns one, whether someone in their groups has one (and who), or whether nobody does. The user can request a group member's tool directly from the project.
+
+### Standard tool type
+- Every tool can carry a standard snake_case tool type (`cordless_drill`, `circular_saw`, `speed_square`, ...).
+- One shared list of allowed types is used by the photo scanner, the project planner, the tool forms and matching, so matching is exact.
+
+### Planning
+- Input: project name and description. Output: tools with type, display name, required or nice to have, and a one-line reason.
+- The planning AI never receives anyone's tool inventory. Matching happens in the database.
+
+### Matching (per checklist tool)
+1. The user owns a tool of that type: "You own it".
+2. Otherwise tools of that type owned by members of the user's groups (respecting hidden-from-group settings): owner name, group, and whether it is available on the project dates (no overlapping approved or picked-up request). Up to 3 options.
+3. Otherwise: "No one in your groups has one".
+
+### Screens
+- Projects in the main navigation (desktop and mobile).
+- Projects list: name, status, progress such as "3 of 5 tools ready" (required tools; ready means owned, borrowed or returned).
+- New project: name, description, optional dates, "Plan tools", then an editable list (remove, toggle required, add a tool by type) and Save.
+- Project detail: checklist grouped Required / Nice to have, with display name, reason and match state. "Request" on a group member's tool opens the normal request dialog with the project dates prefilled, creates a normal request, links it and sets the row to Requested. The row then follows the request (picked up: Borrowed; returned: Returned; denied or canceled: needed again).
+- Edit and delete a project; change its status (Planning, In progress, Done).
+
+### Access
+- A project and its checklist are visible and editable only by its owner.
+
+### Later phases (not built)
+Ask the group, Request all, starting a project from a tool page, sharing projects with groups, materials lists.

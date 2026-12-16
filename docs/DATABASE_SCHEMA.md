@@ -231,6 +231,7 @@ BorrowBuddy uses PostgreSQL via Supabase with Row-Level Security (RLS) enabled o
 | image_url | text | YES | - | Photo URL from storage |
 | brand | text | YES | - | Manufacturer/brand |
 | power_source | text | YES | - | 'Battery', 'Corded Electric', 'Gas', 'Manual' |
+| tool_type | text | YES | - | Standard tool type, references `tool_types(slug)` (e.g. `cordless_drill`). Used for exact matching in Projects |
 | created_at | timestamptz | NO | now() | Creation timestamp |
 | updated_at | timestamptz | NO | now() | Last update timestamp |
 
@@ -694,3 +695,80 @@ Export schema and data using pg_dump for critical deployments.
 - **v1.1** - Added tool_group_visibility
 - **v1.2** - Added user_preferences
 - **v1.3** - Enhanced notifications system
+
+## Projects (Phase 1)
+
+### tool_types
+
+The single shared list of standard tool types. The photo scanner (`analyze-tool-image`), the project planner (`plan-project`), the tool forms and project matching all read this table, so a type outside the list cannot be saved.
+
+| Column | Type | Nullable | Default | Description |
+|--------|------|----------|---------|-------------|
+| slug | text | NO | - | Primary key, snake_case (e.g. `cordless_drill`, `speed_square`, `post_hole_digger`) |
+| label | text | NO | - | Display label (e.g. "Cordless Drill") |
+| sort_order | integer | NO | 0 | Order used in prompts |
+
+**RLS Policies:**
+- Signed-in users can read. No client writes (seeded by migration).
+
+### projects
+
+| Column | Type | Nullable | Default | Description |
+|--------|------|----------|---------|-------------|
+| id | uuid | NO | gen_random_uuid() | Primary key |
+| owner_id | uuid | NO | auth.uid() | References `profiles(id)` ON DELETE CASCADE |
+| name | text | NO | - | 1-120 characters |
+| description | text | YES | - | Up to 2000 characters |
+| start_date | date | YES | - | Optional |
+| end_date | date | YES | - | Optional, on or after start_date |
+| status | text | NO | 'planning' | 'planning', 'in_progress', 'done' |
+| created_at | timestamptz | NO | now() | |
+| updated_at | timestamptz | NO | now() | Maintained by trigger |
+
+**RLS Policies:**
+- Only the owner can view, create, update and delete (`owner_id = auth.uid()`).
+
+### project_tools
+
+| Column | Type | Nullable | Default | Description |
+|--------|------|----------|---------|-------------|
+| id | uuid | NO | gen_random_uuid() | Primary key |
+| project_id | uuid | NO | - | References `projects(id)` ON DELETE CASCADE |
+| tool_type | text | NO | - | References `tool_types(slug)`. Unique per project |
+| display_name | text | NO | - | Name shown on the checklist |
+| required | boolean | NO | true | Required vs nice to have |
+| reason | text | YES | - | One-line reason |
+| status | text | NO | 'needed' | 'needed', 'requested', 'borrowed', 'returned', 'owned' |
+| matched_tool_id | uuid | YES | - | References `tools(id)` ON DELETE SET NULL |
+| request_id | uuid | YES | - | References `tool_requests(id)` ON DELETE SET NULL |
+| sort_order | integer | NO | 0 | |
+| created_at | timestamptz | NO | now() | |
+
+**RLS Policies:**
+- Only the owner of the parent project can view, create, update and delete.
+
+**Triggers:**
+- `project_tools_apply_request_trigger` (before insert/update): when `request_id` is set, the request must belong to the project owner; `status` and `matched_tool_id` are taken from the request.
+- `sync_project_tool_from_request_trigger` (after update of `status` on `tool_requests`) and `sync_project_tool_from_request_delete_trigger` (before delete): the checklist row follows its linked request.
+
+| Request status | Checklist row status |
+|----------------|----------------------|
+| pending, approved | requested |
+| picked_up, overdue, return_pending | borrowed |
+| returned | returned |
+| denied, canceled, request deleted | needed (link cleared) |
+
+The request workflow itself (statuses, notifications, tool status) is unchanged.
+
+### get_project_tool_matches(p_project_id uuid)
+
+Security definer function, callable by signed-in users, that only works for the caller's own project. Called with `supabase.rpc('get_project_tool_matches', { p_project_id })`.
+
+Returns one row per (checklist row, option): `project_tool_id`, `match_kind` ('owned' | 'group' | 'none'), `tool_id`, `tool_name`, `tool_image_url`, `owner_id`, `owner_name`, `group_id`, `group_name`, `is_available`.
+
+Matching, per checklist row, by exact `tool_type`:
+1. The caller owns a tool of that type: one `owned` row. The checklist row is set to `owned` (and back to `needed` if the tool is gone) unless a request is linked.
+2. Otherwise tools of that type owned by members of the caller's groups, skipping tools hidden (`tool_group_visibility.is_hidden`) in every group shared with the owner. Up to 3 `group` rows, available ones first.
+3. Otherwise one `none` row.
+
+`is_available`: with project dates, no `approved` or `picked_up` request overlaps the dates; without dates, the tool is not currently borrowed. Other people's requests are never returned.

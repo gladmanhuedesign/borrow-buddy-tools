@@ -97,7 +97,7 @@ auth.users (Supabase managed)
 | `groups` | Sharing community | `id`, `name`, `is_private`, `creator_id` | Creator only |
 | `group_members` | Membership + role | `group_id`, `user_id`, `role` | Admins, creators, self |
 | `group_invites` | Email-based invites | `group_id`, `email`, `invite_code`, `expires_at` | Admins / creators |
-| `tools` | Tool listings | `id`, `name`, `owner_id`, `category_id`, `status`, `image_url`, `brand`, `power_source`, `condition`, `short_description`, `common_uses`, `how_to_use`, `common_projects`, `safety_tips` | Owner only |
+| `tools` | Tool listings | `id`, `name`, `owner_id`, `category_id`, `status`, `image_url`, `brand`, `power_source`, `condition`, `short_description`, `common_uses`, `how_to_use`, `common_projects`, `safety_tips`, `tool_type` | Owner only |
 | `tool_categories` | Reference data | `id`, `name` | Read-only |
 | `tool_group_visibility` | Per-group hide list | `tool_id`, `group_id`, `is_hidden` | Tool owner |
 | `tool_requests` | Borrow requests | `id`, `tool_id`, `requester_id`, `status`, `start_date`, `end_date` | Owner + requester |
@@ -141,8 +141,9 @@ Use the Supabase SDK directly. No custom REST layer exists. All CRUD goes throug
 
 | Function | Method | Auth | Purpose |
 |----------|--------|------|---------|
-| `analyze-tool-image` | POST | JWT required | Send a single image URL/base64; returns `{ tool_name, short_description, common_uses[], how_to_use[], common_projects[], safety_tips[], category, condition, brand, power_source, confidence }` (short_description is one sentence; list fields are string arrays the client joins into `- item` lines) via Gemini 2.5 Flash through Lovable AI Gateway. |
+| `analyze-tool-image` | POST | JWT required | Send a single image URL/base64; returns `{ tool_name, tool_type, short_description, common_uses[], how_to_use[], common_projects[], safety_tips[], category, condition, brand, power_source, confidence }` (short_description is one sentence; list fields are string arrays the client joins into `- item` lines) via Gemini 2.5 Flash through Lovable AI Gateway. |
 | `batch-analyze-tools` | POST | JWT required | Re-analyzes the calling user's tools that are missing `brand` or `power_source`. Returns per-tool result list. Rate-limited internally (500ms between tools). |
+| `plan-project` | POST | JWT required | Body `{ name, description }`. Returns `{ success, tools: [{ tool_type, display_name, required, reason }] }` where `tool_type` is always from `tool_types`. The AI receives only the project text and the allowed type list, never any tool inventory. |
 | `generate-thumbnails` | POST | JWT required | Generates 150px and 400px variants for an uploaded tool image. Called automatically after upload. |
 
 Invoke via:
@@ -392,3 +393,30 @@ The native app is "done" when:
 - Existing Capacitor wrapper setup: [`docs/NATIVE_APP_SETUP.md`](./NATIVE_APP_SETUP.md)
 - Supabase project: `wpmelbovrxfyrckhwonf`
 - Web app source: this repository
+
+## Projects (Phase 1)
+
+Same backend as the web app; do not reimplement matching on the device.
+
+### Data
+- `tool_types` (`slug`, `label`): the shared list of standard tool types. Read it for pickers; `tools.tool_type` and `project_tools.tool_type` must be a slug from it. `analyze-tool-image` returns `tool_type` (omitted when nothing fits); save it with the tool and let the user change it with a searchable picker.
+- `projects`: `id`, `owner_id`, `name`, `description`, `start_date`, `end_date`, `status` (`planning` | `in_progress` | `done`). Owner-only access.
+- `project_tools`: `id`, `project_id`, `tool_type`, `display_name`, `required`, `reason`, `status` (`needed` | `requested` | `borrowed` | `returned` | `owned`), `matched_tool_id`, `request_id`, `sort_order`. Owner-only access; one row per tool type per project.
+
+### Flows
+1. New project: name, description, optional dates. Call `plan-project`, show the result as an editable list (remove, toggle required, add by type), then INSERT the project and its `project_tools`.
+2. Project detail: call `supabase.rpc('get_project_tool_matches', { p_project_id })` first, then read `project_tools`. Each returned row has `match_kind` `owned`, `group` (owner name, group name, `is_available`; up to 3 per tool) or `none`. The call also keeps the `owned` status up to date.
+3. Request from a project: create a normal `tool_requests` row (dates prefilled from the project), then UPDATE the checklist row's `request_id`. The database sets the row to `requested` and keeps it in step with the request afterwards (picked up: `borrowed`; returned: `returned`; denied/canceled: `needed`, link cleared). Never write `status` for request states from the client.
+4. Progress: required tools only; `owned`, `borrowed` and `returned` count as ready.
+
+### Screens
+| Screen | Notes |
+|--------|-------|
+| Projects list | Name, status, "3 of 5 tools ready", New project |
+| New / Edit project | Form + editable tool list with "Plan tools" |
+| Project detail | Required / Nice to have checklist, match state per row, Request button, status change, edit, delete |
+
+Projects is a main navigation destination.
+
+### Out of scope for Phase 1
+Ask the group, Request all, starting a project from a tool page, sharing projects with groups, materials lists.
