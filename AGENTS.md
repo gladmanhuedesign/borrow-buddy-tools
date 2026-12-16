@@ -16,6 +16,10 @@
 - Screens get a tool's photo only through `useToolPhotos` (rule in `supabase/functions/_shared/stockImage.ts`, re-exported from `src/utils/toolPhoto.ts`); never read `image_url` straight into an image. Why: a tool without its own photo shows its tool type's stand-in, and that rule must be the same on every screen.
 - Stand-in photos are made only by the `generate-tool-type-image` edge function, one per tool type, guarded by `claim_stock_image`; never per tool and never from the browser. Why: one generation per type keeps cost bounded.
 
+## Marketing site
+- Public marketing pages live in `src/pages/marketing` under `MarketingLayout`, built from the pieces in `src/components/marketing` (`MarketingPage`, `ui.tsx`, `illustrations/`); routes, nav links, FAQs and the "/" redirect rule live in `src/content/marketing.ts`. Why: one nav, footer and copy source for every public page.
+- Public pages use only bundled static images (pointers in `src/assets`), never private storage or signed links, and each sets its head tags with `PageMeta`. Why: they must work for signed-out visitors and crawlers.
+
 ## Styling
 - Colours, shadows and radii come from the theme tokens in `src/index.css` / `tailwind.config.ts` (including status tokens `brand`, `danger`, `warning` and their `-soft` backgrounds); components never use raw colour utilities. Why: one visual style across the app.
 - Signed-in pages get their title from the shared header: set it with `usePageHeader` (`src/components/layout/page-header-context.ts`) instead of rendering an `<h1>`; `Layout` supplies a per-route default. Why: one header component, one `<h1>` per page.

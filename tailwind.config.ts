@@ -57,8 +57,10 @@ export default {
 					DEFAULT: 'hsl(var(--brand))',
 					foreground: 'hsl(var(--brand-foreground))',
 					strong: 'hsl(var(--brand-strong))',
-					soft: 'hsl(var(--brand-soft))'
+					soft: 'hsl(var(--brand-soft))',
+					tint: 'hsl(var(--brand-tint))'
 				},
+				'ink-soft': 'hsl(var(--ink-soft))',
 				danger: {
 					DEFAULT: 'hsl(var(--danger))',
 					soft: 'hsl(var(--danger-soft))'
