@@ -24,6 +24,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { ToolHistory } from "@/components/tools/ToolHistory";
 import { ToolSection } from "@/components/tools/ToolSection";
+import { useToolTypes } from "@/hooks/useToolTypes";
 
 interface ToolCategory {
   id: string;
@@ -39,6 +40,8 @@ const ToolDetail = () => {
   const [isOwner, setIsOwner] = useState(false);
   const [requestDialogOpen, setRequestDialogOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [toolTypeSlug, setToolTypeSlug] = useState<string | null>(null);
+  const { labelFor } = useToolTypes();
   const [categories, setCategories] = useState<ToolCategory[]>([]);
 
   useEffect(() => {
@@ -126,6 +129,7 @@ const ToolDetail = () => {
         };
         
         setTool(mappedTool);
+        setToolTypeSlug(toolData.tool_type ?? null);
         
         // Check if current user is the owner
         if (currentUser && toolData.owner_id === currentUser.id) {
@@ -181,7 +185,7 @@ const ToolDetail = () => {
   };
 
   usePageHeader({
-    kicker: tool?.brand || "Tool",
+    kicker: (tool && [tool.brand, labelFor(toolTypeSlug)].filter(Boolean).join(" · ")) || "Tool",
     title: tool?.name || (loading ? "Tool" : "This tool isn't available"),
   });
 
