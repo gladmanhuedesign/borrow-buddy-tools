@@ -2,6 +2,8 @@ import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { usePageHeader } from "@/components/layout/page-header-context";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { ToolTypeSelect } from "@/components/tools/ToolTypeSelect";
@@ -417,6 +419,8 @@ const EditTool = () => {
     }
   };
 
+  usePageHeader({ kicker: tool?.name || "My Tools", title: "Edit Tool" });
+
   if (loadingTool) {
     return (
       <div className="flex justify-center p-8">
@@ -427,7 +431,7 @@ const EditTool = () => {
 
   if (!tool) {
     return (
-      <div className="text-center p-8">
+      <div className="mx-auto max-w-xl rounded-card bg-card p-8 text-center shadow-card">
         <h2 className="text-xl font-bold">Tool not found</h2>
         <p className="mt-2 text-muted-foreground">
           The tool you're trying to edit doesn't exist or you don't have permission to edit it.
@@ -440,21 +444,14 @@ const EditTool = () => {
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center space-x-2">
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => navigate(`/tools/${tool.id}`)}
-          className="h-8 w-8 p-0"
-        >
-          <ArrowLeft className="h-4 w-4" />
-        </Button>
-        <h1 className="text-2xl font-bold">Edit Tool</h1>
-      </div>
+    <div className="mx-auto max-w-3xl space-y-6">
+      <Button variant="ghost" size="sm" onClick={() => navigate(`/tools/${tool.id}`)} className="-ml-2">
+        <ArrowLeft className="h-4 w-4" /> Back
+      </Button>
       
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+        <form onSubmit={form.handleSubmit(onSubmit)}>
+          <Card className="space-y-6 p-5 sm:p-7">
           <FormField
             control={form.control}
             name="name"
@@ -538,7 +535,7 @@ const EditTool = () => {
 
           <Collapsible open={isSectionsOpen} onOpenChange={setIsSectionsOpen}>
             <CollapsibleTrigger asChild>
-              <Button variant="ghost" type="button" className="flex items-center gap-2 p-0 h-auto">
+              <Button variant="ghost" type="button" className="-ml-2 flex h-11 items-center gap-2 px-2">
                 {isSectionsOpen ? (
                   <ChevronDown className="h-4 w-4" />
                 ) : (
@@ -700,7 +697,7 @@ const EditTool = () => {
           {groups.length > 0 && (
             <Collapsible open={isAdvancedOpen} onOpenChange={setIsAdvancedOpen}>
               <CollapsibleTrigger asChild>
-                <Button variant="ghost" type="button" className="flex items-center gap-2 p-0 h-auto">
+                <Button variant="ghost" type="button" className="-ml-2 flex h-11 items-center gap-2 px-2">
                   {isAdvancedOpen ? (
                     <ChevronDown className="h-4 w-4" />
                   ) : (
@@ -709,7 +706,7 @@ const EditTool = () => {
                   Advanced: Group Visibility Settings
                 </Button>
               </CollapsibleTrigger>
-              <CollapsibleContent className="space-y-4 mt-4 p-4 border rounded-lg">
+              <CollapsibleContent className="mt-4 space-y-4 rounded-2xl bg-secondary p-4">
                 <div className="text-sm text-muted-foreground mb-3">
                   By default, your tool will be visible to all groups you're a member of. 
                   Check the boxes below to hide this tool from specific groups.
@@ -779,9 +776,9 @@ const EditTool = () => {
           <FormItem>
             <FormLabel>Tool Image</FormLabel>
             <div className="grid w-full gap-2">
-              <div className="border rounded-md p-4">
+              <div className="rounded-2xl bg-secondary p-4">
                 {previewUrl ? (
-                  <div className="relative aspect-video overflow-hidden rounded-md">
+                  <div className="relative aspect-video overflow-hidden rounded-xl">
                     <img
                       src={previewUrl}
                       alt="Tool preview"
@@ -789,7 +786,7 @@ const EditTool = () => {
                     />
                   </div>
                 ) : (
-                  <div className="flex h-40 flex-col items-center justify-center rounded-md border border-dashed text-center">
+                  <div className="flex h-40 flex-col items-center justify-center rounded-xl border border-dashed border-muted-foreground/40 bg-card text-center">
                     <Upload className="h-10 w-10 text-muted-foreground" />
                     <p className="mt-2 text-sm font-medium">
                       Drag and drop or click to upload
@@ -802,7 +799,7 @@ const EditTool = () => {
                 <Input
                   id="image-upload"
                   type="file"
-                  className="mt-2"
+                  className="mt-3 bg-card"
                   accept="image/png, image/jpeg, image/jpg, image/webp"
                   onChange={handleFileChange}
                 />
@@ -836,6 +833,7 @@ const EditTool = () => {
               )}
             </Button>
           </div>
+          </Card>
         </form>
       </Form>
     </div>

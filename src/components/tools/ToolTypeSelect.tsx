@@ -47,7 +47,7 @@ export const ToolTypeSelect = ({
             variant="outline"
             role="combobox"
             aria-expanded={open}
-            className={cn("w-full justify-between font-normal", !value && "text-muted-foreground")}
+            className={cn("h-11 w-full justify-between rounded-lg border-input bg-card px-3 font-normal shadow-none", !value && "text-muted-foreground")}
           >
             <span className="truncate">{value ? labelFor(value) || value : placeholder}</span>
             <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />

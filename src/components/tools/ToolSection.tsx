@@ -27,16 +27,15 @@ export const ToolSection = ({
   return (
     <section
       className={cn(
-        "space-y-1.5",
-        variant === "warning" &&
-          "rounded-lg bg-destructive/10 p-4",
+        "space-y-2 rounded-card p-5 sm:p-6",
+        variant === "warning" ? "bg-warning-soft" : "bg-card shadow-card",
         className
       )}
     >
       <h2
         className={cn(
-          "flex items-center gap-2 font-medium",
-          variant === "warning" ? "text-destructive" : "text-foreground"
+          "flex items-center gap-2 text-lg font-bold",
+          variant === "warning" ? "text-warning" : "text-foreground"
         )}
       >
         {icon}

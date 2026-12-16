@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
+import { usePageHeader } from "@/components/layout/page-header-context";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { ToolTypeSelect } from "@/components/tools/ToolTypeSelect";
@@ -763,28 +764,22 @@ const AddTool = () => {
     }
   }, [isBatchMode, toolDrafts.length]);
 
+  usePageHeader({ kicker: "My Tools", title: "Add a New Tool" });
+
   return (
-    <div className="space-y-6">
-      <div className="flex items-center space-x-2">
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => navigate('/tools')}
-          className="h-8 w-8 p-0"
-        >
-          <ArrowLeft className="h-4 w-4" />
-        </Button>
-        <h1 className="text-2xl font-bold">Add a New Tool</h1>
-      </div>
+    <div className="mx-auto max-w-3xl space-y-6">
+      <Button variant="ghost" size="sm" onClick={() => navigate('/tools')} className="-ml-2">
+        <ArrowLeft className="h-4 w-4" /> Back
+      </Button>
       
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
           
           {/* AI Scan Section */}
-          <Card className="p-6 bg-gradient-to-br from-primary/5 to-primary/10 border-primary/20">
+          <Card className="p-5 sm:p-7">
             <div className="space-y-4">
               <div className="flex items-center gap-2">
-                <Sparkles className="h-5 w-5 text-primary" />
+                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-brand-soft"><Sparkles className="h-5 w-5 text-brand-strong" /></span>
                 <h3 className="font-semibold text-lg">AI Tool Scanner</h3>
               </div>
               <p className="text-sm text-muted-foreground">
@@ -792,7 +787,7 @@ const AddTool = () => {
               </p>
               
               {analyzingProgress.total > 0 && (
-                <div className="bg-background rounded-lg p-4 space-y-2 border">
+                <div className="space-y-2 rounded-2xl bg-secondary p-4">
                   <div className="flex items-center justify-between">
                     <span className="text-sm font-medium">
                       Analyzing tools...
@@ -801,9 +796,9 @@ const AddTool = () => {
                       {analyzingProgress.current} of {analyzingProgress.total}
                     </span>
                   </div>
-                  <div className="w-full bg-muted rounded-full h-2">
+                  <div className="h-2 w-full rounded-full bg-card">
                     <div 
-                      className="bg-primary h-2 rounded-full transition-all"
+                      className="h-2 rounded-full bg-brand transition-all"
                       style={{ width: `${(analyzingProgress.current / analyzingProgress.total) * 100}%` }}
                     />
                   </div>
@@ -811,9 +806,9 @@ const AddTool = () => {
               )}
               
               {aiSuggestion && (
-                <div className="bg-background rounded-lg p-4 space-y-2 border">
+                <div className="space-y-2 rounded-2xl bg-secondary p-4">
                   <div className="flex items-center justify-between">
-                    <span className="text-sm font-medium text-primary">
+                    <span className="text-sm font-semibold text-brand-strong">
                       ✓ AI Identified: {aiSuggestion.tool_name}
                     </span>
                     <span className="text-xs text-muted-foreground">
@@ -828,7 +823,7 @@ const AddTool = () => {
                     variant="ghost"
                     size="sm"
                     onClick={clearAISuggestion}
-                    className="h-7 text-xs"
+                    className="-ml-2"
                   >
                     Clear AI Data
                   </Button>
@@ -873,10 +868,10 @@ const AddTool = () => {
 
           {/* Compact Progress Banner for Batch Mode */}
           {isBatchMode && toolDrafts.length > 0 && (
-            <Card className="p-3 bg-primary/5 border-primary/20">
+            <Card className="bg-brand-soft p-4 shadow-none">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <CheckCircle2 className="h-4 w-4 text-primary" />
+                  <CheckCircle2 className="h-4 w-4 text-brand-strong" />
                   <span className="text-sm font-medium">
                     {savedToolsCount} of {totalToolsToProcess} successfully uploaded and reviewed
                   </span>
@@ -899,6 +894,7 @@ const AddTool = () => {
             </div>
           </div>
 
+          <Card className="space-y-6 p-5 sm:p-7">
           <FormField
             control={form.control}
             name="name"
@@ -982,7 +978,7 @@ const AddTool = () => {
 
           <Collapsible open={isSectionsOpen} onOpenChange={setIsSectionsOpen}>
             <CollapsibleTrigger asChild>
-              <Button variant="ghost" type="button" className="flex items-center gap-2 p-0 h-auto">
+              <Button variant="ghost" type="button" className="-ml-2 flex h-11 items-center gap-2 px-2">
                 {isSectionsOpen ? (
                   <ChevronDown className="h-4 w-4" />
                 ) : (
@@ -1073,7 +1069,7 @@ const AddTool = () => {
                           />
                           <label
                             htmlFor={category.id}
-                            className="flex-1 cursor-pointer rounded-lg border border-input bg-background px-3 py-2 text-sm font-medium transition-colors hover:bg-primary/[0.07] hover:text-accent-foreground peer-data-[state=checked]:border-primary peer-data-[state=checked]:bg-primary peer-data-[state=checked]:text-primary-foreground"
+                            className="flex-1 cursor-pointer flex min-h-11 items-center rounded-xl bg-secondary px-4 py-2 text-sm font-medium transition-colors hover:bg-muted-foreground/15 peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2 peer-data-[state=checked]:border-primary peer-data-[state=checked]:bg-primary peer-data-[state=checked]:text-primary-foreground"
                           >
                             {category.name}
                           </label>
@@ -1108,7 +1104,7 @@ const AddTool = () => {
                         />
                         <label
                           htmlFor={`condition-${value}`}
-                          className="flex-1 cursor-pointer rounded-lg border border-input bg-background px-3 py-2 text-sm font-medium transition-colors hover:bg-primary/[0.07] hover:text-accent-foreground peer-data-[state=checked]:border-primary peer-data-[state=checked]:bg-primary peer-data-[state=checked]:text-primary-foreground text-center"
+                          className="flex-1 cursor-pointer flex min-h-11 items-center rounded-xl bg-secondary px-4 py-2 text-sm font-medium transition-colors hover:bg-muted-foreground/15 peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2 peer-data-[state=checked]:border-primary peer-data-[state=checked]:bg-primary peer-data-[state=checked]:text-primary-foreground text-center"
                         >
                           {label}
                         </label>
@@ -1142,7 +1138,7 @@ const AddTool = () => {
                         />
                         <label
                           htmlFor={`power-${value}`}
-                          className="flex-1 cursor-pointer rounded-lg border border-input bg-background px-3 py-2 text-sm font-medium transition-colors hover:bg-primary/[0.07] hover:text-accent-foreground peer-data-[state=checked]:border-primary peer-data-[state=checked]:bg-primary peer-data-[state=checked]:text-primary-foreground text-center"
+                          className="flex-1 cursor-pointer flex min-h-11 items-center rounded-xl bg-secondary px-4 py-2 text-sm font-medium transition-colors hover:bg-muted-foreground/15 peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2 peer-data-[state=checked]:border-primary peer-data-[state=checked]:bg-primary peer-data-[state=checked]:text-primary-foreground text-center"
                         >
                           {label}
                         </label>
@@ -1159,7 +1155,7 @@ const AddTool = () => {
           {groups.length > 0 && (
             <Collapsible open={isAdvancedOpen} onOpenChange={setIsAdvancedOpen}>
               <CollapsibleTrigger asChild>
-                <Button variant="ghost" type="button" className="flex items-center gap-2 p-0 h-auto">
+                <Button variant="ghost" type="button" className="-ml-2 flex h-11 items-center gap-2 px-2">
                   {isAdvancedOpen ? (
                     <ChevronDown className="h-4 w-4" />
                   ) : (
@@ -1168,7 +1164,7 @@ const AddTool = () => {
                   Advanced: Group Visibility Settings
                 </Button>
               </CollapsibleTrigger>
-              <CollapsibleContent className="space-y-4 mt-4 p-4 border rounded-lg">
+              <CollapsibleContent className="mt-4 space-y-4 rounded-2xl bg-secondary p-4">
                 <div className="text-sm text-muted-foreground mb-3">
                   By default, your tool will be visible to all groups you're a member of. 
                   Check the boxes below to hide this tool from specific groups.
@@ -1239,7 +1235,7 @@ const AddTool = () => {
           {isBatchMode && toolDrafts.length > 0 && toolDrafts[currentDraftIndex]?.imagePreview && (
             <FormItem>
               <FormLabel>Tool Image</FormLabel>
-              <div className="relative aspect-video overflow-hidden rounded-lg border">
+              <div className="relative aspect-video overflow-hidden rounded-2xl">
                 <img
                   src={toolDrafts[currentDraftIndex].imagePreview}
                   alt="Current tool preview"
@@ -1254,9 +1250,9 @@ const AddTool = () => {
             <FormItem>
               <FormLabel>Tool Image</FormLabel>
               <div className="grid w-full gap-2">
-                <div className="border rounded-md p-4">
+                <div className="rounded-2xl bg-secondary p-4">
                   {previewUrl ? (
-                    <div className="relative aspect-video overflow-hidden rounded-md">
+                    <div className="relative aspect-video overflow-hidden rounded-xl">
                       <img
                         src={previewUrl}
                         alt="Tool preview"
@@ -1264,7 +1260,7 @@ const AddTool = () => {
                       />
                     </div>
                   ) : (
-                    <div className="flex h-40 flex-col items-center justify-center rounded-md border border-dashed text-center">
+                    <div className="flex h-40 flex-col items-center justify-center rounded-xl border border-dashed border-muted-foreground/40 bg-card text-center">
                       <Upload className="h-10 w-10 text-muted-foreground" />
                       <p className="mt-2 text-sm font-medium">
                         Drag and drop or click to upload
@@ -1277,7 +1273,7 @@ const AddTool = () => {
                   <Input
                     id="image-upload"
                     type="file"
-                    className="mt-2"
+                    className="mt-3 bg-card"
                     accept="image/png, image/jpeg, image/jpg, image/webp"
                     onChange={handleFileChange}
                   />
@@ -1360,6 +1356,7 @@ const AddTool = () => {
               </Button>
             </div>
           )}
+          </Card>
         </form>
       </Form>
     </div>

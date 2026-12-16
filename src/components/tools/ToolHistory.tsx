@@ -203,7 +203,7 @@ export const ToolHistory = ({ toolId }: ToolHistoryProps) => {
                       )}
                       
                       {entry.notes && (
-                        <div className="text-xs bg-gray-50 p-1 rounded">
+                        <div className="rounded-lg bg-secondary px-2 py-1 text-xs">
                           {entry.notes}
                         </div>
                       )}

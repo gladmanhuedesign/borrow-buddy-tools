@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
+import { usePageHeader } from "@/components/layout/page-header-context";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "@/hooks/use-toast";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -179,19 +180,23 @@ const ToolDetail = () => {
     }
   };
 
+  usePageHeader({
+    kicker: tool?.brand || "Tool",
+    title: tool?.name || (loading ? "Tool" : "This tool isn't available"),
+  });
+
   if (loading) {
     return (
       <div className="flex justify-center p-8">
-        <div className="animate-pulse">Loading tool details...</div>
+        <div className="animate-pulse text-muted-foreground">Loading tool details...</div>
       </div>
     );
   }
 
   if (!tool) {
     return (
-      <div className="text-center p-8">
-        <h2 className="text-xl font-bold">This tool isn't available</h2>
-        <p className="mt-2 text-muted-foreground">
+      <div className="mx-auto max-w-xl rounded-card bg-card p-8 text-center shadow-card">
+        <p className="text-muted-foreground">
           It may have been removed, or its owner isn't sharing it with any of your groups.
         </p>
         <Button onClick={() => navigate("/tools")} className="mt-4">
@@ -221,63 +226,42 @@ const ToolDetail = () => {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center space-x-2">
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => navigate('/tools')}
-          className="h-8 w-8 p-0"
-        >
-          <ArrowLeft className="h-4 w-4" />
-        </Button>
-        <div className="flex-1">
-          <h1 className="text-2xl font-bold">{tool.name}</h1>
-          {tool.brand && (
-            <p className="text-sm text-muted-foreground mt-1">{tool.brand}</p>
-          )}
-        </div>
-      </div>
+      <Button variant="ghost" size="sm" onClick={() => navigate('/tools')} className="-ml-2">
+        <ArrowLeft className="h-4 w-4" /> Back
+      </Button>
 
       <div className="grid gap-6 md:grid-cols-2">
         <div>
           {tool.imageUrl && (
-            <div className="overflow-hidden rounded-lg border">
-              <div className="aspect-video w-full relative overflow-hidden">
-                <img
-                  src={tool.imageUrl}
-                  alt=""
-                  className="absolute inset-0 h-full w-full object-cover blur-2xl scale-110 opacity-50"
-                  aria-hidden="true"
-                />
-                <img
-                  src={tool.imageUrl}
-                  alt={tool.name}
-                  className="relative h-full w-full object-contain"
-                />
-              </div>
+            <div className="overflow-hidden rounded-card bg-secondary shadow-elevated">
+              <img
+                src={tool.imageUrl}
+                alt={tool.name}
+                className="aspect-[4/3] w-full object-cover"
+              />
             </div>
           )}
 
-          <div className="mt-6 space-y-5">
+          <div className="mt-6 space-y-4">
             {tool.shortDescription && (
-              <p className="text-base text-foreground leading-relaxed">
+              <p className="px-1 text-lg font-medium leading-relaxed text-foreground">
                 {tool.shortDescription}
               </p>
             )}
             <ToolSection
               title="Common uses"
               text={tool.commonUses}
-              icon={<ListChecks className="h-4 w-4 text-primary" />}
+              icon={<ListChecks className="h-4 w-4 text-brand" />}
             />
             <ToolSection
               title="How to use"
               text={tool.howToUse}
-              icon={<Hammer className="h-4 w-4 text-primary" />}
+              icon={<Hammer className="h-4 w-4 text-brand" />}
             />
             <ToolSection
               title="Common projects"
               text={tool.commonProjects}
-              icon={<Sparkles className="h-4 w-4 text-primary" />}
+              icon={<Sparkles className="h-4 w-4 text-brand" />}
             />
             <ToolSection
               title="Safety tips"
@@ -297,9 +281,9 @@ const ToolDetail = () => {
               <div className="flex justify-between">
                 <span className="text-muted-foreground">Status</span>
                 <Badge variant={
-                  tool.status === "available" ? "outline" : 
+                  tool.status === "available" ? "success" : 
                   tool.status === "unavailable" ? "destructive" : 
-                  "secondary"
+                  "warning"
                 }>
                   {toolStatusLabels[tool.status as keyof typeof toolStatusLabels] || tool.status}
                 </Badge>
@@ -352,14 +336,14 @@ const ToolDetail = () => {
               {isOwner && (
                 <div className="mt-6 space-y-2 pt-4 border-t">
                   <Button 
-                    variant="outline" 
+                    variant="secondary" 
                     className="w-full"
                     onClick={() => navigate(`/tools/${tool.id}/edit`)}
                   >
                     Edit Tool
                   </Button>
                   <Button 
-                    variant="outline" 
+                    variant="secondary" 
                     className="w-full" 
                     onClick={handleToggleAvailability}
                     disabled={tool.status === "borrowed"}

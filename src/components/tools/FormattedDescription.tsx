@@ -34,7 +34,7 @@ export const FormattedDescription = ({ text }: FormattedDescriptionProps) => {
               <p className="font-medium text-foreground">{heading.replace(/:$/, "")}</p>
             )}
             {isBulletBlock ? (
-              <ul className="list-disc space-y-1 pl-5 marker:text-primary/70">
+              <ul className="list-disc space-y-1 pl-5 marker:text-brand">
                 {body.map((l, i) => (
                   <li key={i}>{l.replace(/^[-•]\s+/, "")}</li>
                 ))}
@@ -42,7 +42,7 @@ export const FormattedDescription = ({ text }: FormattedDescriptionProps) => {
             ) : (
               body.map((l, i) =>
                 /^[-•]\s+/.test(l) ? (
-                  <ul key={i} className="list-disc pl-5 marker:text-primary/70">
+                  <ul key={i} className="list-disc pl-5 marker:text-brand">
                     <li>{l.replace(/^[-•]\s+/, "")}</li>
                   </ul>
                 ) : (
