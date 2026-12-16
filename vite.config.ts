@@ -21,8 +21,8 @@ export default defineConfig(({ mode }) => ({
         name: 'Borrow Buddy Tools',
         short_name: 'Borrow Buddy',
         description: 'Share and borrow tools with your community',
-        theme_color: '#000000',
-        background_color: '#000000',
+        theme_color: '#FBFBF8',
+        background_color: '#F6F7F3',
         display: 'standalone',
         icons: [
           {

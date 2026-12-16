@@ -10,6 +10,7 @@ import { useToast } from "@/hooks/use-toast";
 import { UnifiedActivityList } from "@/components/dashboard/UnifiedActivityList";
 import { QuickActions } from "@/components/dashboard/QuickActions";
 import { NewToolsFeed } from "@/components/dashboard/NewToolsFeed";
+import { usePageHeader, todayKicker } from "@/components/layout/page-header-context";
 
 type Invitation = {
   id: string;
@@ -206,15 +207,14 @@ const Dashboard = () => {
     }
   };
 
+  usePageHeader({
+    kicker: todayKicker(),
+    title: `Welcome, ${currentUser?.displayName ?? ""}!`,
+    subtitle: "Here's what's happening with your tools and groups",
+  });
+
   return (
     <div className="space-y-6">
-      <div className="flex flex-col space-y-2">
-        <h1 className="text-3xl font-bold">Welcome, {currentUser?.displayName}!</h1>
-        <p className="text-muted-foreground">
-          Here's what's happening with your tools and groups
-        </p>
-      </div>
-
       <div className="space-y-6">
         {/* Unified Activity List */}
         <UnifiedActivityList />
@@ -234,7 +234,7 @@ const Dashboard = () => {
             </div>
             <div className="grid gap-4 md:grid-cols-2">
               {invitations.map((invitation) => (
-                <Card key={invitation.id} className="border-blue-200 bg-blue-50/50">
+                <Card key={invitation.id}>
                   <CardHeader>
                     <CardTitle className="text-lg">{invitation.group_name}</CardTitle>
                     <CardDescription>

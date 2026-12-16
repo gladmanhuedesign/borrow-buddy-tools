@@ -5,130 +5,66 @@
 
 @layer base {
   :root {
-    /* Light theme - glassmorphism */
-    --background: 220 20% 92%;
-    --foreground: 222.2 84% 4.9%;
-    --card: 0 0% 100% / 0.45;
-    --card-foreground: 222.2 84% 4.9%;
-    --popover: 0 0% 100% / 0.7;
-    --popover-foreground: 222.2 84% 4.9%;
-    --primary: 222.2 47.4% 11.2%;
-    --primary-foreground: 210 40% 98%;
-    --secondary: 210 40% 96.1% / 0.5;
-    --secondary-foreground: 222.2 47.4% 11.2%;
-    --muted: 210 40% 96.1% / 0.4;
-    --muted-foreground: 215.4 16.3% 46.9%;
-    --accent: 210 40% 96.1% / 0.5;
-    --accent-foreground: 222.2 47.4% 11.2%;
-    --action: 217.2 91.2% 59.8%;
-    --action-foreground: 210 40% 98%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 0 0% 100% / 0.3;
-    --input: 0 0% 100% / 0.3;
-    --surface-1: 0 0% 100% / 0.15;
-    --surface-2: 0 0% 100% / 0.25;
-    --surface-3: 0 0% 100% / 0.35;
-    --ring: 222.2 84% 4.9%;
-    --radius: .75rem;
+    /* Paper band */
+    --background: 75 20% 96.1%;          /* #F6F7F3 page */
+    --foreground: 147 15.1% 14.3%;       /* #1F2A24 ink */
+    --card: 0 0% 100%;
+    --card-foreground: 147 15.1% 14.3%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 147 15.1% 14.3%;
+    --primary: 147 15.1% 14.3%;          /* ink buttons */
+    --primary-foreground: 0 0% 100%;
+    --secondary: 110 15% 92.2%;          /* #E9EEE8 muted surface */
+    --secondary-foreground: 147 15.1% 14.3%;
+    --muted: 110 15% 92.2%;
+    --muted-foreground: 150 6.3% 37.6%;  /* #5A6660 secondary text */
+    --accent: 110 15% 92.2%;
+    --accent-foreground: 147 15.1% 14.3%;
+    --brand: 154 45.3% 33.7%;            /* #2F7D5B accent green */
+    --brand-foreground: 0 0% 100%;
+    --brand-strong: 153 43.8% 23.7%;     /* #22573F links */
+    --brand-soft: 150 33% 92%;
+    --action: 154 45.3% 33.7%;
+    --action-foreground: 0 0% 100%;
+    --danger: 4 71.3% 36.9%;             /* #A1251B overdue */
+    --danger-soft: 6 87.5% 93.7%;        /* #FDE4E1 */
+    --warning: 39 100% 23.9%;            /* #7A4F00 pending */
+    --warning-soft: 44 100% 92%;         /* #FFF4D6 */
+    --destructive: 4 71.3% 36.9%;
+    --destructive-foreground: 0 0% 100%;
+    --header: 60 27% 97.8%;              /* #FBFBF8 */
+    --header-border: 108 9.4% 89.6%;     /* #E3E7E2 */
+    --border: 108 9.4% 89.6%;
+    --input: 140 8% 72%;
+    /* Kept until every screen is restyled; map to the muted surface */
+    --surface-1: 110 15% 92.2% / 0.5;
+    --surface-2: 110 15% 92.2% / 0.75;
+    --surface-3: 110 15% 92.2%;
+    --ring: 154 45.3% 33.7%;
+    --radius: 1rem;                      /* buttons 16px */
+    --radius-card: 1.625rem;             /* cards 26px */
+    --shadow-card: 0 1px 2px rgba(31, 42, 36, 0.08);
+    --shadow-elevated: 0 18px 40px rgba(0, 0, 0, 0.12);
+    --header-overlay: linear-gradient(90deg, rgba(251, 251, 248, 0.92) 0%, rgba(251, 251, 248, 0.55) 55%, rgba(251, 251, 248, 0.2) 100%);
+    --header-overlay-narrow: linear-gradient(90deg, rgba(251, 251, 248, 0.92) 0%, rgba(251, 251, 248, 0.8) 55%, rgba(251, 251, 248, 0.6) 100%);
 
-    --sidebar-background: 0 0% 100% / 0.2;
-    --sidebar-foreground: 240 5.3% 26.1%;
-    --sidebar-primary: 240 5.9% 10%;
-    --sidebar-primary-foreground: 0 0% 98%;
-    --sidebar-accent: 0 0% 100% / 0.3;
-    --sidebar-accent-foreground: 240 5.9% 10%;
-    --sidebar-border: 0 0% 100% / 0.2;
-    --sidebar-ring: 217.2 91.2% 59.8%;
-
-    /* Glass effect variables */
-    --glass-blur: 20px;
-    --glass-border: none;
-    --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
-  }
-
-  .dark {
-    /* Dark Theme - Full Glassmorphism */
-    --background: 240 15% 6%;
-    --foreground: 0 0% 98%;
-
-    --card: 0 0% 100% / 0.06;
-    --card-foreground: 0 0% 98%;
-
-    --popover: 0 0% 100% / 0.08;
-    --popover-foreground: 0 0% 98%;
-
-    --primary: 199 89% 48%;
-    --primary-foreground: 0 0% 98%;
-
-    --secondary: 142 71% 45% / 0.15;
-    --secondary-foreground: 0 0% 98%;
-
-    --muted: 0 0% 100% / 0.06;
-    --muted-foreground: 0 0% 65%;
-
-    --accent: 38 92% 50% / 0.15;
-    --accent-foreground: 0 0% 98%;
-
-    --action: 199 89% 48%;
-    --action-foreground: 0 0% 98%;
-
-    --destructive: 0 84% 60%;
-    --destructive-foreground: 0 0% 98%;
-
-    --border: 0 0% 100% / 0.04;
-    --input: 0 0% 100% / 0.06;
-
-    --surface-1: 0 0% 100% / 0.03;
-    --surface-2: 0 0% 100% / 0.05;
-    --surface-3: 0 0% 100% / 0.08;
-
-    --ring: 199 89% 48%;
-    --radius: .75rem;
-
-    --sidebar-background: 0 0% 100% / 0.04;
-    --sidebar-foreground: 0 0% 98%;
-    --sidebar-primary: 0 0% 100% / 0.1;
-    --sidebar-primary-foreground: 0 0% 98%;
-    --sidebar-accent: 0 0% 100% / 0.06;
-    --sidebar-accent-foreground: 0 0% 98%;
-    --sidebar-border: 0 0% 100% / 0.08;
-    --sidebar-ring: 199 89% 48%;
-
-    /* Glass effect variables */
-    --glass-blur: 24px;
-    --glass-border: none;
-    --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+    --sidebar-background: 0 0% 100%;
+    --sidebar-foreground: 147 15.1% 14.3%;
+    --sidebar-primary: 147 15.1% 14.3%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 110 15% 92.2%;
+    --sidebar-accent-foreground: 147 15.1% 14.3%;
+    --sidebar-border: 108 9.4% 89.6%;
+    --sidebar-ring: 154 45.3% 33.7%;
   }
 }
 
 @layer base {
   body {
-    @apply text-foreground font-sans antialiased;
+    @apply bg-background text-foreground font-sans antialiased;
+    font-size: 15px;
+    line-height: 1.55;
     min-height: 100vh;
-  }
-
-  .dark body,
-  .dark {
-    background: linear-gradient(135deg, 
-      hsl(240 15% 6%) 0%, 
-      hsl(260 20% 10%) 25%, 
-      hsl(220 25% 8%) 50%, 
-      hsl(280 15% 9%) 75%, 
-      hsl(240 15% 6%) 100%
-    );
-    background-attachment: fixed;
-  }
-
-  :root:not(.dark) body {
-    background: linear-gradient(135deg,
-      hsl(220 30% 90%) 0%,
-      hsl(250 30% 88%) 25%,
-      hsl(200 35% 85%) 50%,
-      hsl(270 25% 88%) 75%,
-      hsl(220 30% 90%) 100%
-    );
-    background-attachment: fixed;
   }
 
   /* iOS Safe Area Support */
@@ -141,24 +77,24 @@
 }
 
 @layer utilities {
-  .glass {
-    backdrop-filter: blur(var(--glass-blur));
-    -webkit-backdrop-filter: blur(var(--glass-blur));
-    border: var(--glass-border);
-    box-shadow: var(--glass-shadow);
-  }
-
+  /* Legacy class names from the old glass style, kept as plain soft-shadow surfaces until every screen is restyled */
+  .glass,
   .glass-subtle {
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border: none;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+    box-shadow: var(--shadow-card);
   }
 
   .glass-strong {
-    backdrop-filter: blur(40px) saturate(1.8);
-    -webkit-backdrop-filter: blur(40px) saturate(1.8);
-    border: none;
-    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
+    box-shadow: var(--shadow-elevated);
+  }
+
+  .header-overlay {
+    background: var(--header-overlay);
+  }
+
+  /* On narrow screens the text runs the full width, so the overlay stays stronger to keep 4.5:1 */
+  @media (max-width: 767px) {
+    .header-overlay {
+      background: var(--header-overlay-narrow);
+    }
   }
 }

@@ -20,7 +20,7 @@ export default {
 		},
 		extend: {
 			fontFamily: {
-				sans: ['Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'Helvetica', 'Arial', 'sans-serif'],
+				sans: ['"Plus Jakarta Sans"', 'system-ui', 'ui-sans-serif', '-apple-system', 'Segoe UI', 'Roboto', 'Helvetica', 'Arial', 'sans-serif'],
 			},
 			colors: {
 				border: 'hsl(var(--border))',
@@ -53,6 +53,24 @@ export default {
 					DEFAULT: 'hsl(var(--accent))',
 					foreground: 'hsl(var(--accent-foreground))'
 				},
+				brand: {
+					DEFAULT: 'hsl(var(--brand))',
+					foreground: 'hsl(var(--brand-foreground))',
+					strong: 'hsl(var(--brand-strong))',
+					soft: 'hsl(var(--brand-soft))'
+				},
+				danger: {
+					DEFAULT: 'hsl(var(--danger))',
+					soft: 'hsl(var(--danger-soft))'
+				},
+				warning: {
+					DEFAULT: 'hsl(var(--warning))',
+					soft: 'hsl(var(--warning-soft))'
+				},
+				header: {
+					DEFAULT: 'hsl(var(--header))',
+					border: 'hsl(var(--header-border))'
+				},
 				action: {
 					DEFAULT: 'hsl(var(--action))',
 					foreground: 'hsl(var(--action-foreground))'
@@ -76,7 +94,12 @@ export default {
 					ring: 'hsl(var(--sidebar-ring))'
 				}
 			},
+			boxShadow: {
+				card: 'var(--shadow-card)',
+				elevated: 'var(--shadow-elevated)'
+			},
 			borderRadius: {
+				card: 'var(--radius-card)',
 				lg: 'var(--radius)',
 				md: 'calc(var(--radius) - 2px)',
 				sm: 'calc(var(--radius) - 4px)'

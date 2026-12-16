@@ -1,20 +1,43 @@
-
-import { Outlet } from "react-router-dom";
-import { useAuth } from "@/contexts/AuthContext";
+import { useState } from "react";
+import { Outlet, useLocation } from "react-router-dom";
 import MobileNavigation from "./MobileNavigation";
-import TopHeader from "./TopHeader";
+import PageHeader from "./PageHeader";
+import { PageHeaderContext, todayKicker, type PageHeaderContent } from "./page-header-context";
+
+const sectionTitles: [string, string][] = [
+  ["/dashboard", "Home"],
+  ["/tools", "My Tools"],
+  ["/projects", "Projects"],
+  ["/groups", "Groups"],
+  ["/requests", "Requests"],
+  ["/search", "Search"],
+  ["/profile", "Profile"],
+  ["/settings", "Settings"],
+  ["/help", "Help"],
+];
+
+const defaultHeader = (pathname: string): PageHeaderContent => {
+  const match = sectionTitles.find(([path]) => pathname === path || pathname.startsWith(`${path}/`));
+  return { kicker: todayKicker(), title: match ? match[1] : "Borrow Buddy" };
+};
 
 const Layout = () => {
-  const { currentUser } = useAuth();
+  const { pathname } = useLocation();
+  const [header, setHeader] = useState<PageHeaderContent | null>(null);
 
   return (
-    <div className="min-h-screen relative">
-      <TopHeader />
-      <main className="container mx-auto pb-20 pt-6 px-4" style={{ paddingBottom: 'calc(5rem + env(safe-area-inset-bottom))' }}>
-        <Outlet />
-      </main>
-      <MobileNavigation />
-    </div>
+    <PageHeaderContext.Provider value={setHeader}>
+      <div className="relative min-h-screen">
+        <PageHeader {...(header ?? defaultHeader(pathname))} size={pathname === "/dashboard" ? "home" : "inner"} />
+        <main
+          className="container mx-auto px-4 pt-7"
+          style={{ paddingBottom: "calc(6rem + env(safe-area-inset-bottom))" }}
+        >
+          <Outlet />
+        </main>
+        <MobileNavigation />
+      </div>
+    </PageHeaderContext.Provider>
   );
 };
 

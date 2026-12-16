@@ -11,3 +11,7 @@
 ## Tool visibility
 - Who can see a tool is decided only by `tool_shared_groups` in the database (used by the `tools` read policy, request creation, `get_group_tools`, `get_tool_visible_groups` and project matching); screens never filter by hide settings themselves. Why: hide settings are readable only by the owner, and one rule must cover web, native and direct links.
 - Database rule checks live in `supabase/tests/*.sql` as self-rolling-back scripts.
+
+## Styling
+- Colours, shadows and radii come from the theme tokens in `src/index.css` / `tailwind.config.ts` (including status tokens `brand`, `danger`, `warning` and their `-soft` backgrounds); components never use raw colour utilities. Why: one visual style across the app.
+- Signed-in pages get their title from the shared header: set it with `usePageHeader` (`src/components/layout/page-header-context.ts`) instead of rendering an `<h1>`; `Layout` supplies a per-route default. Why: one header component, one `<h1>` per page.

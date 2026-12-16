@@ -23,15 +23,15 @@ export const NotificationItem = ({ notification, onClose }: NotificationItemProp
   const getIcon = () => {
     switch (notification.type) {
       case 'tool_request':
-        return <Hammer className="h-4 w-4 text-blue-500" />;
+        return <Hammer className="h-4 w-4 text-brand" />;
       case 'request_approved':
-        return <Check className="h-4 w-4 text-green-500" />;
+        return <Check className="h-4 w-4 text-brand" />;
       case 'request_denied':
-        return <X className="h-4 w-4 text-red-500" />;
+        return <X className="h-4 w-4 text-danger" />;
       case 'group_invite':
-        return <Users className="h-4 w-4 text-purple-500" />;
+        return <Users className="h-4 w-4 text-foreground" />;
       default:
-        return <Clock className="h-4 w-4 text-gray-500" />;
+        return <Clock className="h-4 w-4 text-muted-foreground" />;
     }
   };
 
@@ -87,8 +87,8 @@ export const NotificationItem = ({ notification, onClose }: NotificationItemProp
     <div
       onClick={handleClick}
       className={cn(
-        "p-4 cursor-pointer hover:bg-muted/50 transition-colors",
-        !notification.read && "bg-primary/10 border-l-2 border-l-primary"
+        "p-4 cursor-pointer hover:bg-muted transition-colors",
+        !notification.read && "bg-brand-soft"
       )}
     >
       <div className="flex items-start gap-3">
@@ -104,7 +104,7 @@ export const NotificationItem = ({ notification, onClose }: NotificationItemProp
               {notification.title}
             </h4>
             {!notification.read && (
-              <div className="w-2 h-2 bg-primary rounded-full flex-shrink-0" />
+              <div className="w-2 h-2 bg-brand rounded-full flex-shrink-0" />
             )}
           </div>
           <p className="text-sm text-muted-foreground mt-1 line-clamp-2">

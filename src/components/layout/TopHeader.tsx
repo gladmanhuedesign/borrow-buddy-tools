@@ -1,14 +1,6 @@
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
-import { Button } from "@/components/ui/button";
-import { 
-  Wrench, 
-  Menu,
-  User,
-  Settings,
-  HelpCircle,
-  LogOut
-} from "lucide-react";
+import { Camera, Wrench, Menu, User, Settings, HelpCircle, LogOut } from "lucide-react";
 import { UserAvatar } from "@/components/ui/user-avatar";
 import { useProfile } from "@/hooks/useProfile";
 import {
@@ -22,167 +14,143 @@ import {
 import { NotificationDropdown } from "@/components/notifications/NotificationDropdown";
 import { SearchInput } from "@/components/search/SearchInput";
 import { MobileSearchDialog } from "@/components/search/MobileSearchDialog";
+import { cn } from "@/lib/utils";
 
+const navLinks = [
+  { label: "Home", href: "/dashboard" },
+  { label: "My Tools", href: "/tools" },
+  { label: "Projects", href: "/projects" },
+  { label: "Groups", href: "/groups" },
+  { label: "Requests", href: "/requests" },
+];
+
+const focusRing =
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-header";
+
+/** The nav row shown inside the shared page header. */
 const TopHeader = () => {
-  const { currentUser, logout, isAuthenticated } = useAuth();
+  const { currentUser, logout } = useAuth();
   const { profile } = useProfile();
+  const { pathname } = useLocation();
 
-  if (!isAuthenticated) {
-    return (
-      <header className="sticky top-0 z-30 w-full bg-card glass-strong pt-[env(safe-area-inset-top)]">
-        <div className="w-full flex py-3.5 items-center justify-between sm:px-4 gap-1 sm:gap-2">
-          <Link to="/" className="flex items-center gap-1.5 sm:gap-2 font-bold flex-shrink-0 text-sm sm:text-base">
-            <Wrench className="h-4 w-4 sm:h-5 sm:w-5" />
-            <span className="whitespace-nowrap">Borrow Buddy</span>
-          </Link>
-          
-          <div className="flex items-center gap-1 sm:gap-2 flex-shrink-0">
-            <Button variant="ghost" size="sm" className="h-8 px-1.5 sm:px-3 text-xs sm:text-sm whitespace-nowrap" asChild>
-              <Link to="/login">Sign In</Link>
-            </Button>
-            <Button size="sm" className="h-8 px-1.5 sm:px-3 text-xs sm:text-sm whitespace-nowrap" asChild>
-              <Link to="/register">Sign Up</Link>
-            </Button>
-          </div>
+  const accountMenu = (
+    <DropdownMenuContent align="end" className="w-56">
+      <DropdownMenuLabel>
+        <div className="flex flex-col space-y-1">
+          <p className="text-sm font-semibold leading-none">{currentUser?.displayName}</p>
+          <p className="text-xs leading-none text-muted-foreground">{currentUser?.email}</p>
         </div>
-      </header>
-    );
-  }
+      </DropdownMenuLabel>
+      <DropdownMenuSeparator />
+      <DropdownMenuItem asChild>
+        <Link to="/profile" className="flex items-center">
+          <User className="mr-2 h-4 w-4" />
+          <span>Profile</span>
+        </Link>
+      </DropdownMenuItem>
+      <DropdownMenuItem asChild>
+        <Link to="/settings" className="flex items-center">
+          <Settings className="mr-2 h-4 w-4" />
+          <span>Settings</span>
+        </Link>
+      </DropdownMenuItem>
+      <DropdownMenuItem asChild>
+        <Link to="/help" className="flex items-center">
+          <HelpCircle className="mr-2 h-4 w-4" />
+          <span>Help</span>
+        </Link>
+      </DropdownMenuItem>
+      <DropdownMenuSeparator />
+      <DropdownMenuItem onClick={logout}>
+        <LogOut className="mr-2 h-4 w-4" />
+        <span>Sign Out</span>
+      </DropdownMenuItem>
+    </DropdownMenuContent>
+  );
 
   return (
-    <header className="sticky top-0 z-30 w-full bg-card glass-strong pt-[env(safe-area-inset-top)]">
-      <div className="w-full flex py-3.5 items-center justify-between sm:px-4">
-        <div className="flex items-center gap-6">
-          <Link to="/dashboard" className="flex items-center gap-2 font-bold">
-            <Wrench className="h-5 w-5" />
-            <span>Borrow Buddy</span>
-          </Link>
-          
-          <nav className="hidden md:flex items-center gap-4">
-            <Button variant="ghost" asChild>
-              <Link to="/dashboard">Dashboard</Link>
-            </Button>
-            <Button variant="ghost" asChild>
-              <Link to="/tools">My Tools</Link>
-            </Button>
-            <Button variant="ghost" asChild>
-              <Link to="/groups">Groups</Link>
-            </Button>
-            <Button variant="ghost" asChild>
-              <Link to="/projects">Projects</Link>
-            </Button>
-            <Button variant="ghost" asChild>
-              <Link to="/requests">Requests</Link>
-            </Button>
-          </nav>
-        </div>
-        
-        <div className="hidden md:flex items-center gap-4 flex-1 justify-center max-w-md">
+    <div className="flex items-center justify-between gap-3">
+      <div className="flex min-w-0 items-center gap-4">
+        <Link
+          to="/dashboard"
+          className={cn("flex min-h-11 flex-shrink-0 items-center gap-2 rounded-full font-extrabold text-foreground", focusRing)}
+        >
+          <Wrench className="h-5 w-5" />
+          <span className="md:hidden lg:inline">Borrow Buddy</span>
+        </Link>
+
+        <nav aria-label="Main" className="hidden items-center gap-1 rounded-full bg-card p-1.5 shadow-card md:flex">
+          {navLinks.map((link) => {
+            const active = pathname === link.href || pathname.startsWith(`${link.href}/`);
+            return (
+              <Link
+                key={link.href}
+                to={link.href}
+                aria-current={active ? "page" : undefined}
+                className={cn(
+                  "flex h-11 items-center whitespace-nowrap rounded-full px-4 text-sm font-semibold transition-colors",
+                  focusRing,
+                  active ? "bg-primary text-primary-foreground" : "text-foreground hover:bg-secondary"
+                )}
+              >
+                {link.label}
+              </Link>
+            );
+          })}
+        </nav>
+      </div>
+
+      <div className="flex flex-shrink-0 items-center gap-1.5 sm:gap-2">
+        <div className="hidden w-56 xl:block">
           <SearchInput />
         </div>
-        
-        <div className="hidden md:flex items-center gap-2">
-          <NotificationDropdown />
-          
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="icon" className="rounded-full">
-                <UserAvatar
-                  displayName={currentUser?.displayName || "User"}
-                  avatarUrl={profile?.avatar_url}
-                  size="md"
-                />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-56 bg-card glass-strong">
-              <DropdownMenuLabel>
-                <div className="flex flex-col space-y-1">
-                  <p className="text-sm font-medium leading-none">
-                    {currentUser?.displayName}
-                  </p>
-                  <p className="text-xs leading-none text-muted-foreground">
-                    {currentUser?.email}
-                  </p>
-                </div>
-              </DropdownMenuLabel>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem asChild>
-                <Link to="/profile" className="flex items-center">
-                  <User className="mr-2 h-4 w-4" />
-                  <span>Profile</span>
-                </Link>
-              </DropdownMenuItem>
-              <DropdownMenuItem asChild>
-                <Link to="/settings" className="flex items-center">
-                  <Settings className="mr-2 h-4 w-4" />
-                  <span>Settings</span>
-                </Link>
-              </DropdownMenuItem>
-              <DropdownMenuItem asChild>
-                <Link to="/help" className="flex items-center">
-                  <HelpCircle className="mr-2 h-4 w-4" />
-                  <span>Help</span>
-                </Link>
-              </DropdownMenuItem>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={logout}>
-                <LogOut className="mr-2 h-4 w-4" />
-                <span>Sign Out</span>
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </div>
-        
-        <div className="flex md:hidden items-center gap-2">
-          <MobileSearchDialog />
-          <NotificationDropdown />
-          
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="icon">
-                <Menu className="h-5 w-5" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-56 bg-card glass-strong">
-              <DropdownMenuLabel>
-                <div className="flex flex-col space-y-1">
-                  <p className="text-sm font-medium leading-none">
-                    {currentUser?.displayName}
-                  </p>
-                  <p className="text-xs leading-none text-muted-foreground">
-                    {currentUser?.email}
-                  </p>
-                </div>
-              </DropdownMenuLabel>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem asChild>
-                <Link to="/profile" className="flex items-center">
-                  <User className="mr-2 h-4 w-4" />
-                  <span>Profile</span>
-                </Link>
-              </DropdownMenuItem>
-              <DropdownMenuItem asChild>
-                <Link to="/settings" className="flex items-center">
-                  <Settings className="mr-2 h-4 w-4" />
-                  <span>Settings</span>
-                </Link>
-              </DropdownMenuItem>
-              <DropdownMenuItem asChild>
-                <Link to="/help" className="flex items-center">
-                  <HelpCircle className="mr-2 h-4 w-4" />
-                  <span>Help</span>
-                </Link>
-              </DropdownMenuItem>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={logout}>
-                <LogOut className="mr-2 h-4 w-4" />
-                <span>Sign Out</span>
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </div>
+        <MobileSearchDialog />
+        <NotificationDropdown />
+
+        <Link
+          to="/tools/add"
+          aria-label="Snap a tool"
+          className={cn(
+            "flex h-11 items-center gap-2 rounded-full bg-brand p-1.5 text-sm font-semibold text-brand-foreground transition-colors hover:bg-brand-strong sm:pr-4",
+            focusRing
+          )}
+        >
+          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white/20">
+            <Camera className="h-4 w-4" />
+          </span>
+          <span className="hidden whitespace-nowrap sm:inline">Snap a tool</span>
+        </Link>
+
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <button
+              type="button"
+              aria-label="Account menu"
+              className={cn("hidden h-11 w-11 items-center justify-center rounded-full md:flex", focusRing)}
+            >
+              <UserAvatar displayName={currentUser?.displayName || "User"} avatarUrl={profile?.avatar_url} size="md" />
+            </button>
+          </DropdownMenuTrigger>
+          {accountMenu}
+        </DropdownMenu>
+
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <button
+              type="button"
+              aria-label="Menu"
+              className={cn(
+                "flex h-11 w-11 items-center justify-center rounded-full bg-card text-foreground shadow-card md:hidden",
+                focusRing
+              )}
+            >
+              <Menu className="h-5 w-5" />
+            </button>
+          </DropdownMenuTrigger>
+          {accountMenu}
+        </DropdownMenu>
       </div>
-    </header>
+    </div>
   );
 };
 

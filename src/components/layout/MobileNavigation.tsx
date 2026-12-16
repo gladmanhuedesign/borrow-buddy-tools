@@ -54,7 +54,7 @@ const MobileNavigation = () => {
       icon: <Home className="h-5 w-5" />,
       href: "/dashboard",
       notification: unreadCount > 0 ? (
-        <Badge variant="destructive" className="absolute -top-1 -right-1 h-4 w-4 p-0 flex items-center justify-center text-[10px]">
+        <Badge variant="destructive" className="absolute -top-1.5 -right-2 h-4 min-w-4 px-1 flex items-center justify-center text-[10px] bg-danger text-white">
           {unreadCount > 99 ? '99+' : unreadCount}
         </Badge>
       ) : null
@@ -69,7 +69,7 @@ const MobileNavigation = () => {
       icon: <UsersRound className="h-5 w-5" />,
       href: "/groups",
       notification: invitationCount > 0 ? (
-        <Badge variant="destructive" className="absolute -top-1 -right-1 h-4 w-4 p-0 flex items-center justify-center text-[10px]">
+        <Badge variant="destructive" className="absolute -top-1.5 -right-2 h-4 min-w-4 px-1 flex items-center justify-center text-[10px] bg-danger text-white">
           {invitationCount}
         </Badge>
       ) : null
@@ -87,26 +87,31 @@ const MobileNavigation = () => {
   ];
   
   return (
-    <nav className="fixed bottom-0 left-0 z-40 w-full bg-card glass-strong md:hidden pb-[env(safe-area-inset-bottom)]">
-      <div className="grid grid-cols-5">
-        {navItems.map((item) => (
-          <Link
-            key={item.href}
-            to={item.href}
-            className={cn(
-              "flex flex-col items-center justify-center py-3 transition-colors",
-              location.pathname === item.href || location.pathname.startsWith(`${item.href}/`)
-                ? "text-primary font-medium"
-                : "text-muted-foreground hover:text-foreground"
-            )}
-          >
-            <span className="relative">
-              {item.icon}
-              {item.notification}
-            </span>
-            <span className="text-xs mt-1">{item.label}</span>
-          </Link>
-        ))}
+    <nav
+      aria-label="Main"
+      className="fixed bottom-0 left-0 z-40 w-full border-t border-header-border bg-card pb-[env(safe-area-inset-bottom)] md:hidden"
+    >
+      <div className="grid grid-cols-5 gap-1 px-2 py-1.5">
+        {navItems.map((item) => {
+          const active = location.pathname === item.href || location.pathname.startsWith(`${item.href}/`);
+          return (
+            <Link
+              key={item.href}
+              to={item.href}
+              aria-current={active ? "page" : undefined}
+              className={cn(
+                "flex min-h-[52px] flex-col items-center justify-center rounded-2xl py-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+                active ? "bg-primary font-semibold text-primary-foreground" : "text-muted-foreground hover:text-foreground"
+              )}
+            >
+              <span className="relative">
+                {item.icon}
+                {item.notification}
+              </span>
+              <span className="mt-0.5 text-xs">{item.label}</span>
+            </Link>
+          );
+        })}
       </div>
     </nav>
   );

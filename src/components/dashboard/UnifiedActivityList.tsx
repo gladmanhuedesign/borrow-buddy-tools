@@ -35,23 +35,23 @@ type ActivityItem = {
 const getActivityBadge = (type: ActivityType) => {
   switch (type) {
     case "borrowing":
-      return { label: "Borrowing", variant: "default" as const, icon: ArrowDownLeft };
+      return { label: "Borrowing", variant: "outline" as const, icon: ArrowDownLeft };
     case "lending":
-      return { label: "Lending", variant: "secondary" as const, icon: ArrowUpRight };
+      return { label: "Lending", variant: "outline" as const, icon: ArrowUpRight };
     case "pending_to_me":
-      return { label: "Pending Request", variant: "default" as const, icon: Clock };
+      return { label: "Pending Request", variant: "warning" as const, icon: Clock };
     case "pending_from_me":
-      return { label: "Your Request", variant: "outline" as const, icon: Clock };
+      return { label: "Your Request", variant: "warning" as const, icon: Clock };
   }
 };
 
-const getStatusVariant = (status: string, isOverdue: boolean): "default" | "secondary" | "destructive" | "outline" => {
+const getStatusVariant = (status: string, isOverdue: boolean): "default" | "secondary" | "destructive" | "outline" | "warning" | "success" => {
   if (isOverdue) return "destructive";
   switch (status) {
-    case "pending": return "outline";
-    case "approved": return "outline";
-    case "picked_up": return "secondary";
-    case "return_pending": return "default";
+    case "pending": return "warning";
+    case "approved": return "success";
+    case "picked_up": return "outline";
+    case "return_pending": return "warning";
     default: return "outline";
   }
 };
@@ -337,14 +337,14 @@ export const UnifiedActivityList = () => {
 
   if (isLoading) {
     return (
-      <Card className="hover:shadow-lg transition-all duration-200">
+      <Card>
         <CardHeader>
-          <CardTitle className="text-xl font-semibold">My Activity</CardTitle>
+          <CardTitle className="text-xl font-bold">My Activity</CardTitle>
         </CardHeader>
         <CardContent>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
             {[1, 2, 3].map((i) => (
-              <div key={i} className="rounded-2xl overflow-hidden animate-pulse">
+              <div key={i} className="rounded-[20px] overflow-hidden animate-pulse bg-muted/60">
                 <Skeleton className="h-48 w-full" />
                 <div className="p-4 space-y-2">
                   <Skeleton className="h-4 w-3/4" />
@@ -360,9 +360,9 @@ export const UnifiedActivityList = () => {
 
   if (activities.length === 0) {
     return (
-      <Card className="hover:shadow-lg transition-all duration-200">
+      <Card>
         <CardHeader>
-          <CardTitle className="text-xl font-semibold">My Activity</CardTitle>
+          <CardTitle className="text-xl font-bold">My Activity</CardTitle>
         </CardHeader>
         <CardContent>
           <p className="text-muted-foreground text-center py-10">No active borrowing, lending, or pending requests</p>
@@ -372,9 +372,9 @@ export const UnifiedActivityList = () => {
   }
 
   return (
-    <Card className="hover:shadow-lg transition-all duration-200">
+    <Card>
       <CardHeader>
-        <CardTitle className="text-xl font-semibold">My Activity</CardTitle>
+        <CardTitle className="text-xl font-bold">My Activity</CardTitle>
       </CardHeader>
       <CardContent>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -386,27 +386,24 @@ export const UnifiedActivityList = () => {
               <div
                 key={activity.id}
                 onClick={() => navigate(`/requests/${activity.id}`)}
-                className="group relative rounded-2xl overflow-hidden cursor-pointer transition-all duration-300 hover:shadow-2xl hover:scale-[1.02] h-[320px]"
+                className="group flex flex-col overflow-hidden rounded-[22px] bg-muted/60 cursor-pointer transition-shadow duration-200 hover:shadow-elevated"
               >
-                {/* Full Height Image Section */}
-                <div className="absolute inset-0 bg-background/5">
+                {/* Photo fills the top of the card, with small chips on it */}
+                <div className="relative h-44 overflow-hidden bg-muted">
                   {activity.tool_image ? (
                     <img
                       src={activity.tool_image}
                       alt={activity.tool_name}
-                      className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                     />
                   ) : (
-                    <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-primary/20 to-primary/5">
-                      <span className="text-4xl font-bold text-primary/40">
+                    <div className="flex h-full w-full items-center justify-center">
+                      <span className="text-4xl font-extrabold text-muted-foreground">
                         {activity.tool_name.substring(0, 2).toUpperCase()}
                       </span>
                     </div>
                   )}
-                  
-                  {/* Smooth Vertical Gradient Overlay */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-black via-black/60 via-40% to-transparent" />
-                  
+
                   {/* Type Badge */}
                   <div className="absolute top-3 left-3">
                     <Badge variant={badgeInfo.variant} className="flex items-center gap-1.5">
@@ -440,10 +437,12 @@ export const UnifiedActivityList = () => {
                     </div>
                   )}
 
-                  {/* Tool Name and Party Info - Overlaid on image */}
-                  <div className="absolute inset-x-0 bottom-0 p-5 space-y-2">
-                    <h3 className="font-bold text-lg text-white drop-shadow-lg leading-tight">{activity.tool_name}</h3>
-                    <div className="flex items-center gap-2 text-sm text-white/95 drop-shadow-md">
+                </div>
+
+                {/* Tool name and party info */}
+                <div className="flex flex-1 flex-col gap-2 p-4">
+                    <h3 className="font-bold text-lg leading-tight">{activity.tool_name}</h3>
+                    <div className="flex items-center gap-2 text-sm text-muted-foreground">
                       <UserAvatar
                         displayName={activity.other_party_name}
                         avatarUrl={activity.other_party_avatar}
@@ -457,7 +456,7 @@ export const UnifiedActivityList = () => {
                     </div>
                     
                     {activity.end_date && (
-                      <div className="flex items-center text-sm text-white/95 drop-shadow-md">
+                      <div className="flex items-center text-sm text-muted-foreground">
                         <Clock className="h-3.5 w-3.5 mr-1.5" />
                         Due: {format(new Date(activity.end_date), "MMM d, yyyy")}
                       </div>
@@ -467,7 +466,7 @@ export const UnifiedActivityList = () => {
                     {(activity.type === 'pending_to_me' || activity.type === 'pending_from_me' || 
                       (activity.type === 'borrowing' && (activity.status === 'approved' || activity.status === 'picked_up' || activity.status === 'overdue')) ||
                       (activity.type === 'lending' && activity.status === 'return_pending')) && (
-                      <div className="flex gap-2 pt-2" onClick={(e) => e.stopPropagation()}>
+                      <div className="mt-auto flex gap-2 pt-2" onClick={(e) => e.stopPropagation()}>
                         {activity.type === 'pending_to_me' && (
                           <>
                             <Button
@@ -481,7 +480,7 @@ export const UnifiedActivityList = () => {
                             <Button
                               size="sm"
                               variant="outline"
-                              className="backdrop-blur-md bg-background/80 hover:bg-background"
+                              className="bg-card"
                               onClick={() => handleAction(activity.id, 'deny')}
                               disabled={processingId === activity.id}
                             >
@@ -493,7 +492,7 @@ export const UnifiedActivityList = () => {
                           <Button
                             size="sm"
                             variant="outline"
-                            className="flex-1 backdrop-blur-md bg-background/80 hover:bg-background"
+                            className="flex-1 bg-card"
                             onClick={() => handleAction(activity.id, 'cancel')}
                             disabled={processingId === activity.id}
                           >
@@ -532,7 +531,6 @@ export const UnifiedActivityList = () => {
                         )}
                       </div>
                     )}
-                  </div>
                 </div>
               </div>
             );

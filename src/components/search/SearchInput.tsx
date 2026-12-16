@@ -107,14 +107,14 @@ export const SearchInput = ({ onNavigate }: { onNavigate?: () => void } = {}) =>
               setShowResults(true);
             }
           }}
-          className="pl-10 pr-4"
+          className="pl-10 pr-4 rounded-full border-transparent shadow-card"
         />
       </div>
 
       {showResults && (
         <div
           ref={resultsRef}
-          className="absolute top-full left-0 right-0 mt-1 bg-popover border rounded-md shadow-lg z-50 max-h-80 overflow-y-auto"
+          className="absolute top-full left-0 right-0 mt-2 bg-popover rounded-lg shadow-elevated z-50 max-h-80 overflow-y-auto"
         >
           {isLoading ? (
             <div className="p-4 text-center text-muted-foreground">
@@ -127,8 +127,8 @@ export const SearchInput = ({ onNavigate }: { onNavigate?: () => void } = {}) =>
                   key={tool.id}
                   onClick={() => handleResultClick(tool.id)}
                   className={cn(
-                    "w-full flex items-center gap-3 p-3 text-left hover:bg-primary/[0.07] transition-all duration-200 hover:scale-[1.02] hover:shadow-md",
-                    selectedIndex === index && "bg-primary/[0.07]"
+                    "w-full flex items-center gap-3 p-3 text-left hover:bg-secondary transition-colors",
+                    selectedIndex === index && "bg-secondary"
                   )}
                 >
                   <div className="h-12 w-12 rounded-md overflow-hidden bg-muted flex-shrink-0">
@@ -147,10 +147,10 @@ export const SearchInput = ({ onNavigate }: { onNavigate?: () => void } = {}) =>
                     </div>
                   </div>
                   <div className={cn(
-                    "text-xs px-2 py-1 rounded-full",
-                    tool.status === 'available' ? "bg-green-100 text-green-800" :
-                    tool.status === 'borrowed' ? "bg-yellow-100 text-yellow-800" :
-                    "bg-gray-100 text-gray-800"
+                    "text-xs font-semibold px-2.5 py-1 rounded-full",
+                    tool.status === 'available' ? "bg-brand-soft text-brand-strong" :
+                    tool.status === 'borrowed' ? "bg-warning-soft text-warning" :
+                    "bg-secondary text-foreground"
                   )}>
                     {tool.status}
                   </div>

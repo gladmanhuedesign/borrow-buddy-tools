@@ -133,10 +133,10 @@ export const NewToolsFeed = () => {
           <div className="space-y-3">
             {[1, 2, 3].map(i => (
               <div key={i} className="flex items-center space-x-3 animate-pulse">
-                <div className="h-12 w-12 bg-gray-200 rounded-full"></div>
+                <div className="h-12 w-12 bg-muted rounded-full"></div>
                 <div className="flex-1 space-y-2">
-                  <div className="h-4 bg-gray-200 rounded w-3/4"></div>
-                  <div className="h-3 bg-gray-200 rounded w-1/2"></div>
+                  <div className="h-4 bg-muted rounded w-3/4"></div>
+                  <div className="h-3 bg-muted rounded w-1/2"></div>
                 </div>
               </div>
             ))}
@@ -175,7 +175,7 @@ export const NewToolsFeed = () => {
       <CardContent>
         <div className="space-y-4">
           {newTools.map((tool) => (
-            <div key={tool.id} className="flex items-center justify-between space-x-3 p-3 rounded-lg bg-surface-3 hover:bg-primary/[0.07] transition-colors">
+            <div key={tool.id} className="flex items-center justify-between space-x-3 p-3 rounded-[18px] bg-muted/60 hover:bg-muted transition-colors">
               <div className="flex items-center space-x-3 flex-1">
                 <Avatar className="h-12 w-12">
                   <AvatarImage src={tool.image_url || undefined} alt={tool.name} />
@@ -217,6 +217,7 @@ export const NewToolsFeed = () => {
               <Button
                 size="sm"
                 variant="outline"
+                aria-label={`View ${tool.name}`}
                 onClick={() => navigate(`/tools/${tool.id}`)}
               >
                 View
