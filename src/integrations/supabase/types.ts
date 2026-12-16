@@ -201,6 +201,123 @@ export type Database = {
         }
         Relationships: []
       }
+      project_tools: {
+        Row: {
+          created_at: string
+          display_name: string
+          id: string
+          matched_tool_id: string | null
+          project_id: string
+          reason: string | null
+          request_id: string | null
+          required: boolean
+          sort_order: number
+          status: string
+          tool_type: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          display_name: string
+          id?: string
+          matched_tool_id?: string | null
+          project_id: string
+          reason?: string | null
+          request_id?: string | null
+          required?: boolean
+          sort_order?: number
+          status?: string
+          tool_type: string
+        }
+        Update: {
+          created_at?: string
+          display_name?: string
+          id?: string
+          matched_tool_id?: string | null
+          project_id?: string
+          reason?: string | null
+          request_id?: string | null
+          required?: boolean
+          sort_order?: number
+          status?: string
+          tool_type?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "project_tools_matched_tool_id_fkey"
+            columns: ["matched_tool_id"]
+            isOneToOne: false
+            referencedRelation: "tools"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "project_tools_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "project_tools_request_id_fkey"
+            columns: ["request_id"]
+            isOneToOne: false
+            referencedRelation: "tool_requests"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "project_tools_tool_type_fkey"
+            columns: ["tool_type"]
+            isOneToOne: false
+            referencedRelation: "tool_types"
+            referencedColumns: ["slug"]
+          },
+        ]
+      }
+      projects: {
+        Row: {
+          created_at: string
+          description: string | null
+          end_date: string | null
+          id: string
+          name: string
+          owner_id: string
+          start_date: string | null
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          description?: string | null
+          end_date?: string | null
+          id?: string
+          name: string
+          owner_id?: string
+          start_date?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          end_date?: string | null
+          id?: string
+          name?: string
+          owner_id?: string
+          start_date?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "projects_owner_id_fkey"
+            columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       request_messages: {
         Row: {
           content: string
@@ -442,6 +559,25 @@ export type Database = {
           },
         ]
       }
+      tool_types: {
+        Row: {
+          label: string
+          slug: string
+          sort_order: number
+        }
+        ComputedFields: never
+        Insert: {
+          label: string
+          slug: string
+          sort_order?: number
+        }
+        Update: {
+          label?: string
+          slug?: string
+          sort_order?: number
+        }
+        Relationships: []
+      }
       tools: {
         Row: {
           brand: string | null
@@ -461,6 +597,7 @@ export type Database = {
           short_description: string | null
           status: string
           tips_and_tricks: string | null
+          tool_type: string | null
           updated_at: string
           whats_included: string | null
         }
@@ -483,6 +620,7 @@ export type Database = {
           short_description?: string | null
           status?: string
           tips_and_tricks?: string | null
+          tool_type?: string | null
           updated_at?: string
           whats_included?: string | null
         }
@@ -504,6 +642,7 @@ export type Database = {
           short_description?: string | null
           status?: string
           tips_and_tricks?: string | null
+          tool_type?: string | null
           updated_at?: string
           whats_included?: string | null
         }
@@ -521,6 +660,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tools_tool_type_fkey"
+            columns: ["tool_type"]
+            isOneToOne: false
+            referencedRelation: "tool_types"
+            referencedColumns: ["slug"]
           },
         ]
       }
@@ -596,6 +742,21 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      get_project_tool_matches: {
+        Args: { p_project_id: string }
+        Returns: {
+          group_id: string
+          group_name: string
+          is_available: boolean
+          match_kind: string
+          owner_id: string
+          owner_name: string
+          project_tool_id: string
+          tool_id: string
+          tool_image_url: string
+          tool_name: string
+        }[]
+      }
       get_user_group_role: {
         Args: { group_id: string; user_id: string }
         Returns: string
@@ -613,6 +774,10 @@ export type Database = {
       mark_overdue_requests: {
         Args: Record<PropertyKey, never>
         Returns: undefined
+      }
+      project_tool_status_for_request: {
+        Args: { p_request_status: string }
+        Returns: string
       }
     }
     Enums: {

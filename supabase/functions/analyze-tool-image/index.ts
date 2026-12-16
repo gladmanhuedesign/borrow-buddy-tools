@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
+import { loadToolTypes } from "../_shared/toolTypes.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -43,6 +44,9 @@ serve(async (req) => {
       throw new Error('LOVABLE_API_KEY is not configured');
     }
 
+    // Shared list of standard tool types (same list the project planner uses)
+    const toolTypeSlugs = (await loadToolTypes()).map((t) => t.slug);
+
     console.log('Analyzing tool image with Lovable AI...');
 
     const response = await fetch('https://ai.gateway.lovable.dev/v1/chat/completions', {
@@ -59,7 +63,7 @@ serve(async (req) => {
             content: [
               {
                 type: 'text',
-                text: 'Analyze this tool image and extract detailed structured information. Identify the tool, its brand, condition, power source, and write helpful sections that explain what the tool is for, how to use it, common projects, and safety tips. The short_description must be exactly one short sentence (under 150 characters). Each list item should be a single concise phrase or sentence.'
+                text: 'Analyze this tool image and extract detailed structured information. Identify the tool, its brand, condition, power source, and write helpful sections that explain what the tool is for, how to use it, common projects, and safety tips. Set tool_type to the single best match from the allowed list, and leave it out if nothing fits. The short_description must be exactly one short sentence (under 150 characters). Each list item should be a single concise phrase or sentence.'
               },
               {
                 type: 'image_url',
@@ -80,6 +84,11 @@ serve(async (req) => {
                   tool_name: {
                     type: 'string',
                     description: 'The specific name of the tool (e.g., "Cordless Drill", "Hammer", "Lawn Mower")'
+                  },
+                  tool_type: {
+                    type: 'string',
+                    enum: toolTypeSlugs,
+                    description: 'The standard tool type that best matches this tool. Omit if none of the allowed values fits.'
                   },
                   short_description: {
                     type: 'string',
@@ -175,6 +184,11 @@ serve(async (req) => {
     }
 
     const toolData = JSON.parse(toolCall.function.arguments);
+
+    // Only accept a tool_type from the shared list
+    if (!toolTypeSlugs.includes(toolData.tool_type)) {
+      delete toolData.tool_type;
+    }
 
     return new Response(
       JSON.stringify({
