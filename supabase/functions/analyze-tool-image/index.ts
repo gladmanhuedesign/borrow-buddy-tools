@@ -59,7 +59,7 @@ serve(async (req) => {
             content: [
               {
                 type: 'text',
-                text: 'Analyze this tool image and extract detailed structured information. Identify the tool, its brand, condition, power source, and write helpful sections that explain what the tool is for, how to use it, common projects, and safety tips. Keep the short_description to 1-2 sentences. Each list item should be a single concise phrase or sentence.'
+                text: 'Analyze this tool image and extract detailed structured information. Identify the tool, its brand, condition, power source, and write helpful sections that explain what the tool is for, how to use it, common projects, and safety tips. The short_description must be exactly one short sentence (under 150 characters). Each list item should be a single concise phrase or sentence.'
               },
               {
                 type: 'image_url',
@@ -83,7 +83,7 @@ serve(async (req) => {
                   },
                   short_description: {
                     type: 'string',
-                    description: '1-2 sentence summary of what this tool is. Used in cards and search results.'
+                    description: 'One short sentence (under 150 characters) saying what this tool is. Used in cards and search results.'
                   },
                   common_uses: {
                     type: 'array',
@@ -104,15 +104,6 @@ serve(async (req) => {
                     type: 'array',
                     items: { type: 'string' },
                     description: '3-5 important safety considerations, PPE recommendations, or things to avoid.'
-                  },
-                  tips_and_tricks: {
-                    type: 'array',
-                    items: { type: 'string' },
-                    description: '2-4 helpful tips for getting the best results with this tool.'
-                  },
-                  description: {
-                    type: 'string',
-                    description: 'Legacy combined description. Provide a paragraph summary covering features and uses for backward compatibility.'
                   },
                   category: {
                     type: 'string',
@@ -138,7 +129,7 @@ serve(async (req) => {
                     description: 'The power source type if identifiable'
                   }
                 },
-                required: ['tool_name', 'short_description', 'common_uses', 'how_to_use', 'description', 'category', 'condition', 'confidence']
+                required: ['tool_name', 'short_description', 'common_uses', 'how_to_use', 'category', 'condition', 'confidence']
               }
             }
           }

@@ -15,7 +15,6 @@ import { useProfile } from "@/hooks/useProfile";
 interface Tool {
   id: string;
   name: string;
-  description: string | null;
   category_id: string | null;
   status: string;
   image_url: string | null;

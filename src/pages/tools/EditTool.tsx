@@ -36,21 +36,20 @@ const formSchema = z.object({
   name: z.string().min(2, {
     message: "Tool name must be at least 2 characters.",
   }),
-  description: z.string().optional(),
-  shortDescription: z.string().max(500, "Keep the short description under 500 characters").optional(),
+  shortDescription: z
+    .string()
+    .max(200, "Keep the short description under 200 characters")
+    .optional(),
   commonUses: z.string().optional(),
   howToUse: z.string().optional(),
   commonProjects: z.string().optional(),
   safetyTips: z.string().optional(),
-  whatsIncluded: z.string().optional(),
-  tipsAndTricks: z.string().optional(),
   categoryId: z.string({
     required_error: "Please select a category.",
   }),
   condition: z.nativeEnum(ToolCondition, {
     required_error: "Please select the condition of your tool.",
   }),
-  instructions: z.string().optional(),
   image: z
     .instanceof(File)
     .refine((file) => file.size <= MAX_FILE_SIZE, `Max file size is 5MB.`)
@@ -80,7 +79,6 @@ interface Group {
 interface Tool {
   id: string;
   name: string;
-  description: string;
   category_id: string;
   image_url: string;
   owner_id: string;
@@ -104,15 +102,11 @@ const EditTool = () => {
     resolver: zodResolver(formSchema),
     defaultValues: {
       name: "",
-      description: "",
       shortDescription: "",
       commonUses: "",
       howToUse: "",
       commonProjects: "",
       safetyTips: "",
-      whatsIncluded: "",
-      tipsAndTricks: "",
-      instructions: "",
       hiddenFromGroups: [],
       brand: "",
       powerSource: undefined,
@@ -201,10 +195,8 @@ const EditTool = () => {
 
         // Set form values
         form.setValue("name", toolData.name);
-        form.setValue("description", toolData.description || "");
         form.setValue("categoryId", toolData.category_id || "");
         form.setValue("condition", "good" as ToolCondition);
-        form.setValue("instructions", toolData.description || "");
         form.setValue("brand", toolData.brand || "");
         if (toolData.power_source) {
           form.setValue("powerSource", toolData.power_source as ToolPowerSource);
@@ -216,14 +208,10 @@ const EditTool = () => {
         form.setValue("howToUse", toolData.how_to_use || "");
         form.setValue("commonProjects", toolData.common_projects || "");
         form.setValue("safetyTips", toolData.safety_tips || "");
-        form.setValue("whatsIncluded", toolData.whats_included || "");
-        form.setValue("tipsAndTricks", toolData.tips_and_tricks || "");
         if (
           toolData.how_to_use ||
           toolData.common_projects ||
-          toolData.safety_tips ||
-          toolData.whats_included ||
-          toolData.tips_and_tricks
+          toolData.safety_tips
         ) {
           setIsSectionsOpen(true);
         }
@@ -348,14 +336,11 @@ const EditTool = () => {
         .from('tools')
         .update({
           name: data.name,
-          description: data.description || null,
           short_description: data.shortDescription || null,
           common_uses: data.commonUses || null,
           how_to_use: data.howToUse || null,
           common_projects: data.commonProjects || null,
           safety_tips: data.safetyTips || null,
-          whats_included: data.whatsIncluded || null,
-          tips_and_tricks: data.tipsAndTricks || null,
           category_id: data.categoryId,
           image_url: imageUrl,
           brand: data.brand || null,
@@ -499,9 +484,9 @@ const EditTool = () => {
               <FormItem>
                 <FormLabel>Short description</FormLabel>
                 <FormControl>
-                  <Textarea
-                    placeholder="1-2 sentence summary, shown in cards and search"
-                    className="min-h-[80px]"
+                  <Input
+                    placeholder="One-line summary, shown in cards and search"
+                    maxLength={200}
                     {...field}
                   />
                 </FormControl>
@@ -583,40 +568,6 @@ const EditTool = () => {
                     <FormControl>
                       <Textarea
                         placeholder={"PPE & important warnings, one per line:\n- Wear safety glasses\n- Disconnect before changing bits"}
-                        className="min-h-[80px]"
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="whatsIncluded"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>What's included</FormLabel>
-                    <FormControl>
-                      <Textarea
-                        placeholder={"Accessories that come with this tool:\n- 2 batteries\n- Charger\n- Carrying case"}
-                        className="min-h-[80px]"
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="tipsAndTricks"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Tips & tricks</FormLabel>
-                    <FormControl>
-                      <Textarea
-                        placeholder="Personal tips for getting the best results"
                         className="min-h-[80px]"
                         {...field}
                       />

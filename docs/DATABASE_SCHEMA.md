@@ -217,7 +217,14 @@ BorrowBuddy uses PostgreSQL via Supabase with Row-Level Security (RLS) enabled o
 |--------|------|----------|---------|-------------|
 | id | uuid | NO | gen_random_uuid() | Primary key |
 | name | text | NO | - | Tool name |
-| description | text | YES | - | Detailed description |
+| description | text | YES | - | Deprecated: legacy long description. Kept in the database, not shown or written by the app |
+| short_description | text | YES | - | One-line summary shown on the tool page, cards, search and feeds |
+| common_uses | text | YES | - | Bulleted text, one `- item` per line |
+| how_to_use | text | YES | - | Bulleted text, one `- item` per line |
+| common_projects | text | YES | - | Bulleted text, one `- item` per line |
+| safety_tips | text | YES | - | Bulleted text, one `- item` per line |
+| whats_included | text | YES | - | Deprecated: kept in the database, not shown or written by the app |
+| tips_and_tricks | text | YES | - | Deprecated: kept in the database, not shown or written by the app |
 | category_id | uuid | YES | - | Reference to category |
 | owner_id | uuid | NO | - | Tool owner |
 | status | text | NO | 'available' | 'available', 'borrowed', 'maintenance' |

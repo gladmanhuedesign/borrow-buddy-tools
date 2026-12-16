@@ -42,7 +42,7 @@ interface RequestDetail {
   tools: {
     id: string;
     name: string;
-    description: string | null;
+    short_description: string | null;
     image_url: string | null;
     brand: string | null;
     condition: string | null;
@@ -110,7 +110,7 @@ const RequestDetail = () => {
             tools (
               id,
               name,
-              description,
+              short_description,
               image_url,
               brand,
               condition,
@@ -634,10 +634,10 @@ const RequestDetail = () => {
                 </div>
               )}
 
-              {request.tools?.description && (
+              {request.tools?.short_description && (
                 <div>
                   <h4 className="font-medium text-sm text-muted-foreground mb-1">Description</h4>
-                  <p className="text-sm">{request.tools.description}</p>
+                  <p className="text-sm">{request.tools.short_description}</p>
                 </div>
               )}
 

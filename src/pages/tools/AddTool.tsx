@@ -42,19 +42,18 @@ const formSchema = z.object({
   name: z.string().min(2, {
     message: "Tool name must be at least 2 characters.",
   }),
-  description: z.string().optional(),
-  shortDescription: z.string().max(500, "Keep the short description under 500 characters").optional(),
+  shortDescription: z
+    .string()
+    .max(200, "Keep the short description under 200 characters")
+    .optional(),
   commonUses: z.string().optional(),
   howToUse: z.string().optional(),
   commonProjects: z.string().optional(),
   safetyTips: z.string().optional(),
-  whatsIncluded: z.string().optional(),
-  tipsAndTricks: z.string().optional(),
   categoryId: z.string({
     required_error: "Please select a category.",
   }),
   condition: z.nativeEnum(ToolCondition).optional(),
-  instructions: z.string().optional(),
   image: z
     .instanceof(File)
     .refine((file) => file.size <= MAX_FILE_SIZE, `Max file size is 5MB.`)
@@ -111,15 +110,11 @@ const AddTool = () => {
     resolver: zodResolver(formSchema),
     defaultValues: {
       name: "",
-      description: "",
       shortDescription: "",
       commonUses: "",
       howToUse: "",
       commonProjects: "",
       safetyTips: "",
-      whatsIncluded: "",
-      tipsAndTricks: "",
-      instructions: "",
       hiddenFromGroups: [],
       brand: "",
       powerSource: undefined,
@@ -308,14 +303,11 @@ const AddTool = () => {
           .from('tools')
           .insert({
             name: data.name,
-            description: data.description || null,
             short_description: data.shortDescription || null,
             common_uses: data.commonUses || null,
             how_to_use: data.howToUse || null,
             common_projects: data.commonProjects || null,
             safety_tips: data.safetyTips || null,
-            whats_included: data.whatsIncluded || null,
-            tips_and_tricks: data.tipsAndTricks || null,
             category_id: data.categoryId,
             owner_id: currentUser.id,
             image_url: imageUrl,
@@ -418,14 +410,11 @@ const AddTool = () => {
         .from('tools')
         .insert({
           name: data.name,
-          description: data.description || null,
           short_description: data.shortDescription || null,
           common_uses: data.commonUses || null,
           how_to_use: data.howToUse || null,
           common_projects: data.commonProjects || null,
           safety_tips: data.safetyTips || null,
-          whats_included: data.whatsIncluded || null,
-          tips_and_tricks: data.tipsAndTricks || null,
           category_id: data.categoryId,
           owner_id: currentUser.id,
           image_url: imageUrl,
@@ -540,13 +529,11 @@ const AddTool = () => {
 
         // Pre-fill form with AI suggestions
         form.setValue('name', suggestion.tool_name);
-        form.setValue('description', suggestion.description);
         form.setValue('shortDescription', suggestion.short_description || '');
         form.setValue('commonUses', arrayToBullets(suggestion.common_uses));
         form.setValue('howToUse', arrayToBullets(suggestion.how_to_use));
         form.setValue('commonProjects', arrayToBullets(suggestion.common_projects));
         form.setValue('safetyTips', arrayToBullets(suggestion.safety_tips));
-        form.setValue('tipsAndTricks', arrayToBullets(suggestion.tips_and_tricks));
         if (matchingCategory) {
           form.setValue('categoryId', matchingCategory.id);
         }
@@ -610,7 +597,6 @@ const AddTool = () => {
         aiSuggestion: null,
         formData: {
           name: '',
-          description: '',
           categoryId: '',
           condition: ToolCondition.GOOD,
           brand: '',
@@ -650,7 +636,6 @@ const AddTool = () => {
           draft.aiSuggestion = suggestion;
           draft.formData = {
             name: suggestion.tool_name,
-            description: suggestion.description,
             categoryId: matchingCategory?.id || '',
             condition: suggestion.condition as ToolCondition,
             brand: suggestion.brand || '',
@@ -660,7 +645,6 @@ const AddTool = () => {
             howToUse: arrayToBullets(suggestion.how_to_use),
             commonProjects: arrayToBullets(suggestion.common_projects),
             safetyTips: arrayToBullets(suggestion.safety_tips),
-            tipsAndTricks: arrayToBullets(suggestion.tips_and_tricks),
           };
           draft.status = 'analyzed';
         } else {
@@ -749,20 +733,16 @@ const AddTool = () => {
 
   const populateFormFromDraft = (draft: ToolDraft) => {
     form.setValue('name', draft.formData.name);
-    form.setValue('description', draft.formData.description || '');
     form.setValue('categoryId', draft.formData.categoryId);
     form.setValue('condition', (draft.formData.condition || undefined) as ToolCondition | undefined);
     form.setValue('brand', draft.formData.brand || '');
     form.setValue('powerSource', (draft.formData.powerSource || undefined) as ToolPowerSource | undefined);
-    form.setValue('instructions', draft.formData.instructions || '');
     form.setValue('hiddenFromGroups', draft.formData.hiddenFromGroups || []);
     form.setValue('shortDescription', draft.formData.shortDescription || '');
     form.setValue('commonUses', draft.formData.commonUses || '');
     form.setValue('howToUse', draft.formData.howToUse || '');
     form.setValue('commonProjects', draft.formData.commonProjects || '');
     form.setValue('safetyTips', draft.formData.safetyTips || '');
-    form.setValue('whatsIncluded', draft.formData.whatsIncluded || '');
-    form.setValue('tipsAndTricks', draft.formData.tipsAndTricks || '');
     setIsSectionsOpen(true);
   };
 
@@ -944,9 +924,9 @@ const AddTool = () => {
               <FormItem>
                 <FormLabel>Short description</FormLabel>
                 <FormControl>
-                  <Textarea
-                    placeholder="1-2 sentence summary, shown in cards and search"
-                    className="min-h-[80px]"
+                  <Input
+                    placeholder="One-line summary, shown in cards and search"
+                    maxLength={200}
                     {...field}
                   />
                 </FormControl>
@@ -1028,40 +1008,6 @@ const AddTool = () => {
                     <FormControl>
                       <Textarea
                         placeholder={"PPE & important warnings, one per line:\n- Wear safety glasses\n- Disconnect before changing bits"}
-                        className="min-h-[80px]"
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="whatsIncluded"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>What's included</FormLabel>
-                    <FormControl>
-                      <Textarea
-                        placeholder={"Accessories that come with this tool:\n- 2 batteries\n- Charger\n- Carrying case"}
-                        className="min-h-[80px]"
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="tipsAndTricks"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Tips & tricks</FormLabel>
-                    <FormControl>
-                      <Textarea
-                        placeholder="Personal tips for getting the best results"
                         className="min-h-[80px]"
                         {...field}
                       />

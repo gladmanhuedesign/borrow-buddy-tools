@@ -183,7 +183,6 @@ const GroupDetail = () => {
         .select(`
           id,
           name,
-          description,
           status,
           image_url,
           brand,

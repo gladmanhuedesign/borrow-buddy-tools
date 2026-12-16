@@ -97,7 +97,7 @@ auth.users (Supabase managed)
 | `groups` | Sharing community | `id`, `name`, `is_private`, `creator_id` | Creator only |
 | `group_members` | Membership + role | `group_id`, `user_id`, `role` | Admins, creators, self |
 | `group_invites` | Email-based invites | `group_id`, `email`, `invite_code`, `expires_at` | Admins / creators |
-| `tools` | Tool listings | `id`, `name`, `owner_id`, `category_id`, `status`, `image_url`, `brand`, `power_source`, `condition` | Owner only |
+| `tools` | Tool listings | `id`, `name`, `owner_id`, `category_id`, `status`, `image_url`, `brand`, `power_source`, `condition`, `short_description`, `common_uses`, `how_to_use`, `common_projects`, `safety_tips` | Owner only |
 | `tool_categories` | Reference data | `id`, `name` | Read-only |
 | `tool_group_visibility` | Per-group hide list | `tool_id`, `group_id`, `is_hidden` | Tool owner |
 | `tool_requests` | Borrow requests | `id`, `tool_id`, `requester_id`, `status`, `start_date`, `end_date` | Owner + requester |
@@ -141,7 +141,7 @@ Use the Supabase SDK directly. No custom REST layer exists. All CRUD goes throug
 
 | Function | Method | Auth | Purpose |
 |----------|--------|------|---------|
-| `analyze-tool-image` | POST | JWT required | Send a single image URL/base64; returns `{ name, brand, category, condition, power_source, confidence }` via Gemini 2.5 Flash through Lovable AI Gateway. |
+| `analyze-tool-image` | POST | JWT required | Send a single image URL/base64; returns `{ tool_name, short_description, common_uses[], how_to_use[], common_projects[], safety_tips[], category, condition, brand, power_source, confidence }` (short_description is one sentence; list fields are string arrays the client joins into `- item` lines) via Gemini 2.5 Flash through Lovable AI Gateway. |
 | `batch-analyze-tools` | POST | JWT required | Re-analyzes the calling user's tools that are missing `brand` or `power_source`. Returns per-tool result list. Rate-limited internally (500ms between tools). |
 | `generate-thumbnails` | POST | JWT required | Generates 150px and 400px variants for an uploaded tool image. Called automatically after upload. |
 
@@ -201,7 +201,7 @@ Tab bar (bottom): **Home** · **Tools** · **Add** (center, prominent) · **Requ
 | 6 | Reset password | — | Triggered by deep link |
 | 7 | Home / Dashboard | `Dashboard.tsx` | Quick actions, active borrows/lends, pending actions, recent feed |
 | 8 | Tools list | `Tools.tsx` | Search bar, filter sheet, grid/list toggle |
-| 9 | Tool detail | `ToolDetail.tsx` | Image carousel, owner info, description (bulleted), Request button |
+| 9 | Tool detail | `ToolDetail.tsx` | Image carousel, owner info, one-line short description, then Common uses / How to use / Common projects / Safety tips (bulleted, each hidden when empty), Request button |
 | 10 | Add tool | `AddTool.tsx` | **Camera-first**: capture or pick → AI analyze → review form → submit |
 | 11 | Edit tool | `EditTool.tsx` | Same form as Add, prefilled |
 | 12 | Search results | `SearchResults.tsx` | Triggered from search input |
@@ -227,9 +227,11 @@ Tab bar (bottom): **Home** · **Tools** · **Add** (center, prominent) · **Requ
 3. App resizes image client-side, uploads to `tool-images` bucket, gets public URL
 4. App calls `analyze-tool-image` with the URL → loading spinner with "Analyzing your tool…" copy
 5. Form opens prefilled with AI suggestions; each AI-filled field shows a subtle ✨ icon
-6. User edits name, category (required), condition, brand, power source, instructions
+6. User edits name, short description (single line, max 200 characters), category (required), condition, brand, power source, and the optional sections: common uses, how to use, common projects, safety tips (plain text, one `- item` per line)
 7. User selects which groups can see the tool (default: all). Hidden groups create `tool_group_visibility` rows with `is_hidden=true`.
 8. Submit → INSERT into `tools` → trigger generates thumbnails → return to tool detail
+
+**Tool content fields.** A tool's content is `short_description` plus four sections: `common_uses`, `how_to_use`, `common_projects`, `safety_tips`. Cards, search results and feeds show `short_description` only; search matches on name, `short_description`, brand and power source. The columns `description`, `whats_included` and `tips_and_tricks` are deprecated: they still exist in the database, but clients must not display them, fall back to them, or write them (omit them from INSERT/UPDATE so stored values are preserved).
 
 ### 8.2 Borrow a Tool
 1. User opens tool detail → taps **Request to Borrow**

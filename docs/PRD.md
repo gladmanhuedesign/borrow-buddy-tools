@@ -91,19 +91,24 @@ Enable seamless tool sharing through intelligent automation, intuitive interface
 
 #### Tool Fields
 - Name (required)
-- Description
+- Short description (one-line summary, shown at the top of the tool page and on cards, search and feeds)
+- Common uses
+- How to use
+- Common projects
+- Safety tips
 - Category (required)
 - Condition (Excellent, Good, Fair, Poor)
 - Brand (optional)
 - Power Source (Battery, Corded Electric, Gas, Manual)
-- Instructions for use
 - Photos
+
+Not shown or written anymore (columns kept in the database for now): the long description / usage instructions, "What's included", "Tips & tricks".
 - Status
 
 #### User Stories
 - As a tool owner, I can quickly add a tool by uploading a photo
 - As a tool owner, I can see who has borrowed my tools
-- As a tool owner, I can provide usage instructions
+- As a tool owner, I can provide common uses, how-to steps, common projects and safety tips
 - As a tool owner, I can hide certain tools from specific groups
 
 #### Success Metrics
@@ -122,7 +127,7 @@ Enable seamless tool sharing through intelligent automation, intuitive interface
   - Group
   - Condition
   - Power source
-- Search by tool name or description
+- Search by tool name, short description, brand or power source
 - View tool details including owner info
 - See tool availability status
 
@@ -351,7 +356,7 @@ Enable seamless tool sharing through intelligent automation, intuitive interface
 2. Uploads photo of tool
 3. AI analyzes and suggests details
 4. User reviews and edits suggestions
-5. Adds optional instructions
+5. Adjusts the short description and the optional sections (common uses, how to use, common projects, safety tips)
 6. Selects which groups can see tool
 7. Tool published to selected groups
 

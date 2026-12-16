@@ -9,6 +9,7 @@ import { Hammer, Clock, Zap } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { toolPowerSourceLabels } from "@/config/toolCategories";
 import { UserAvatar } from "@/components/ui/user-avatar";
+import { pickSummary } from "@/utils/toolSections";
 
 type NewTool = {
   id: string;
@@ -57,7 +58,7 @@ export const NewToolsFeed = () => {
       // Get tools from group members (excluding current user's tools)
       const { data: toolsData, error: toolsError } = await supabase
         .from('tools')
-        .select('id, name, description, image_url, created_at, owner_id, brand, power_source')
+        .select('id, name, short_description, image_url, created_at, owner_id, brand, power_source')
         .in('owner_id', memberIds)
         .gte('created_at', new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString())
         .order('created_at', { ascending: false })
@@ -106,7 +107,7 @@ export const NewToolsFeed = () => {
         return {
           id: tool.id,
           name: tool.name,
-          description: (tool as any).short_description || tool.description,
+          description: pickSummary(tool.short_description),
           image_url: tool.image_url,
           created_at: tool.created_at,
           owner_name: ownerData?.name || 'Unknown User',

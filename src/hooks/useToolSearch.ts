@@ -2,6 +2,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
+import { pickSummary } from "@/utils/toolSections";
 
 type SearchResult = {
   id: string;
@@ -64,7 +65,7 @@ export const useToolSearch = (searchTerm: string, enabled: boolean = true) => {
         .select(`
           id, 
           name, 
-          description, 
+          short_description,
           category_id, 
           owner_id, 
           status, 
@@ -80,7 +81,7 @@ export const useToolSearch = (searchTerm: string, enabled: boolean = true) => {
       // All words must be found (AND across words)
       searchWords.forEach(word => {
         toolsQuery = toolsQuery.or(
-          `name.ilike.%${word}%,description.ilike.%${word}%,brand.ilike.%${word}%,power_source.ilike.%${word}%`
+          `name.ilike.%${word}%,short_description.ilike.%${word}%,brand.ilike.%${word}%,power_source.ilike.%${word}%`
         );
       });
 
@@ -111,7 +112,7 @@ export const useToolSearch = (searchTerm: string, enabled: boolean = true) => {
           .select(`
             id, 
             name, 
-            description, 
+            short_description,
             category_id, 
             owner_id, 
             status, 
@@ -185,7 +186,7 @@ export const useToolSearch = (searchTerm: string, enabled: boolean = true) => {
         return {
           id: tool.id,
           name: tool.name,
-          description: (tool as any).short_description || tool.description || '',
+          description: pickSummary(tool.short_description),
           category_name: tool.tool_categories?.name || categoriesMap.get(tool.category_id || '') || null,
           group_name: groupsMap.get(userGroupMap.get(tool.owner_id) || '') || 'Unknown Group',
           owner_name: ownerData?.name || 'Unknown User',

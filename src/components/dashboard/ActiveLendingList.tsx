@@ -67,7 +67,6 @@ export const ActiveLendingList = () => {
           tools!inner (
             id,
             name,
-            description,
             image_url,
             brand,
             power_source

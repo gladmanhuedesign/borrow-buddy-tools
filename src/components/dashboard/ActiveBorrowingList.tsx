@@ -56,7 +56,6 @@ export const ActiveBorrowingList = () => {
           tools (
             id,
             name,
-            description,
             image_url,
             brand,
             power_source,

@@ -40,13 +40,11 @@ export interface GroupInvitation {
 export interface Tool {
   id: string;
   name: string;
-  description: string;
   categoryId: string;
   condition: string;
   status: string;
   ownerId: string;
   groupId: string;
-  instructions?: string;
   imageUrl?: string;
   brand?: string;
   powerSource?: string;
@@ -56,8 +54,6 @@ export interface Tool {
   howToUse?: string | null;
   commonProjects?: string | null;
   safetyTips?: string | null;
-  whatsIncluded?: string | null;
-  tipsAndTricks?: string | null;
   createdAt: string;
   updatedAt: string;
 }
