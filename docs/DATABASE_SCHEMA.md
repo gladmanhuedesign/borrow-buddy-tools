@@ -241,7 +241,7 @@ BorrowBuddy uses PostgreSQL via Supabase with Row-Level Security (RLS) enabled o
 
 **RLS Policies:**
 - ✅ Tool owners can do everything (ALL: auth.uid() = owner_id)
-- ✅ Group members can view tools (SELECT: owner is in same group)
+- ✅ Users can view tools shared with their groups (SELECT, signed-in only: `can_view_tool(id, owner_id)` — see "Tool visibility rule")
 
 **Indexes:**
 - Primary key on `id`
@@ -288,6 +288,7 @@ BorrowBuddy uses PostgreSQL via Supabase with Row-Level Security (RLS) enabled o
 **Business Rules:**
 - By default, tools are visible to all groups the owner is in
 - Creating a record with is_hidden=true hides tool from that group
+- The hide setting is enforced by the database for every read of `tools` (see "Tool visibility rule"); clients never read this table to filter other people's tools
 
 ---
 
@@ -772,3 +773,35 @@ Matching, per checklist row, by exact `tool_type`:
 3. Otherwise one `none` row.
 
 `is_available`: with project dates, no `approved` or `picked_up` request overlaps the dates; without dates, the tool is not currently borrowed. Other people's requests are never returned.
+
+---
+
+## Tool visibility rule ("hide from group")
+
+Enforced in the database, so it applies to every screen, direct link and client.
+
+**Rule**
+- The owner always sees their own tools.
+- Anyone else sees a tool only if they share at least one group with the owner in which the tool is **not** hidden (`tool_group_visibility.is_hidden`).
+- Exception: a person with a request for the tool (any status) keeps seeing it, so request history and active borrows survive a later hide.
+- On a group's page a tool appears only if it is not hidden from **that** group, even when it is visible through another group. This also applies to the owner's view of that page.
+
+**Functions** (all `SECURITY DEFINER`, `STABLE`)
+
+| Function | Callable by | Purpose |
+|---|---|---|
+| `tool_shared_groups(p_tool_id, p_owner_id, p_viewer)` | database only | The single home of the rule: groups both people belong to where the tool is not hidden. |
+| `can_view_tool(p_tool_id, p_owner_id)` | signed-in | Owner, or a shared group exists, or the caller has a request for the tool. Used by the `tools` SELECT policy. |
+| `can_request_tool(p_tool_id)` | signed-in | A shared group exists (no borrower exception). Used by the `tool_requests` INSERT restriction. |
+| `get_group_tools(p_group_id)` | signed-in | `SETOF tools` to list on one group's page. Empty unless the caller is a member. |
+| `get_tool_visible_groups(p_tool_ids uuid[])` | signed-in | `(tool_id, group_id, group_name)`: the caller's groups each tool is visible through. Use for group labels and group filters. |
+
+`get_project_tool_matches` uses `tool_shared_groups` too, without the borrower exception.
+
+**Policies**
+- `tools`: "Users can view tools shared with their groups" (SELECT) replaces "Group members can view tools". "Tool owners can do everything" is unchanged.
+- `tool_requests`: restrictive INSERT policy "Requests only for tools visible through a shared group". Existing requests and updates are unaffected.
+
+**Indexes**: `group_members(user_id)`, `tool_requests(requester_id, tool_id)`; `tool_group_visibility(tool_id, group_id)` is already unique.
+
+**Checks**: `supabase/tests/tool_visibility.sql` runs the scenarios as each person against temporary rows and rolls everything back.

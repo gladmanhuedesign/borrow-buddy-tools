@@ -9,6 +9,7 @@ import { Hammer, Clock, Zap } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { toolPowerSourceLabels } from "@/config/toolCategories";
 import { UserAvatar } from "@/components/ui/user-avatar";
+import { fetchVisibleGroups } from "@/utils/toolVisibility";
 import { pickSummary } from "@/utils/toolSections";
 
 type NewTool = {
@@ -93,16 +94,13 @@ export const NewToolsFeed = () => {
         (groupsResponse.data || []).map(group => [group.id, group.name])
       );
 
-      // Create a map of user to their groups
-      const userGroupMap = new Map<string, string>();
-      groupMembers.forEach(member => {
-        if (!userGroupMap.has(member.user_id)) {
-          userGroupMap.set(member.user_id, member.group_id);
-        }
-      });
+      // Groups each tool is visible through (never a group it is hidden from)
+      const visibleGroups = await fetchVisibleGroups(toolsData.map(tool => tool.id));
 
       // Combine the data
-      return toolsData.map(tool => {
+      return toolsData
+        .filter(tool => (visibleGroups.get(tool.id)?.length ?? 0) > 0)
+        .map(tool => {
         const ownerData = ownersMap.get(tool.owner_id);
         return {
           id: tool.id,
@@ -112,7 +110,7 @@ export const NewToolsFeed = () => {
           created_at: tool.created_at,
           owner_name: ownerData?.name || 'Unknown User',
           owner_avatar_url: ownerData?.avatar || null,
-          group_name: groupsMap.get(userGroupMap.get(tool.owner_id) || '') || 'Unknown Group',
+          group_name: visibleGroups.get(tool.id)?.[0]?.name || 'Unknown Group',
           owner_id: tool.owner_id,
           brand: tool.brand,
           power_source: tool.power_source

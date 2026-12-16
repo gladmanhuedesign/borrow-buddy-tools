@@ -49,7 +49,7 @@ const SearchResults = () => {
 
   const searchBasedGroups = useMemo(() => {
     const groups = searchResults
-      .map(tool => tool.group_name)
+      .flatMap(tool => tool.group_names)
       .filter(Boolean);
     return [...new Set(groups)] as string[];
   }, [searchResults]);
@@ -72,7 +72,7 @@ const SearchResults = () => {
       if (categoryFilter !== 'all' && tool.category_name !== categoryFilter) {
         return false;
       }
-      if (groupFilter !== 'all' && tool.group_name !== groupFilter) {
+      if (groupFilter !== 'all' && !tool.group_names.includes(groupFilter)) {
         return false;
       }
       if (statusFilter !== 'all' && tool.status !== statusFilter) {

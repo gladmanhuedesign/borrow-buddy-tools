@@ -79,6 +79,13 @@ const ToolDetail = () => {
           .eq('id', id)
           .single();
 
+        if (error?.code === "PGRST116") {
+          // No readable row: the tool doesn't exist or isn't shared with this user
+          setTool(null);
+          setLoading(false);
+          return;
+        }
+
         if (error) {
           console.error("Error fetching tool:", error);
           toast({
@@ -183,9 +190,9 @@ const ToolDetail = () => {
   if (!tool) {
     return (
       <div className="text-center p-8">
-        <h2 className="text-xl font-bold">Tool not found</h2>
+        <h2 className="text-xl font-bold">This tool isn't available</h2>
         <p className="mt-2 text-muted-foreground">
-          The tool you're looking for doesn't exist or you don't have permission to view it.
+          It may have been removed, or its owner isn't sharing it with any of your groups.
         </p>
         <Button onClick={() => navigate("/tools")} className="mt-4">
           Back to Tools

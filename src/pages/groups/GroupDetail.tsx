@@ -169,17 +169,9 @@ const GroupDetail = () => {
     queryFn: async () => {
       if (!id || !currentUser) return [];
       
-      // Get user IDs of group members
-      const { data: memberIds } = await supabase
-        .from('group_members')
-        .select('user_id')
-        .eq('group_id', id);
-        
-      if (!memberIds || memberIds.length === 0) return [];
-      
-      // Get tools owned by group members
+      // Tools owned by members of this group and not hidden from it (rule enforced in the database)
       const { data: toolsData, error: toolsError } = await supabase
-        .from('tools')
+        .rpc('get_group_tools', { p_group_id: id })
         .select(`
           id,
           name,
@@ -191,8 +183,7 @@ const GroupDetail = () => {
           owner_id,
           profiles:owner_id(display_name, avatar_url),
           tool_categories:category_id(name)
-        `)
-        .in('owner_id', memberIds.map(m => m.user_id));
+        `);
         
       if (toolsError) throw toolsError;
       

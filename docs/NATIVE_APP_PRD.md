@@ -130,6 +130,12 @@ All tables enforce Row-Level Security server-side. **The native client does not 
 
 If a query returns empty when you expect data, it is almost always an RLS rule, not a bug in the query.
 
+**Tool visibility ("hide from group") — enforced by the backend.** A user sees someone else's tool only if they share at least one group with the owner in which the tool is not hidden; owners always see their own tools; a user with a request for a tool (any status) keeps seeing it. The app must not read `tool_group_visibility` to filter other people's tools (only the owner can read it). Instead:
+- Any `tools` query already returns only tools the user may see. A tool opened by id that returns no row should show "This tool isn't available".
+- Group page: call `rpc('get_group_tools', { p_group_id })` — a tool visible through group A is not listed on group B's page if it is hidden from B.
+- Group label / group filter on search and feeds: call `rpc('get_tool_visible_groups', { p_tool_ids })` and use only the groups it returns; drop other people's tools that come back with no group.
+- Creating a request for a tool the user cannot see through a shared group is rejected by the backend.
+
 ---
 
 ## 5. Backend APIs

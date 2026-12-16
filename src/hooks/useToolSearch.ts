@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { pickSummary } from "@/utils/toolSections";
+import { fetchVisibleGroups } from "@/utils/toolVisibility";
 
 type SearchResult = {
   id: string;
@@ -10,6 +11,7 @@ type SearchResult = {
   description: string;
   category_name: string | null;
   group_name: string;
+  group_names: string[];
   owner_name: string;
   owner_avatar_url: string | null;
   status: string;
@@ -172,29 +174,28 @@ export const useToolSearch = (searchTerm: string, enabled: boolean = true) => {
         (groupsResponse.data || []).map(group => [group.id, group.name])
       );
 
-      // Create user to group mapping
-      const userGroupMap = new Map<string, string>();
-      (groupMembers || []).forEach(member => {
-        if (!userGroupMap.has(member.user_id)) {
-          userGroupMap.set(member.user_id, member.group_id);
-        }
-      });
+      // Groups each tool is visible through (never a group it is hidden from)
+      const visibleGroups = await fetchVisibleGroups(uniqueTools.map(tool => tool.id));
 
       // Combine the data
-      return uniqueTools.map(tool => {
+      return uniqueTools
+        .filter(tool => tool.owner_id === currentUser.id || (visibleGroups.get(tool.id)?.length ?? 0) > 0)
+        .map(tool => {
         const ownerData = ownersMap.get(tool.owner_id);
+        const toolGroups = visibleGroups.get(tool.id) ?? [];
         return {
           id: tool.id,
           name: tool.name,
           description: pickSummary(tool.short_description),
           category_name: tool.tool_categories?.name || categoriesMap.get(tool.category_id || '') || null,
-          group_name: groupsMap.get(userGroupMap.get(tool.owner_id) || '') || 'Unknown Group',
+          group_name: toolGroups[0]?.name || 'Not shared',
+          group_names: toolGroups.map(g => g.name),
           owner_name: ownerData?.name || 'Unknown User',
           owner_avatar_url: ownerData?.avatar || null,
           status: tool.status,
           image_url: tool.image_url,
           owner_id: tool.owner_id,
-          group_id: userGroupMap.get(tool.owner_id) || '',
+          group_id: toolGroups[0]?.id || '',
           brand: tool.brand || null,
           power_source: tool.power_source || null
         };

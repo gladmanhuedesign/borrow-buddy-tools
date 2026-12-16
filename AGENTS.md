@@ -7,3 +7,7 @@
 - New AI calls use `@lovable.dev/ai-gateway` (in edge functions as `npm:@lovable.dev/ai-gateway`, types in `supabase/functions/_shared/ai-gateway`). Why: typed model contracts; existing raw-fetch calls stay until deliberately migrated.
 - Pure logic shared by an edge function and the app goes in `supabase/functions/_shared/` with no runtime-specific imports and is re-exported from `src/utils`. Why: the app's tests then cover the code the function runs.
 - Tests run with Vitest (`bunx vitest run`), files next to the code as `*.test.ts`.
+
+## Tool visibility
+- Who can see a tool is decided only by `tool_shared_groups` in the database (used by the `tools` read policy, request creation, `get_group_tools`, `get_tool_visible_groups` and project matching); screens never filter by hide settings themselves. Why: hide settings are readable only by the owner, and one rule must cover web, native and direct links.
+- Database rule checks live in `supabase/tests/*.sql` as self-rolling-back scripts.
