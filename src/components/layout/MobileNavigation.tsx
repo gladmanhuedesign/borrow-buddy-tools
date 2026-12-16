@@ -1,6 +1,6 @@
 
 import { Link, useLocation } from "react-router-dom";
-import { Home, Hammer, UsersRound, InboxIcon } from "lucide-react";
+import { Home, Hammer, UsersRound, InboxIcon, ClipboardList } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
@@ -75,6 +75,11 @@ const MobileNavigation = () => {
       ) : null
     },
     {
+      label: "Projects",
+      icon: <ClipboardList className="h-5 w-5" />,
+      href: "/projects"
+    },
+    {
       label: "Requests",
       icon: <InboxIcon className="h-5 w-5" />,
       href: "/requests"
@@ -83,14 +88,14 @@ const MobileNavigation = () => {
   
   return (
     <nav className="fixed bottom-0 left-0 z-40 w-full bg-card glass-strong md:hidden pb-[env(safe-area-inset-bottom)]">
-      <div className="grid grid-cols-4">
+      <div className="grid grid-cols-5">
         {navItems.map((item) => (
           <Link
             key={item.href}
             to={item.href}
             className={cn(
               "flex flex-col items-center justify-center py-3 transition-colors",
-              location.pathname === item.href
+              location.pathname === item.href || location.pathname.startsWith(`${item.href}/`)
                 ? "text-primary font-medium"
                 : "text-muted-foreground hover:text-foreground"
             )}

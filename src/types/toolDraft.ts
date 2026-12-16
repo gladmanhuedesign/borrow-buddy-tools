@@ -5,6 +5,7 @@ export interface ToolAISuggestion {
   confidence: number;
   brand?: string;
   power_source?: string;
+  tool_type?: string;
   short_description?: string;
   common_uses?: string[];
   how_to_use?: string[];
@@ -24,6 +25,7 @@ export interface ToolDraft {
     hiddenFromGroups?: string[];
     brand?: string;
     powerSource?: string;
+    toolType?: string;
     shortDescription?: string;
     commonUses?: string;
     howToUse?: string;

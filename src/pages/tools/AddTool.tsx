@@ -4,6 +4,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { ToolTypeSelect } from "@/components/tools/ToolTypeSelect";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
@@ -16,6 +17,7 @@ import { Card } from "@/components/ui/card";
 import {
   Form,
   FormControl,
+  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -64,6 +66,7 @@ const formSchema = z.object({
     .optional(),
   hiddenFromGroups: z.array(z.string()).optional(),
   brand: z.string().trim().max(100, "Brand must be less than 100 characters").optional(),
+  toolType: z.string().optional(),
   powerSource: z.nativeEnum(ToolPowerSource).optional(),
 });
 
@@ -117,6 +120,7 @@ const AddTool = () => {
       safetyTips: "",
       hiddenFromGroups: [],
       brand: "",
+      toolType: undefined,
       powerSource: undefined,
     },
   });
@@ -313,6 +317,7 @@ const AddTool = () => {
             image_url: imageUrl,
             status: 'available',
             brand: data.brand || null,
+            tool_type: data.toolType || null,
             power_source: data.powerSource || null,
           })
           .select('id')
@@ -420,6 +425,7 @@ const AddTool = () => {
           image_url: imageUrl,
           status: 'available',
           brand: data.brand || null,
+          tool_type: data.toolType || null,
           power_source: data.powerSource || null,
         })
         .select('id')
@@ -539,6 +545,8 @@ const AddTool = () => {
         }
         form.setValue('condition', suggestion.condition as ToolCondition);
 
+        form.setValue('toolType', suggestion.tool_type || undefined);
+
         // Set brand if available
         if (suggestion.brand) {
           form.setValue('brand', suggestion.brand);
@@ -639,6 +647,7 @@ const AddTool = () => {
             categoryId: matchingCategory?.id || '',
             condition: suggestion.condition as ToolCondition,
             brand: suggestion.brand || '',
+            toolType: suggestion.tool_type || undefined,
             powerSource: powerSourceValue,
             shortDescription: suggestion.short_description || '',
             commonUses: arrayToBullets(suggestion.common_uses),
@@ -736,6 +745,7 @@ const AddTool = () => {
     form.setValue('categoryId', draft.formData.categoryId);
     form.setValue('condition', (draft.formData.condition || undefined) as ToolCondition | undefined);
     form.setValue('brand', draft.formData.brand || '');
+    form.setValue('toolType', draft.formData.toolType || undefined);
     form.setValue('powerSource', (draft.formData.powerSource || undefined) as ToolPowerSource | undefined);
     form.setValue('hiddenFromGroups', draft.formData.hiddenFromGroups || []);
     form.setValue('shortDescription', draft.formData.shortDescription || '');
@@ -917,6 +927,23 @@ const AddTool = () => {
             )}
           />
           
+          <FormField
+            control={form.control}
+            name="toolType"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Tool type (Optional)</FormLabel>
+                <FormControl>
+                  <ToolTypeSelect value={field.value} onChange={field.onChange} />
+                </FormControl>
+                <FormDescription>
+                  The standard type lets Projects match this tool exactly.
+                </FormDescription>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
           <FormField
             control={form.control}
             name="shortDescription"

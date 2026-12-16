@@ -4,6 +4,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { ToolTypeSelect } from "@/components/tools/ToolTypeSelect";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { 
@@ -21,6 +22,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import {
   Form,
   FormControl,
+  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -60,6 +62,7 @@ const formSchema = z.object({
     .optional(),
   hiddenFromGroups: z.array(z.string()).optional(),
   brand: z.string().trim().max(100, "Brand must be less than 100 characters").optional(),
+  toolType: z.string().optional(),
   powerSource: z.nativeEnum(ToolPowerSource).optional(),
 });
 
@@ -109,6 +112,7 @@ const EditTool = () => {
       safetyTips: "",
       hiddenFromGroups: [],
       brand: "",
+      toolType: undefined,
       powerSource: undefined,
     },
   });
@@ -198,6 +202,7 @@ const EditTool = () => {
         form.setValue("categoryId", toolData.category_id || "");
         form.setValue("condition", "good" as ToolCondition);
         form.setValue("brand", toolData.brand || "");
+        form.setValue("toolType", toolData.tool_type || undefined);
         if (toolData.power_source) {
           form.setValue("powerSource", toolData.power_source as ToolPowerSource);
         }
@@ -344,6 +349,7 @@ const EditTool = () => {
           category_id: data.categoryId,
           image_url: imageUrl,
           brand: data.brand || null,
+          tool_type: data.toolType || null,
           power_source: data.powerSource || null,
         })
         .eq('id', tool.id);
@@ -477,6 +483,23 @@ const EditTool = () => {
             )}
           />
           
+          <FormField
+            control={form.control}
+            name="toolType"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Tool type (Optional)</FormLabel>
+                <FormControl>
+                  <ToolTypeSelect value={field.value} onChange={field.onChange} />
+                </FormControl>
+                <FormDescription>
+                  The standard type lets Projects match this tool exactly.
+                </FormDescription>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
           <FormField
             control={form.control}
             name="shortDescription"

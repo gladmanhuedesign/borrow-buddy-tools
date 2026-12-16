@@ -69,6 +69,9 @@ const TopHeader = () => {
               <Link to="/groups">Groups</Link>
             </Button>
             <Button variant="ghost" asChild>
+              <Link to="/projects">Projects</Link>
+            </Button>
+            <Button variant="ghost" asChild>
               <Link to="/requests">Requests</Link>
             </Button>
           </nav>

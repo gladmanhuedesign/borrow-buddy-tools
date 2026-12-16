@@ -18,6 +18,10 @@ import CreateGroup from "./pages/groups/CreateGroup";
 import GroupInvitations from "./pages/groups/Invitations";
 import JoinGroup from "./pages/groups/JoinGroup";
 import Requests from "./pages/requests/Requests";
+import Projects from "./pages/projects/Projects";
+import ProjectNew from "./pages/projects/ProjectNew";
+import ProjectDetail from "./pages/projects/ProjectDetail";
+import ProjectEdit from "./pages/projects/ProjectEdit";
 import RequestDetail from "./pages/requests/RequestDetail";
 import SearchResults from "./pages/SearchResults";
 import Profile from "./pages/Profile";
@@ -56,6 +60,10 @@ const App = () => (
                 <Route path="/groups/:id" element={<GroupDetail />} />
                 <Route path="/groups/create" element={<CreateGroup />} />
                 <Route path="/groups/invitations" element={<GroupInvitations />} />
+                <Route path="/projects" element={<Projects />} />
+                <Route path="/projects/new" element={<ProjectNew />} />
+                <Route path="/projects/:id" element={<ProjectDetail />} />
+                <Route path="/projects/:id/edit" element={<ProjectEdit />} />
                 <Route path="/requests" element={<Requests />} />
                 <Route path="/requests/:id" element={<RequestDetail />} />
                 <Route path="/search" element={<SearchResults />} />
