@@ -713,6 +713,11 @@ export type Database = {
         Args: { group_id: string; user_id: string }
         Returns: boolean
       }
+      can_request_tool: { Args: { p_tool_id: string }; Returns: boolean }
+      can_view_tool: {
+        Args: { p_owner_id: string; p_tool_id: string }
+        Returns: boolean
+      }
       create_notification: {
         Args: {
           notification_data?: Json
@@ -722,6 +727,37 @@ export type Database = {
           target_user_id: string
         }
         Returns: string
+      }
+      get_group_tools: {
+        Args: { p_group_id: string }
+        Returns: {
+          brand: string | null
+          category_id: string | null
+          common_projects: string | null
+          common_uses: string | null
+          condition: string | null
+          created_at: string
+          description: string | null
+          how_to_use: string | null
+          id: string
+          image_url: string | null
+          name: string
+          owner_id: string
+          power_source: string | null
+          safety_tips: string | null
+          short_description: string | null
+          status: string
+          tips_and_tricks: string | null
+          tool_type: string | null
+          updated_at: string
+          whats_included: string | null
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "tools"
+          isOneToOne: false
+          isSetofReturn: true
+        }
       }
       get_or_create_user_preferences: {
         Args: { target_user_id: string }
@@ -757,6 +793,14 @@ export type Database = {
           tool_name: string
         }[]
       }
+      get_tool_visible_groups: {
+        Args: { p_tool_ids: string[] }
+        Returns: {
+          group_id: string
+          group_name: string
+          tool_id: string
+        }[]
+      }
       get_user_group_role: {
         Args: { group_id: string; user_id: string }
         Returns: string
@@ -778,6 +822,10 @@ export type Database = {
       project_tool_status_for_request: {
         Args: { p_request_status: string }
         Returns: string
+      }
+      tool_shared_groups: {
+        Args: { p_owner_id: string; p_tool_id: string; p_viewer: string }
+        Returns: string[]
       }
     }
     Enums: {
