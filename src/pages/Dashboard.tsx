@@ -1,3 +1,4 @@
+import { uniqueChannelName } from "@/utils/realtimeChannel";
 import { useNavigate } from "@/lib/router-compat";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
@@ -91,7 +92,7 @@ const Dashboard = () => {
     if (!currentUser?.email) return;
 
     const channel = supabase
-      .channel('dashboard-invitation-changes')
+      .channel(uniqueChannelName('dashboard-invitation-changes'))
       .on('postgres_changes', 
         { event: '*', schema: 'public', table: 'group_invites' }, 
         () => {

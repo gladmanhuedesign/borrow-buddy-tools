@@ -1,4 +1,5 @@
 
+import { uniqueChannelName } from "@/utils/realtimeChannel";
 import { Link, useLocation } from "@/lib/router-compat";
 import { Home, Hammer, UsersRound, InboxIcon, ClipboardList } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -34,7 +35,7 @@ const MobileNavigation = () => {
     fetchInvitationCount();
     
     const channel = supabase
-      .channel('invitation-changes')
+      .channel(uniqueChannelName('invitation-changes'))
       .on('postgres_changes', 
         { event: '*', schema: 'public', table: 'group_invites' }, 
         () => {

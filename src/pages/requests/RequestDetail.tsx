@@ -1,3 +1,4 @@
+import { uniqueChannelName } from "@/utils/realtimeChannel";
 import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "@/lib/router-compat";
 import { useToolPhotos } from "@/hooks/useToolPhotos";
@@ -209,7 +210,7 @@ const RequestDetail = () => {
 
     // Subscribe to new messages via real-time
     const channel = supabase
-      .channel(`request-messages-${id}`)
+      .channel(uniqueChannelName(`request-messages-${id}`))
       .on(
         "postgres_changes",
         {

@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { useEffect } from "react";
+import { uniqueChannelName } from "@/utils/realtimeChannel";
 
 export interface Notification {
   id: string;
@@ -15,6 +16,50 @@ export interface Notification {
   created_at: string;
   updated_at: string;
 }
+
+
+type NotificationListener = () => void;
+
+const liveSubscriptions = new Map<
+  string,
+  { listeners: Set<NotificationListener>; stop: () => void }
+>();
+
+const subscribeToNotifications = (userId: string, listener: NotificationListener) => {
+  let entry = liveSubscriptions.get(userId);
+  if (!entry) {
+    const listeners = new Set<NotificationListener>();
+    const channel = supabase
+      .channel(uniqueChannelName(`notifications-changes-${userId}`))
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'notifications',
+          filter: `user_id=eq.${userId}`,
+        },
+        () => {
+          // One refetch covers every component: they share the same query
+          const [first] = listeners;
+          first?.();
+        },
+      )
+      .subscribe();
+    entry = { listeners, stop: () => void supabase.removeChannel(channel) };
+    liveSubscriptions.set(userId, entry);
+  }
+  const current = entry;
+  current.listeners.add(listener);
+
+  return () => {
+    current.listeners.delete(listener);
+    if (current.listeners.size === 0 && liveSubscriptions.get(userId) === current) {
+      liveSubscriptions.delete(userId);
+      current.stop();
+    }
+  };
+};
 
 export const useNotifications = () => {
   const { currentUser } = useAuth();
@@ -83,30 +128,14 @@ export const useNotifications = () => {
     refetch();
   };
 
-  // Set up real-time subscription
+  // One shared live subscription per user, however many components use this hook
+  const userId = currentUser?.id;
   useEffect(() => {
-    if (!currentUser) return;
-
-    const channel = supabase
-      .channel('notifications-changes')
-      .on('postgres_changes', 
-        { 
-          event: '*', 
-          schema: 'public', 
-          table: 'notifications',
-          filter: `user_id=eq.${currentUser.id}`
-        }, 
-        () => {
-          console.log('Notification change detected, refetching...');
-          refetch();
-        }
-      )
-      .subscribe();
-    
-    return () => {
-      supabase.removeChannel(channel);
-    };
-  }, [currentUser, refetch]);
+    if (!userId) return;
+    return subscribeToNotifications(userId, () => {
+      queryClient.invalidateQueries({ queryKey: ['notifications', userId] });
+    });
+  }, [userId, queryClient]);
 
   return {
     notifications,
