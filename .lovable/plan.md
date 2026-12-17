@@ -2,7 +2,7 @@
 
 Nothing has been changed. This plan explains the move and proposes an order. Approving it means "go ahead with the move"; you would still get one separate confirmation card before it starts.
 
-Sources: Lovable's documentation, Lovable's own migration guide, and this project's code as read today. Where I could not confirm something, it says "Not confirmed".
+Sources: Lovable's documentation, its migration guide, and this project's code. Unverified points are marked "Not confirmed".
 
 ## In one paragraph
 
@@ -35,7 +35,7 @@ Borrow Buddy keeps its look, pages, data, accounts and photos. What changes is t
 - Migration: the documentation says most upgrades cost 10 to 35 credits depending on size. This project has 224 files, 31 pages and 5 edge functions. I cannot give a tighter number.
 - Fixes you ask for afterwards cost credits as usual.
 - Phone app: adding it is normal build usage. The documentation mentions up to 20 free credits once per account for that message until 31 December 2026, not for imported, template or remixed projects. Not confirmed: whether your account and this project qualify.
-- Store accounts are paid to Apple (US$99 a year) and Google (US$25 once), per the documentation.
+- Store accounts: Apple US$99 a year, Google US$25 once, per the documentation.
 
 ## 4. Why phone apps need it, and how it compares to Capacitor
 
@@ -81,7 +81,6 @@ What you would need to test while signed in, in the preview:
 
 Recommended: migrate first, then step 3, then the phone app.
 - The move replaces the styling engine. Pages restyled before it would need a second look afterwards; pages restyled after it are done once.
-- Fewer things in flight makes a regression easier to spot.
 - The phone app copies Paper band, so it is better built once the web restyle is finished. If the free-credit offer matters to you, the phone app would have to be added before 31 December, ahead of step 3.
 
 ## Steps after approval
@@ -100,4 +99,4 @@ Recommended: migrate first, then step 3, then the phone app.
 - index.html, main.tsx, App.tsx, tailwind.config.ts, postcss config and src/index.css are removed; tokens are re-applied in src/styles.css; vite.config.ts is replaced and vite-plugin-pwa dropped, with a kill-switch file at /sw.js.
 - TypeScript goes to strict (today strictNullChecks is off); errors are fixed, not silenced.
 - Edge functions are classified in .lovable/migrate-to-tanstack/; deployed functions are not deleted. supabase/migrations is untouched.
-- AGENTS.md rules on routes, head tags (PageMeta), styling tokens and shared edge-function code would be updated to match, and the memory line "Native mobile app deployed via Capacitor" only if you later decide to replace the shell.
+- AGENTS.md rules on routes, head tags and styling tokens would be updated to match.
