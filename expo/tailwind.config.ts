@@ -24,6 +24,18 @@ export default {
         destructive: { DEFAULT: semantic("destructive"), foreground: semantic("destructive-foreground") },
         border: semantic("border"),
         input: semantic("input"),
+        brand: { DEFAULT: semantic("brand"), foreground: semantic("brand-foreground") },
+        danger: { DEFAULT: semantic("destructive"), soft: semantic("danger-soft") },
+        warning: { DEFAULT: semantic("warning"), soft: semantic("warning-soft") },
+        band: semantic("band"),
+      },
+      // Plus Jakarta Sans, one family per weight (React Native picks a font file by family, not by fontWeight).
+      fontFamily: {
+        jk: ["PlusJakartaSans_400Regular"],
+        "jk-medium": ["PlusJakartaSans_500Medium"],
+        "jk-semibold": ["PlusJakartaSans_600SemiBold"],
+        "jk-bold": ["PlusJakartaSans_700Bold"],
+        "jk-extrabold": ["PlusJakartaSans_800ExtraBold"],
       },
       // Spacing steps (Space and rhythm): gap-item, px-margin, mt-group, pt-pause, …; mirrored as `space` in lib/theme.ts.
       spacing: { inline: "4px", stack: "8px", item: "12px", inset: "16px", margin: "20px", group: "32px", pause: "48px", hero: "96px" },

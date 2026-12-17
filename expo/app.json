@@ -1,13 +1,17 @@
 {
   "expo": {
-    "name": "borrow-buddy-tools",
+    "name": "Borrow Buddy",
     "slug": "p848920849a3a4aa586c22c3699081a27",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "automatic",
+    "userInterfaceStyle": "light",
     "scheme": "p848920849a3a4aa586c22c3699081a27",
-    "platforms": ["ios", "android", "web"],
+    "platforms": [
+      "ios",
+      "android",
+      "web"
+    ],
     "ios": {
       "supportsTablet": false,
       "requireFullScreen": true,
@@ -24,7 +28,8 @@
       "expo-status-bar",
       "expo-web-browser",
       "expo-image",
-      "expo-font"
+      "expo-font",
+      "expo-secure-store"
     ],
     "android": {
       "package": "app.p848920849a3a4aa586c22c3699081a27"

@@ -10,44 +10,72 @@ export const space = { inline: 4, stack: 8, item: 12, inset: 16, margin: 20, gro
 // One device pixel: the width of every separator line (`border-hairline`, `h-hairline` in classes).
 export const hairline = StyleSheet.hairlineWidth;
 
+// Borrow Buddy's idea: the tool's photo is the tile, with a white paper label floating on it ("Paper band").
+// Type: Plus Jakarta Sans 400-800. Motion verb: set down.
 // Hex mirror of the RGB channels in global.css — change a token in both places.
 export const palette = {
   light: {
-    background: "#f2f2f7",
-    foreground: "#000000",
+    background: "#f6f7f3",
+    foreground: "#1f2a24",
     card: "#ffffff",
-    cardForeground: "#000000",
-    primary: "#0040dd",
+    cardForeground: "#1f2a24",
+    primary: "#1f2a24",
     primaryForeground: "#ffffff",
-    secondary: "#e5e5ea",
-    secondaryForeground: "#000000",
-    muted: "#e5e5ea",
-    mutedForeground: "#5c5c61",
-    destructive: "#d70015",
+    secondary: "#e9eee8",
+    secondaryForeground: "#1f2a24",
+    muted: "#e9eee8",
+    mutedForeground: "#5a6660",
+    destructive: "#a1251b",
     destructiveForeground: "#ffffff",
-    border: "#e7e7e8",
-    input: "#e5e5ea",
+    border: "#dee0dc",
+    input: "#e9eee8",
+    brand: "#2f7d5b",
+    brandForeground: "#ffffff",
+    brandTint: "#ddebe3",
+    dangerSoft: "#fde4e1",
+    warning: "#7a4f00",
+    warningSoft: "#fff4d6",
+    band: "#fbfbf8",
   },
   dark: {
-    background: "#000000",
-    foreground: "#ffffff",
-    card: "#1c1c1e",
-    cardForeground: "#ffffff",
-    primary: "#409cff",
-    primaryForeground: "#000000",
-    secondary: "#2c2c2e",
-    secondaryForeground: "#ffffff",
-    muted: "#2c2c2e",
-    mutedForeground: "#98989d",
-    destructive: "#ff453a",
-    destructiveForeground: "#000000",
-    border: "#38383a",
-    input: "#2c2c2e",
+    background: "#121714",
+    foreground: "#f0f3ee",
+    card: "#1c231f",
+    cardForeground: "#f0f3ee",
+    primary: "#f0f3ee",
+    primaryForeground: "#121714",
+    secondary: "#28302b",
+    secondaryForeground: "#f0f3ee",
+    muted: "#28302b",
+    mutedForeground: "#a3ada6",
+    destructive: "#ff8a80",
+    destructiveForeground: "#280805",
+    border: "#343c37",
+    input: "#28302b",
+    brand: "#6fc49c",
+    brandForeground: "#121714",
+    brandTint: "#23382e",
+    dangerSoft: "#461814",
+    warning: "#f5c86e",
+    warningSoft: "#42320c",
+    band: "#161c19",
   },
 } as const;
 
+// Depth styles: the soft card shadow and the lifted photo tile, as on the web app.
+export const depth = {
+  card: { boxShadow: "0 1px 2px rgba(31,42,36,0.08)" },
+  elevated: { boxShadow: "0 18px 40px rgba(0,0,0,0.12)" },
+} as const;
+
+/** A theme hex colour with an alpha, for gradients and scrims. */
+export function withAlpha(hex: string, alpha: number): string {
+  const n = parseInt(hex.slice(1), 16);
+  return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${alpha})`;
+}
+
 export type ColorScheme = keyof typeof palette;
-export type ThemeColors = (typeof palette)[ColorScheme];
+export type ThemeColors = { [K in keyof (typeof palette)["light"]]: string };
 
 // NativeWind's store is what `dark:` utilities read, so hook colors and utilities cannot disagree.
 export function useAppColorScheme(): ColorScheme {

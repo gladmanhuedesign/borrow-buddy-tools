@@ -15,14 +15,14 @@ const baseStyles = "min-h-[44px] items-center justify-center rounded-control px-
 // Tinted pressed state stops at 18% in dark mode: the label falls under 4.5:1 on a card beyond that.
 const variantStyles = {
   default: "bg-primary active:bg-primary/90",
-  tinted: "bg-primary/15 active:bg-primary/20 dark:active:bg-primary/[0.18]",
+  tinted: "bg-secondary active:bg-border",
   ghost: "active:bg-secondary",
 };
 
 const textVariantStyles = {
-  default: "font-semibold text-primary-foreground",
-  tinted: "font-semibold text-primary",
-  ghost: "text-primary",
+  default: "font-jk-bold text-primary-foreground",
+  tinted: "font-jk-bold text-secondary-foreground",
+  ghost: "font-jk-semibold text-primary",
 };
 
 export function Button({ variant = "default", children, className, ...props }: ButtonProps) {

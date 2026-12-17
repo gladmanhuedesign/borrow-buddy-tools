@@ -2,41 +2,53 @@
 @tailwind components;
 @tailwind utilities;
 
-/* RGB channels so tailwind.config.ts can add alpha; lib/theme.ts mirrors them as hex. iOS system colors, with the
-   accents from Apple's increased-contrast set and a darker light muted text so every pairing clears 4.5:1. */
+/* Paper band: the web app's one visual style. RGB channels so tailwind.config.ts can add alpha; lib/theme.ts mirrors
+   them as hex. The app is pinned to light (app.json); the dark values are a true counterpart, kept for a later switch. */
 @layer base {
   :root {
-    --background: 242 242 247;
-    --foreground: 0 0 0;
+    --background: 246 247 243;
+    --foreground: 31 42 36;
     --card: 255 255 255;
-    --card-foreground: 0 0 0;
-    --primary: 0 64 221;
+    --card-foreground: 31 42 36;
+    --primary: 31 42 36;
     --primary-foreground: 255 255 255;
-    --secondary: 229 229 234;
-    --secondary-foreground: 0 0 0;
-    --muted: 229 229 234;
-    --muted-foreground: 92 92 97;
-    --destructive: 215 0 21;
+    --secondary: 233 238 232;
+    --secondary-foreground: 31 42 36;
+    --muted: 233 238 232;
+    --muted-foreground: 90 102 96;
+    --destructive: 161 37 27;
     --destructive-foreground: 255 255 255;
-    --border: 231 231 232;
-    --input: 229 229 234;
+    --border: 222 224 220;
+    --input: 233 238 232;
+    --brand: 47 125 91;
+    --brand-foreground: 255 255 255;
+    --danger-soft: 253 228 225;
+    --warning: 122 79 0;
+    --warning-soft: 255 244 214;
+    --band: 251 251 248;
   }
 
   .dark:root {
-    --background: 0 0 0;
-    --foreground: 255 255 255;
-    --card: 28 28 30;
-    --card-foreground: 255 255 255;
-    --primary: 64 156 255;
-    --primary-foreground: 0 0 0;
-    --secondary: 44 44 46;
-    --secondary-foreground: 255 255 255;
-    --muted: 44 44 46;
-    --muted-foreground: 152 152 157;
-    --destructive: 255 69 58;
-    --destructive-foreground: 0 0 0;
-    --border: 56 56 58;
-    --input: 44 44 46;
+    --background: 18 23 20;
+    --foreground: 240 243 238;
+    --card: 28 35 31;
+    --card-foreground: 240 243 238;
+    --primary: 240 243 238;
+    --primary-foreground: 18 23 20;
+    --secondary: 40 48 43;
+    --secondary-foreground: 240 243 238;
+    --muted: 40 48 43;
+    --muted-foreground: 163 173 166;
+    --destructive: 255 138 128;
+    --destructive-foreground: 40 8 5;
+    --border: 52 60 55;
+    --input: 40 48 43;
+    --brand: 111 196 156;
+    --brand-foreground: 18 23 20;
+    --danger-soft: 70 24 20;
+    --warning: 245 200 110;
+    --warning-soft: 66 50 12;
+    --band: 22 28 25;
   }
 }
 

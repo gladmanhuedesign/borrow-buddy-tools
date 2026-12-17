@@ -29,3 +29,9 @@
 - Navigation imports come from `@/lib/router-compat` (`Link`, `Navigate`, `useNavigate`, `useParams`, `useSearchParams`, `useLocation`), not straight from `@tanstack/react-router`. Why: existing call sites use react-router calling conventions, and a bare-string `navigate` on the TanStack import does nothing.
 - Pages are rendered on the server first: no `window`, `document` or `localStorage` at module scope. Why: such a module crashes the page before it reaches the browser.
 - The five edge functions stay on Supabase and are not moved into the app's server. Why: they need the service role key, which the app server does not have.
+
+## Phone app (Expo)
+- The phone app lives in `expo/` (Expo Router, NativeWind); the Capacitor files stay but are not the phone app. Why: Lovable builds and ships the Expo app; Capacitor was the earlier wrapper.
+- The phone app's colours mirror the web theme in `expo/global.css` and `expo/lib/theme.ts`, and its screens are built from `expo/components/paper` (`PaperBand`, `PhotoTile`, `Chip`, `Avatar`). Why: one Paper band look on web and phone.
+- A tool's photo on the phone comes only from `pickToolPhoto` in `expo/lib/photos.ts`. Why: same rule as the web (own photo, else the type's stand-in, else "No photo yet").
+- Until sign-in is connected, phone screens read `expo/lib/example-data.ts` through `expo/lib/lending.ts`; replace those two, not the screens, when real data arrives. Why: screens stay unchanged when the data source changes.
