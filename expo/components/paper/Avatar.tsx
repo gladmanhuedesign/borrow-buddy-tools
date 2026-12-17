@@ -34,7 +34,9 @@ export function Avatar({ name, size = 36 }: { name: string; size?: number }) {
       className={cn("items-center justify-center rounded-full", box)}
       style={{ width: size, height: size }}
     >
-      <Text className={cn("font-jk-bold text-[13px]", text)}>{initials(name)}</Text>
+      <Text className={cn("font-jk-bold", text)} style={{ fontSize: Math.max(11, Math.round(size * 0.36)) }}>
+        {initials(name)}
+      </Text>
     </View>
   );
 }

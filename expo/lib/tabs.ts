@@ -4,6 +4,9 @@ import { palette } from "./theme";
 export const tabs = [
   { name: "index", title: "Home", sf: { default: "house", selected: "house.fill" }, md: "home", web: "home" },
   { name: "tools", title: "Tools", sf: { default: "hammer", selected: "hammer.fill" }, md: "handyman", web: "handyman" },
+  { name: "groups", title: "Groups", sf: { default: "person.2", selected: "person.2.fill" }, md: "group", web: "group" },
+  { name: "projects", title: "Projects", sf: { default: "checklist", selected: "checklist" }, md: "checklist", web: "checklist" },
+  { name: "requests", title: "Requests", sf: { default: "tray", selected: "tray.fill" }, md: "inbox", web: "inbox" },
 ] as const;
 
 export const accent = palette.light.brand;

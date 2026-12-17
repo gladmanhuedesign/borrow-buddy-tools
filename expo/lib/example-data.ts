@@ -43,3 +43,83 @@ export const activities: Activity[] = [
 export function toolById(id: string): Tool | undefined {
   return tools.find((tool) => tool.id === id);
 }
+
+export const me = { name: "Sam Carter", email: "sam@example.com" };
+
+export type Group = { id: string; name: string; description: string; members: string[]; toolIds: string[] };
+export const groups: Group[] = [
+  {
+    id: "g1",
+    name: "Maple Street neighbours",
+    description: "The houses around the corner shop.",
+    members: ["Sam Carter", "Daniel Reyes", "Maya Okafor", "Priya Nair", "Tom Becker"],
+    toolIds: ["t6", "t7", "t1", "t2", "t3"],
+  },
+  {
+    id: "g2",
+    name: "Allotment friends",
+    description: "Plot holders on the east side.",
+    members: ["Sam Carter", "Maya Okafor", "Tom Becker"],
+    toolIds: ["t7", "t4"],
+  },
+];
+
+export function groupById(id: string): Group | undefined {
+  return groups.find((group) => group.id === id);
+}
+
+export type RequestStatus = "pending" | "approved" | "declined";
+export type ToolRequest = {
+  id: string;
+  direction: "sent" | "received";
+  toolId: string;
+  person: string;
+  fromInDays: number;
+  toInDays: number;
+  status: RequestStatus;
+};
+export const requests: ToolRequest[] = [
+  { id: "r1", direction: "sent", toolId: "t7", person: "Tom Becker", fromInDays: 9, toInDays: 11, status: "pending" },
+  { id: "r2", direction: "sent", toolId: "t6", person: "Daniel Reyes", fromInDays: -6, toInDays: -2, status: "approved" },
+  { id: "r3", direction: "received", toolId: "t3", person: "Priya Nair", fromInDays: 5, toInDays: 7, status: "pending" },
+  { id: "r4", direction: "received", toolId: "t4", person: "Daniel Reyes", fromInDays: 12, toInDays: 13, status: "pending" },
+  { id: "r5", direction: "received", toolId: "t1", person: "Maya Okafor", fromInDays: -4, toInDays: 1, status: "approved" },
+];
+
+export type ProjectToolState = "have" | "can_borrow" | "requested" | "missing";
+export type Project = {
+  id: string;
+  name: string;
+  status: "Planning" | "In progress";
+  startInDays: number;
+  endInDays: number;
+  tools: { label: string; state: ProjectToolState; note?: string }[];
+};
+export const projects: Project[] = [
+  {
+    id: "p1",
+    name: "Build a 4x8 raised garden bed",
+    status: "Planning",
+    startInDays: 9,
+    endInDays: 10,
+    tools: [
+      { label: "Circular saw", state: "have" },
+      { label: "Hammer drill", state: "have" },
+      { label: "Claw hammer", state: "have" },
+      { label: "Paint sprayer", state: "requested", note: "from Tom Becker" },
+      { label: "Miter saw", state: "can_borrow", note: "Daniel Reyes has one" },
+      { label: "Post hole digger", state: "missing" },
+    ],
+  },
+  {
+    id: "p2",
+    name: "Repaint the garden fence",
+    status: "In progress",
+    startInDays: -1,
+    endInDays: 3,
+    tools: [
+      { label: "Paint sprayer", state: "requested", note: "from Tom Becker" },
+      { label: "Claw hammer", state: "have" },
+    ],
+  },
+];
