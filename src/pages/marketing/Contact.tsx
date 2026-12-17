@@ -1,5 +1,4 @@
 import { routes } from "@/content/marketing";
-import { PageMeta } from "@/components/marketing/PageMeta";
 import { H1, H2, Kicker, Lead, MarketingPage, Section, TextLink, Wrap } from "@/components/marketing/ui";
 
 const Contact = () => (
@@ -14,11 +13,6 @@ const Contact = () => (
       </Wrap>
     }
   >
-    <PageMeta
-      title="Contact Borrow Buddy"
-      description="How to reach Borrow Buddy with questions or problems, and where to find answers to common questions."
-      path="/contact"
-    />
 
     <Section>
       <div className="grid gap-6 min-[900px]:grid-cols-2">

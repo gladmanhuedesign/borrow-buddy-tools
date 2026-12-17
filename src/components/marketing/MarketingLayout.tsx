@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { Outlet, useLocation } from "react-router-dom";
+import { Outlet, useLocation } from "@/lib/router-compat";
 import { MarketingFooter } from "./MarketingFooter";
 
 /** Shell for the public marketing pages: each page brings its own header band, the footer is shared. */

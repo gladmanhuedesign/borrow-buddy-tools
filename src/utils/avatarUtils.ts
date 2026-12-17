@@ -10,16 +10,18 @@ export function getAvatarInitials(displayName: string): string {
   const trimmedName = displayName.trim();
   const words = trimmedName.split(/\s+/).filter(word => word.length > 0);
 
-  if (words.length === 0) {
+  const [first, second] = words;
+
+  if (!first) {
     return trimmedName.slice(0, 2).toUpperCase();
   }
 
-  if (words.length === 1) {
-    return words[0].slice(0, 2).toUpperCase();
+  if (!second) {
+    return first.slice(0, 2).toUpperCase();
   }
 
   // Take first letter of first two words
-  return (words[0][0] + words[1][0]).toUpperCase();
+  return (first.charAt(0) + second.charAt(0)).toUpperCase();
 }
 
 /**
@@ -48,5 +50,5 @@ export function getAvatarColor(displayName: string): string {
   }
 
   const index = Math.abs(hash) % colors.length;
-  return colors[index];
+  return colors[index] ?? "bg-blue-700";
 }

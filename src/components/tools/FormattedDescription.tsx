@@ -19,7 +19,7 @@ export const FormattedDescription = ({ text }: FormattedDescriptionProps) => {
         if (lines.length === 0) return null;
 
         // Detect a heading like "Common uses:" on its own line
-        const first = lines[0];
+        const first = lines[0] ?? "";
         const headingMatch = /^[A-Z][^-•:]{0,40}:$/.test(first);
         const heading = headingMatch ? first : null;
         const body = headingMatch ? lines.slice(1) : lines;

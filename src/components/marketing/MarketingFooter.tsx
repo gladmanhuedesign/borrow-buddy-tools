@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { routes, tagline } from "@/content/marketing";
 
 const columns = [
@@ -44,7 +44,7 @@ export const MarketingFooter = () => (
               <li key={link.label}>
                 <Link
                   to={link.to}
-                  className="flex min-h-11 items-center rounded-lg text-ink-soft hover:text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="flex min-h-11 items-center rounded-lg text-ink-soft hover:text-foreground hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   {link.label}
                 </Link>

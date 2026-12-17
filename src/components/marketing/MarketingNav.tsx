@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, NavLink, useLocation } from "react-router-dom";
+import { Link, NavLink, useLocation } from "@/lib/router-compat";
 import { Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -10,7 +10,7 @@ export const Logo = ({ className }: { className?: string }) => (
   <Link
     to={routes.home}
     className={cn(
-      "flex min-h-11 items-center gap-2 rounded-lg text-xl font-extrabold text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+      "flex min-h-11 items-center gap-2 rounded-lg text-xl font-extrabold text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
       className,
     )}
   >
@@ -48,7 +48,7 @@ export const MarketingNav = () => {
               end
               className={({ isActive }) =>
                 cn(
-                  "flex h-11 items-center rounded-full px-4 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  "flex h-11 items-center rounded-full px-4 text-sm font-semibold focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
                   isActive ? "bg-primary font-bold text-primary-foreground" : "text-ink-soft hover:bg-secondary",
                 )
               }
@@ -62,7 +62,7 @@ export const MarketingNav = () => {
 
         <Link
           to={routes.login}
-          className="hidden min-h-11 items-center rounded-lg px-2 font-bold text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:flex"
+          className="hidden min-h-11 items-center rounded-lg px-2 font-bold text-foreground hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring lg:flex"
         >
           Log in
         </Link>
@@ -97,7 +97,7 @@ export const MarketingNav = () => {
               end
               className={({ isActive }) =>
                 cn(
-                  "flex min-h-12 items-center rounded-2xl px-4 text-base font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  "flex min-h-12 items-center rounded-2xl px-4 text-base font-semibold focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
                   isActive ? "bg-primary font-bold text-primary-foreground" : "text-foreground hover:bg-secondary",
                 )
               }
@@ -107,7 +107,7 @@ export const MarketingNav = () => {
           ))}
           <Link
             to={routes.login}
-            className="flex min-h-12 items-center rounded-2xl px-4 text-base font-semibold text-foreground hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="flex min-h-12 items-center rounded-2xl px-4 text-base font-semibold text-foreground hover:bg-secondary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
           >
             Log in
           </Link>

@@ -24,15 +24,15 @@ export function cleanPlannedTools(raw: unknown, allowedSlugs: Iterable<string>):
   for (const item of raw) {
     if (!item || typeof item !== "object") continue;
     const r = item as Record<string, unknown>;
-    const toolType = typeof r.tool_type === "string" ? r.tool_type.trim() : "";
+    const toolType = typeof r["tool_type"] === "string" ? r["tool_type"].trim() : "";
     if (!allowed.has(toolType)) continue;
 
     const displayName =
-      typeof r.display_name === "string" && r.display_name.trim()
-        ? r.display_name.trim().slice(0, 120)
+      typeof r["display_name"] === "string" && r["display_name"].trim()
+        ? r["display_name"].trim().slice(0, 120)
         : toolType.replace(/_/g, " ");
-    const reason = typeof r.reason === "string" ? r.reason.trim().slice(0, 300) : "";
-    const required = r.required === true;
+    const reason = typeof r["reason"] === "string" ? r["reason"].trim().slice(0, 300) : "";
+    const required = r["required"] === true;
 
     const existing = byType.get(toolType);
     if (existing) {

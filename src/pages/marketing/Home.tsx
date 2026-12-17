@@ -1,7 +1,6 @@
-import { Link, Navigate } from "react-router-dom";
+import { Link, Navigate } from "@/lib/router-compat";
 import { useAuth } from "@/contexts/AuthContext";
 import { homeFaqs, homeRedirect, routes } from "@/content/marketing";
-import { PageMeta } from "@/components/marketing/PageMeta";
 import {
   CheckList, Chip, CtaButton, ExampleNote, FaqList, FloatCard, H1, H2, Kicker, Lead, MarketingPage,
   NumberDot, Section, Split, TextLink, Tile, Wrap,
@@ -63,7 +62,7 @@ const Home = () => {
               Free for groups of friends.{" "}
               <Link
                 to={routes.install}
-                className="rounded font-semibold text-brand-strong underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="rounded font-semibold text-brand-strong underline underline-offset-4 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
               >
                 Works in any browser and installs on your phone
               </Link>
@@ -102,11 +101,6 @@ const Home = () => {
         </Wrap>
       }
     >
-      <PageMeta
-        title="Borrow Buddy — know what you own, and who has it"
-        description="Snap your tools, share them with the people next door, and keep a simple record of who has what and when it is due back."
-        path="/"
-      />
 
       <Section>
         <Split>

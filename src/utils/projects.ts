@@ -58,7 +58,7 @@ export const projectProgress = (
 /** Formats a yyyy-mm-dd date without timezone shifts. */
 export const formatProjectDate = (date?: string | null): string => {
   if (!date) return "";
-  const [y, m, d] = date.split("-").map(Number);
+  const [y = NaN, m = NaN, d = NaN] = date.split("-").map(Number);
   return new Date(y, m - 1, d).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
 };
 

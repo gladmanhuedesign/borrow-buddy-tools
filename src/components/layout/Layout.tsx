@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Outlet, useLocation } from "react-router-dom";
+import { Outlet, useLocation } from "@/lib/router-compat";
 import MobileNavigation from "./MobileNavigation";
 import PageHeader from "./PageHeader";
 import { PageHeaderContext, todayKicker, type PageHeaderContent } from "./page-header-context";

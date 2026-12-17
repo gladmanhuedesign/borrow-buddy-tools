@@ -1,6 +1,6 @@
 
 import { useState, useEffect } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate } from "@/lib/router-compat";
 import { useToolPhotos } from "@/hooks/useToolPhotos";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -211,9 +211,10 @@ const GroupDetail = () => {
       .eq('email', '*')
       .limit(1);
       
-    if (existingInvites && existingInvites.length > 0) {
-      setInviteCode(existingInvites[0].invite_code);
-      return existingInvites[0].invite_code;
+    const existingInvite = existingInvites?.[0];
+    if (existingInvite) {
+      setInviteCode(existingInvite.invite_code);
+      return existingInvite.invite_code;
     }
     
     // Generate a new invite code
@@ -512,7 +513,7 @@ const GroupDetail = () => {
                     {/* Category Badge */}
                     {tool.tool_categories?.name && (
                       <div className="absolute top-3 left-3">
-                        <Badge variant="outline" className="bg-background/80 backdrop-blur-sm">
+                        <Badge variant="outline" className="bg-background/80 backdrop-blur-xs">
                           {tool.tool_categories.name}
                         </Badge>
                       </div>

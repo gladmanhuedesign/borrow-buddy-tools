@@ -1,5 +1,5 @@
 
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { formatDistanceToNow } from "date-fns";
 import { cn } from "@/lib/utils";
 import { useNotifications, Notification } from "@/hooks/useNotifications";
@@ -92,7 +92,7 @@ export const NotificationItem = ({ notification, onClose }: NotificationItemProp
       )}
     >
       <div className="flex items-start gap-3">
-        <div className="flex-shrink-0 mt-0.5">
+        <div className="shrink-0 mt-0.5">
           {getIcon()}
         </div>
         <div className="flex-1 min-w-0">
@@ -104,7 +104,7 @@ export const NotificationItem = ({ notification, onClose }: NotificationItemProp
               {notification.title}
             </h4>
             {!notification.read && (
-              <div className="w-2 h-2 bg-brand rounded-full flex-shrink-0" />
+              <div className="w-2 h-2 bg-brand rounded-full shrink-0" />
             )}
           </div>
           <p className="text-sm text-muted-foreground mt-1 line-clamp-2">

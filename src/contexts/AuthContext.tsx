@@ -64,7 +64,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         if (error) {
           console.error("Initial session error:", error);
           setLoading(false);
-          return;
+          return undefined;
         }
 
         console.log("Initial session:", initialSession ? "Found" : "None");
@@ -82,6 +82,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       } catch (error) {
         console.error('Auth initialization error:', error);
         setLoading(false);
+        return undefined;
       }
     };
 

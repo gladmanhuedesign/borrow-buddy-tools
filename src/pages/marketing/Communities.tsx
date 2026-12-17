@@ -1,5 +1,4 @@
 import { routes } from "@/content/marketing";
-import { PageMeta } from "@/components/marketing/PageMeta";
 import {
   CheckList, CtaButton, ExampleNote, FloatCard, H1, H2, Kicker, MarketingPage, Section, Split, Tile, Wrap,
 } from "@/components/marketing/ui";
@@ -60,11 +59,6 @@ const Communities = () => (
       </Wrap>
     }
   >
-    <PageMeta
-      title="Borrow Buddy for streets, buildings and DIY clubs"
-      description="One shared group for your street, building, allotment or club, so everyone can see which tools are around and who has them."
-      path="/communities"
-    />
 
     <Section>
       <H2>Built for groups that already know each other.</H2>

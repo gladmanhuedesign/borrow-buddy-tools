@@ -1,5 +1,5 @@
 import { ReactNode } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { Camera } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -17,14 +17,14 @@ interface PhotoTileProps {
   /** Buttons; sit to the right of the text when there is room, otherwise full width below it. */
   actions?: ReactNode;
   /** Shown left of the text in the white card, e.g. a person's avatar. */
-  leading?: ReactNode;
+  leading?: ReactNode | undefined;
   /**
    * normal: about 300px tall. large / small fill their grid cell from 768px up
    * (a 2x2 feature tile and a compact one-row tile); on phones large is about
    * 280px tall and small falls back to the normal height.
    */
   size?: "normal" | "large" | "small";
-  className?: string;
+  className?: string | undefined;
 }
 
 const tileSize = {
@@ -102,7 +102,7 @@ export const PhotoTile = ({
             {to ? (
               <Link
                 to={to}
-                className="outline-none after:absolute after:inset-0 after:rounded-3xl focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-ring"
+                className="outline-hidden after:absolute after:inset-0 after:rounded-3xl focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-ring"
               >
                 {title}
               </Link>

@@ -1,6 +1,6 @@
 
 import { useState, useRef, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { Search, Hammer } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -62,8 +62,9 @@ export const SearchInput = ({ onNavigate }: { onNavigate?: () => void } = {}) =>
         break;
       case "Enter":
         e.preventDefault();
-        if (selectedIndex >= 0 && selectedIndex < topResults.length) {
-          handleResultClick(topResults[selectedIndex].id);
+        const selected = topResults[selectedIndex];
+        if (selectedIndex >= 0 && selected) {
+          handleResultClick(selected.id);
         } else {
           handleSearch();
         }
@@ -137,7 +138,7 @@ export const SearchInput = ({ onNavigate }: { onNavigate?: () => void } = {}) =>
                     selectedIndex === index && "bg-secondary"
                   )}
                 >
-                  <div className="h-12 w-12 rounded-md overflow-hidden bg-muted flex-shrink-0">
+                  <div className="h-12 w-12 rounded-md overflow-hidden bg-muted shrink-0">
                     {photoUrl(tool) ? (
                       <img src={photoUrl(tool)!} alt={tool.name} className="w-full h-full object-cover" />
                     ) : (

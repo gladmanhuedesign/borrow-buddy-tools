@@ -9,7 +9,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useToast } from "@/hooks/use-toast";
 import { useState } from "react";
 import { format, isPast } from "date-fns";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { MessageCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { UserAvatar } from "@/components/ui/user-avatar";
@@ -169,7 +169,7 @@ export const ActiveLendingList = () => {
             >
               <div className="space-y-3">
                 <div className="flex items-start gap-3">
-                  <Avatar className="h-12 w-12 flex-shrink-0">
+                  <Avatar className="h-12 w-12 shrink-0">
                     <AvatarImage src={tool.image_url || ''} alt={tool.name} />
                     <AvatarFallback className={`${getAvatarColor(tool.name)} text-white font-semibold`}>
                       {tool.name.charAt(0).toUpperCase()}

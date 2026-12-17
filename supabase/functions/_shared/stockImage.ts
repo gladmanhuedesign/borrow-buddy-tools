@@ -18,8 +18,8 @@ export function stockImagePrompt(label: string): string {
 }
 
 export interface ToolPhotoSource {
-  imageUrl?: string | null;
-  toolType?: string | null;
+  imageUrl?: string | null | undefined;
+  toolType?: string | null | undefined;
 }
 
 export interface ToolPhoto {

@@ -7,7 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Hammer, Clock } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { UserAvatar } from "@/components/ui/user-avatar";
 import { fetchVisibleGroups } from "@/utils/toolVisibility";
 import { pickSummary } from "@/utils/toolSections";

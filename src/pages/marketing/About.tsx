@@ -1,5 +1,4 @@
 import { routes } from "@/content/marketing";
-import { PageMeta } from "@/components/marketing/PageMeta";
 import { CheckList, H1, H2, Kicker, Lead, MarketingPage, Section, Split, TextLink, Wrap } from "@/components/marketing/ui";
 import { HandoverArt, HousesArt } from "@/components/marketing/illustrations";
 
@@ -19,11 +18,6 @@ const About = () => (
       </Wrap>
     }
   >
-    <PageMeta
-      title="About Borrow Buddy"
-      description="Borrow Buddy is tool sharing for neighbours and friends: a simple record of what you own, who you lent it to, and when it is due back."
-      path="/about"
-    />
 
     <Section>
       <Split>

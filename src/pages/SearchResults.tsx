@@ -1,7 +1,7 @@
 
 import { useState, useMemo, useEffect } from "react";
-import { useSearchParams } from "react-router-dom";
-import { useNavigate } from "react-router-dom";
+import { useSearchParams } from "@/lib/router-compat";
+import { useNavigate } from "@/lib/router-compat";
 import { Search, Filter, Hammer } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";

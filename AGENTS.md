@@ -17,9 +17,15 @@
 - Stand-in photos are made only by the `generate-tool-type-image` edge function, one per tool type, guarded by `claim_stock_image`; never per tool and never from the browser. Why: one generation per type keeps cost bounded.
 
 ## Marketing site
-- Public marketing pages live in `src/pages/marketing` under `MarketingLayout`, built from the pieces in `src/components/marketing` (`MarketingPage`, `ui.tsx`, `illustrations/`); routes, nav links, FAQs and the "/" redirect rule live in `src/content/marketing.ts`. Why: one nav, footer and copy source for every public page.
-- Public pages use only bundled static images (pointers in `src/assets`), never private storage or signed links, and each sets its head tags with `PageMeta`. Why: they must work for signed-out visitors and crawlers.
+- Public marketing pages live in `src/pages/marketing` under `MarketingLayout`, built from the pieces in `src/components/marketing` (`MarketingPage`, `ui.tsx`, `illustrations/`); paths, nav links, FAQs, each page's title and description (`pageMeta`) and the "/" redirect rule live in `src/content/marketing.ts`. Why: one nav, footer and copy source for every public page.
+- Public pages use only bundled static images (pointers in `src/assets`), never private storage or signed links, and each sets its head tags in its route file with `head: () => pageHead(...)`. Why: they must work for signed-out visitors and crawlers.
 
 ## Styling
-- Colours, shadows and radii come from the theme tokens in `src/index.css` / `tailwind.config.ts` (including status tokens `brand`, `danger`, `warning` and their `-soft` backgrounds); components never use raw colour utilities. Why: one visual style across the app.
+- Colours, shadows and radii come from the theme tokens in `src/styles.css` (Tailwind v4, no `tailwind.config.ts`) (including status tokens `brand`, `danger`, `warning` and their `-soft` backgrounds); components never use raw colour utilities. Why: one visual style across the app.
 - Signed-in pages get their title from the shared header: set it with `usePageHeader` (`src/components/layout/page-header-context.ts`) instead of rendering an `<h1>`; `Layout` supplies a per-route default. Why: one header component, one `<h1>` per page.
+
+## Routing (TanStack Start)
+- Each page is a file under `src/routes`; the page component stays in `src/pages`. Public marketing pages sit under `_marketing`, signed-in pages under `_authenticated/_app`. Why: the `_authenticated` layout holds `RequireAuth`, so a page placed there cannot be reached signed out.
+- Navigation imports come from `@/lib/router-compat` (`Link`, `Navigate`, `useNavigate`, `useParams`, `useSearchParams`, `useLocation`), not straight from `@tanstack/react-router`. Why: existing call sites use react-router calling conventions, and a bare-string `navigate` on the TanStack import does nothing.
+- Pages are rendered on the server first: no `window`, `document` or `localStorage` at module scope. Why: such a module crashes the page before it reaches the browser.
+- The five edge functions stay on Supabase and are not moved into the app's server. Why: they need the service role key, which the app server does not have.

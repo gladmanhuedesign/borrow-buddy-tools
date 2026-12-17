@@ -45,9 +45,9 @@ export interface Tool {
   status: string;
   ownerId: string;
   groupId: string;
-  imageUrl?: string;
-  brand?: string;
-  powerSource?: string;
+  imageUrl?: string | null | undefined;
+  brand?: string | null | undefined;
+  powerSource?: string | null | undefined;
   // Structured description sections (all optional, all stored as text)
   shortDescription?: string | null;
   commonUses?: string | null;

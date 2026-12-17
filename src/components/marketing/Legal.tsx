@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import { PageMeta } from "./PageMeta";
 import { H1, Kicker, MarketingPage, Section, Wrap } from "./ui";
 
 /** A point only a lawyer or the owner can fill in; shown clearly so it is never mistaken for final text. */
@@ -23,17 +22,11 @@ export const LegalPage = ({
   kicker,
   title,
   intro,
-  metaTitle,
-  metaDescription,
-  path,
   children,
 }: {
   kicker: string;
   title: string;
   intro: string;
-  metaTitle: string;
-  metaDescription: string;
-  path: string;
   children: ReactNode;
 }) => (
   <MarketingPage
@@ -45,7 +38,6 @@ export const LegalPage = ({
       </Wrap>
     }
   >
-    <PageMeta title={metaTitle} description={metaDescription} path={path} />
     <Section>
       <div className="max-w-[760px]">
         <p

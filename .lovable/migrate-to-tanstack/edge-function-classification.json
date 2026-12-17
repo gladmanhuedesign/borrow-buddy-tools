@@ -1,0 +1,7 @@
+{"functions": [
+  {"name": "analyze-tool-image", "classification": "internal-only", "signal": "called from src/pages/tools/AddTool.tsx; must stay: loads tool types via _shared/toolTypes.ts with SUPABASE_SERVICE_ROLE_KEY, which is not available to the app server (external Supabase, key not stored)", "outcome": "left"},
+  {"name": "batch-analyze-tools", "classification": "unknown", "signal": "no internal call sites, no signature signal; uses SUPABASE_SERVICE_ROLE_KEY", "outcome": "left"},
+  {"name": "generate-thumbnails", "classification": "internal-only", "signal": "called from src/pages/tools/AddTool.tsx; must stay: uses SUPABASE_SERVICE_ROLE_KEY, which is not available to the app server", "outcome": "left"},
+  {"name": "generate-tool-type-image", "classification": "unknown", "signal": "external caller via x-backfill-key shared secret (backfill), also called from src/hooks/useToolPhotos.ts; uses SUPABASE_SERVICE_ROLE_KEY", "outcome": "left"},
+  {"name": "plan-project", "classification": "internal-only", "signal": "called from src/components/projects/ProjectForm.tsx; must stay: loads tool types via _shared/toolTypes.ts with SUPABASE_SERVICE_ROLE_KEY, which is not available to the app server", "outcome": "left"}
+]}

@@ -10,3 +10,4 @@ Open:
 - [ ] Marketing site (plan: .lovable/plan/public-marketing-site-in-paper-band-2026-12-16.md): built and checked. Waits on the user: a contact email (Contact page shows "Contact email to come"), and legal review of the Privacy and Terms drafts (marked gaps). Not published yet.
 
 Later phases (not started): Ask the group, Request all, start a project from a tool page, share projects with groups, materials lists.
+- [ ] Upgrade to TanStack Start (plan: .lovable/plan/moving-borrow-buddy-to-tanstack-start-explained-2026-12-17.md): done in the project, not published. Waits on the user's signed-in test (sign in/out, return to the page after sign-in, invite link, add tool with scan, stand-in photos, search, requests, projects, Install page on a phone), then Publish. After that: restyle step 3, then the phone app. Capacitor files and docs/NATIVE_APP_*.md left untouched; NATIVE_APP_PRD.md needs revising before the phone app.

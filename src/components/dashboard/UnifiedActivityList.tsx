@@ -525,6 +525,7 @@ export const UnifiedActivityList = () => {
   };
 
   const [featured, ...others] = sortByUrgency(activities);
+  if (!featured) return null;
   const side = others.slice(0, 2);
   const rest = others.slice(2);
 

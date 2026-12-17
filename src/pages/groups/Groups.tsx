@@ -1,5 +1,5 @@
 
-import { useNavigate, Link } from "react-router-dom";
+import { useNavigate, Link } from "@/lib/router-compat";
 import { Button } from "@/components/ui/button";
 import { Plus, Users, Mail, AlertTriangle } from "lucide-react";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
@@ -38,7 +38,7 @@ const GroupsList = ({ groups }: { groups: Group[] }) => {
             {/* Privacy Badge */}
             {group.isPrivate && (
               <div className="absolute top-3 right-3">
-                <Badge variant="outline" className="bg-background/80 backdrop-blur-sm">
+                <Badge variant="outline" className="bg-background/80 backdrop-blur-xs">
                   Private
                 </Badge>
               </div>

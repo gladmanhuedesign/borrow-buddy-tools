@@ -2,10 +2,10 @@ import { createContext, useContext, useEffect } from "react";
 
 export type PageHeaderContent = {
   /** Small line above the title, e.g. weekday or section name */
-  kicker?: string;
+  kicker?: string | undefined;
   title: string;
   /** Optional one-line subtitle */
-  subtitle?: string;
+  subtitle?: string | undefined;
 };
 
 type SetHeader = (update: (current: PageHeaderContent | null) => PageHeaderContent | null) => void;

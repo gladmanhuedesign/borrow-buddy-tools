@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { usePageHeader } from "@/components/layout/page-header-context";
@@ -277,6 +277,10 @@ const AddTool = () => {
       try {
         setIsLoading(true);
         const currentDraft = toolDrafts[currentDraftIndex];
+        if (!currentDraft) {
+          setIsLoading(false);
+          return;
+        }
         
         // Validate category is selected
         if (!data.categoryId || data.categoryId === '') {
@@ -368,7 +372,8 @@ const AddTool = () => {
         } else {
           // Move to next tool
           setToolDrafts(updatedDrafts);
-          populateFormFromDraft(updatedDrafts[0]);
+          const nextDraft = updatedDrafts[0];
+          if (nextDraft) populateFormFromDraft(nextDraft);
           
           // Scroll to tool name field
           setTimeout(() => {
@@ -590,6 +595,7 @@ const AddTool = () => {
     
     for (let i = 0; i < files.length; i++) {
       const file = files[i];
+      if (!file) continue;
       const tempId = `draft-${Date.now()}-${i}`;
       
       // Create image preview
@@ -702,6 +708,7 @@ const AddTool = () => {
     } else {
       // Single file mode (legacy)
       const file = fileArray[0];
+      if (!file) return;
       setIsBatchMode(false);
       form.setValue("image", file);
       await handleAIScan(file);
@@ -735,7 +742,8 @@ const AddTool = () => {
         title: "Batch mode cancelled",
       });
     } else {
-      populateFormFromDraft(updatedDrafts[0]);
+      const nextDraft = updatedDrafts[0];
+      if (nextDraft) populateFormFromDraft(nextDraft);
       toast({
         title: "Tool skipped",
       });
@@ -903,7 +911,14 @@ const AddTool = () => {
               <FormItem>
                 <FormLabel>Tool Name</FormLabel>
                 <FormControl>
-                  <Input ref={toolNameRef} placeholder="Enter tool name" {...field} />
+                  <Input
+                    placeholder="Enter tool name"
+                    {...field}
+                    ref={(el) => {
+                      field.ref(el);
+                      toolNameRef.current = el;
+                    }}
+                  />
                 </FormControl>
                 <FormMessage />
               </FormItem>

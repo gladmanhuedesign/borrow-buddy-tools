@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { routes } from "@/content/marketing";
 import { Gap, LegalPage, LegalSection } from "@/components/marketing/Legal";
 
@@ -7,9 +7,6 @@ const Terms = () => (
     kicker="Terms"
     title="Terms of use (draft)"
     intro="The plain-language basis on which Borrow Buddy is offered today."
-    metaTitle="Terms of use (draft) — Borrow Buddy"
-    metaDescription="Draft terms of use for Borrow Buddy: what the service is, that lending is between members, and the points still to be completed."
-    path="/terms"
   >
     <LegalSection title="What Borrow Buddy is">
       <p>

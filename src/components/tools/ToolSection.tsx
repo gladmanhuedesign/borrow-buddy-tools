@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 
 interface ToolSectionProps {
   title: string;
-  text?: string | null;
+  text?: string | null | undefined;
   icon?: ReactNode;
   variant?: "default" | "warning";
   className?: string;

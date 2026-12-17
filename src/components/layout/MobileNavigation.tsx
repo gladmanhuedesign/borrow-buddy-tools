@@ -1,5 +1,5 @@
 
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation } from "@/lib/router-compat";
 import { Home, Hammer, UsersRound, InboxIcon, ClipboardList } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/contexts/AuthContext";
@@ -100,7 +100,7 @@ const MobileNavigation = () => {
               to={item.href}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "flex min-h-[52px] flex-col items-center justify-center rounded-2xl py-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+                "flex min-h-[52px] flex-col items-center justify-center rounded-2xl py-1.5 transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
                 active ? "bg-primary font-semibold text-primary-foreground" : "text-muted-foreground hover:text-foreground"
               )}
             >

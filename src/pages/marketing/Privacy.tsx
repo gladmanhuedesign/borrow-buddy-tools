@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { routes } from "@/content/marketing";
 import { Gap, LegalPage, LegalSection } from "@/components/marketing/Legal";
 
@@ -7,9 +7,6 @@ const Privacy = () => (
     kicker="Privacy"
     title="Privacy notice (draft)"
     intro="What Borrow Buddy stores, who can see it, and what is recorded when you visit."
-    metaTitle="Privacy notice (draft) — Borrow Buddy"
-    metaDescription="Draft privacy notice: what Borrow Buddy stores about your account, tools and loans, who can see it, and what is recorded when you visit."
-    path="/privacy"
   >
     <LegalSection title="Who is responsible">
       <p>

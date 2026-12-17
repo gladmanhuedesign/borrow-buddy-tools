@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate } from "@/lib/router-compat";
 import { useToolPhotos } from "@/hooks/useToolPhotos";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -223,7 +223,7 @@ const RequestDetail = () => {
           const { data: profile } = await supabase
             .from("profiles")
             .select("display_name")
-            .eq("id", payload.new.sender_id)
+            .eq("id", payload.new["sender_id"])
             .single();
 
           const newMessage = {
@@ -234,11 +234,11 @@ const RequestDetail = () => {
           setMessages((prev) => [...prev, newMessage]);
           
           // Mark as read if it's from the other party
-          if (payload.new.sender_id !== currentUser?.id) {
+          if (payload.new["sender_id"] !== currentUser?.id) {
             await supabase
               .from('request_messages')
               .update({ is_read: true })
-              .eq('id', payload.new.id);
+              .eq('id', payload.new["id"]);
           }
         }
       )
@@ -306,7 +306,7 @@ const RequestDetail = () => {
       // Update local state
       setRequest({ ...request, status: newStatus, return_notes: notes || request.return_notes });
       
-      const statusMessages = {
+      const statusMessages: Partial<Record<typeof newStatus, string>> = {
         approved: "Request approved successfully.",
         denied: "Request denied.",
         picked_up: "Tool pickup confirmed.",
@@ -610,7 +610,7 @@ const RequestDetail = () => {
                 <div className="aspect-square rounded-lg overflow-hidden bg-muted">
                   <img 
                     src={toolPhoto.url} 
-                    alt={request.tools.name}
+                    alt={request.tools?.name ?? ""}
                     className="w-full h-full object-cover"
                   />
                 </div>

@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate } from "@/lib/router-compat";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -85,8 +85,8 @@ interface Group {
 interface Tool {
   id: string;
   name: string;
-  category_id: string;
-  image_url: string;
+  category_id: string | null;
+  image_url: string | null;
   owner_id: string;
 }
 

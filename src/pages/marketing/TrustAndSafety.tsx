@@ -1,5 +1,4 @@
 import { allFaqs, routes } from "@/content/marketing";
-import { PageMeta } from "@/components/marketing/PageMeta";
 import {
   Chip, FaqList, FloatCard, H1, H2, Kicker, MarketingPage, NumberDot, Section, Split, TextLink, Tile, Wrap,
 } from "@/components/marketing/ui";
@@ -46,11 +45,6 @@ const TrustAndSafety = () => (
       </Wrap>
     }
   >
-    <PageMeta
-      title="Trust, safety and FAQ — Borrow Buddy"
-      description="Who can see your tools, what record each loan keeps, good lending habits, and answers to common questions about Borrow Buddy."
-      path="/trust-and-safety"
-    />
 
     <Section>
       <ul className="grid gap-6 min-[900px]:grid-cols-3">

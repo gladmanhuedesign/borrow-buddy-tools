@@ -14,7 +14,7 @@ import { cn } from "@/lib/utils";
 import { useToolTypes } from "@/hooks/useToolTypes";
 
 interface ToolTypeSelectProps {
-  value?: string | null;
+  value?: string | null | undefined;
   onChange: (slug: string | undefined) => void;
   placeholder?: string;
   /** Slugs that cannot be picked (e.g. already on the checklist). */
@@ -53,7 +53,7 @@ export const ToolTypeSelect = ({
             <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
           </Button>
         </PopoverTrigger>
-        <PopoverContent className="w-[--radix-popover-trigger-width] min-w-[240px] p-0" align="start">
+        <PopoverContent className="w-(--radix-popover-trigger-width) min-w-[240px] p-0" align="start">
           <Command>
             <CommandInput placeholder="Search tool types..." />
             <CommandList>

@@ -1,4 +1,4 @@
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation } from "@/lib/router-compat";
 import { useAuth } from "@/contexts/AuthContext";
 import { Camera, Wrench, Menu, User, Settings, HelpCircle, LogOut } from "lucide-react";
 import { UserAvatar } from "@/components/ui/user-avatar";
@@ -25,7 +25,7 @@ const navLinks = [
 ];
 
 const focusRing =
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-header";
+  "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-header";
 
 /** The nav row shown inside the shared page header. */
 const TopHeader = () => {
@@ -73,7 +73,7 @@ const TopHeader = () => {
       <div className="flex min-w-0 items-center gap-4">
         <Link
           to="/dashboard"
-          className={cn("flex min-h-11 flex-shrink-0 items-center gap-2 rounded-full font-extrabold text-foreground", focusRing)}
+          className={cn("flex min-h-11 shrink-0 items-center gap-2 rounded-full font-extrabold text-foreground", focusRing)}
         >
           <Wrench className="h-5 w-5" />
           <span className="md:hidden lg:inline">Borrow Buddy</span>
@@ -100,7 +100,7 @@ const TopHeader = () => {
         </nav>
       </div>
 
-      <div className="flex flex-shrink-0 items-center gap-1.5 sm:gap-2">
+      <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
         <div className="hidden w-56 xl:block">
           <SearchInput />
         </div>

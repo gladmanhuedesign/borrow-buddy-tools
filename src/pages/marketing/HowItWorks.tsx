@@ -1,5 +1,4 @@
-import { Link } from "react-router-dom";
-import { PageMeta } from "@/components/marketing/PageMeta";
+import { Link } from "@/lib/router-compat";
 import {
   CheckList, Chip, ExampleNote, FloatCard, H1, H2, Kicker, Lead, MarketingPage, NumberDot, Section, Split, Tile, Wrap,
 } from "@/components/marketing/ui";
@@ -49,7 +48,7 @@ const HowItWorks = () => (
               <li key={part.to}>
                 <Link
                   to={part.to}
-                  className="flex h-11 items-center rounded-full bg-card px-4 text-[13px] font-bold text-foreground shadow-card hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="flex h-11 items-center rounded-full bg-card px-4 text-[13px] font-bold text-foreground shadow-card hover:bg-secondary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   {part.label}
                 </Link>
@@ -64,11 +63,6 @@ const HowItWorks = () => (
       </Wrap>
     }
   >
-    <PageMeta
-      title="How Borrow Buddy works — shed, groups, loans, projects"
-      description="Snap a tool to add it, share it with the groups you choose, lend and get it back with a clear record, and plan projects around the tools nearby."
-      path="/how-it-works"
-    />
 
     <Section id="shed">
       <Split>

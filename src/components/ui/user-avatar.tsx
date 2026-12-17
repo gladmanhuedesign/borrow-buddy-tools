@@ -4,9 +4,9 @@ import { cn } from "@/lib/utils";
 
 interface UserAvatarProps {
   displayName: string;
-  avatarUrl?: string | null;
-  size?: "sm" | "md" | "lg" | "xl";
-  className?: string;
+  avatarUrl?: string | null | undefined;
+  size?: "sm" | "md" | "lg" | "xl" | undefined;
+  className?: string | undefined;
 }
 
 const sizeClasses = {

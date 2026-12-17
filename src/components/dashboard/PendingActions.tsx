@@ -211,7 +211,7 @@ export const PendingActions = () => {
               <div key={request.id} className="p-4 border rounded-lg hover:bg-primary/[0.07] transition-colors duration-200">
                 <div className="space-y-3">
                   <div className="flex items-start gap-3">
-                    <Avatar className="h-12 w-12 flex-shrink-0">
+                    <Avatar className="h-12 w-12 shrink-0">
                       <AvatarImage src={request.tools.image_url || ''} alt={request.tools.name} />
                       <AvatarFallback className={`${getAvatarColor(request.tools.name)} text-white font-semibold`}>
                         {request.tools.name.charAt(0).toUpperCase()}
@@ -274,7 +274,7 @@ export const PendingActions = () => {
               <div key={request.id} className="p-4 border rounded-lg hover:bg-primary/[0.07] transition-colors duration-200">
                 <div className="space-y-3">
                   <div className="flex items-start gap-3">
-                    <Avatar className="h-12 w-12 flex-shrink-0">
+                    <Avatar className="h-12 w-12 shrink-0">
                       <AvatarImage src={request.tools.image_url || ''} alt={request.tools.name} />
                       <AvatarFallback className={`${getAvatarColor(request.tools.name)} text-white font-semibold`}>
                         {request.tools.name.charAt(0).toUpperCase()}

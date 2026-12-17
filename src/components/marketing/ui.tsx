@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -100,7 +100,7 @@ export const CheckList = ({ items, className }: { items: string[]; className?: s
   </ul>
 );
 
-export const NumberDot = ({ n, className }: { n: number; className?: string }) => (
+export const NumberDot = ({ n, className }: { n: number; className?: string | undefined }) => (
   <span
     className={cn(
       "flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary font-extrabold text-primary-foreground",
@@ -155,7 +155,7 @@ export const FaqList = ({ faqs, openFirst = 1 }: { faqs: Faq[]; openFirst?: numb
   <div className="grid gap-3">
     {faqs.map((faq, i) => (
       <details key={faq.question} open={i < openFirst} className="group rounded-[20px] bg-card px-5 shadow-card sm:px-6">
-        <summary className="flex min-h-[60px] cursor-pointer list-none items-center justify-between gap-4 rounded-lg py-4 text-[17px] font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
+        <summary className="flex min-h-[60px] cursor-pointer list-none items-center justify-between gap-4 rounded-lg py-4 text-[17px] font-bold focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
           {faq.question}
           <span aria-hidden="true" className="text-[22px] leading-none text-brand group-open:hidden">+</span>
           <span aria-hidden="true" className="hidden text-[22px] leading-none text-brand group-open:inline">–</span>
@@ -170,7 +170,7 @@ export const TextLink = ({ to, className, children }: { to: string; className?: 
   <Link
     to={to}
     className={cn(
-      "inline-flex min-h-11 items-center rounded-lg font-bold text-brand-strong underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+      "inline-flex min-h-11 items-center rounded-lg font-bold text-brand-strong underline-offset-4 hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
       className,
     )}
   >
