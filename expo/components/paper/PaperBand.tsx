@@ -5,7 +5,7 @@ import { Pressable, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Text } from "@/components/ui/Text";
-import { me } from "@/lib/example-data";
+import { useMe } from "@/lib/me";
 
 import { Avatar } from "./Avatar";
 import { useThemeColors, withAlpha } from "@/lib/theme";
@@ -19,6 +19,7 @@ type PaperBandProps = { kicker: string; title: string; subtitle?: string };
 export function PaperBand({ kicker, title, subtitle }: PaperBandProps) {
   const colors = useThemeColors();
   const insets = useSafeAreaInsets();
+  const { me } = useMe();
   return (
     <View className="bg-band" style={{ paddingTop: insets.top }}>
       <Image
@@ -48,7 +49,7 @@ export function PaperBand({ kicker, title, subtitle }: PaperBandProps) {
             accessibilityLabel="My profile"
             className="min-h-[44px] min-w-[44px] items-center justify-center active:opacity-70"
           >
-            <Avatar name={me.name} size={40} />
+            <Avatar name={me?.displayName ?? "Me"} size={40} />
           </Pressable>
         </View>
         <Text accessibilityRole="header" className="mt-inline font-jk-extrabold text-[34px] leading-[40px] text-foreground">

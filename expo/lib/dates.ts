@@ -11,3 +11,9 @@ export function shortDate(daysFromToday: number, now = new Date()): string {
 export function todayKicker(now = new Date()): string {
   return `${days[now.getDay()]}, ${months[now.getMonth()]} ${now.getDate()}`;
 }
+
+/** "Dec 19" for a yyyy-mm-dd date, without timezone shifts. */
+export function shortDay(date: string): string {
+  const [, month = NaN, day = NaN] = date.split("-").map(Number);
+  return months[month - 1] ? `${months[month - 1]} ${day}` : date;
+}

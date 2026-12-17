@@ -6,40 +6,30 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTabBarClearance } from "@/components/floating-tab-bar";
 import { SegmentedControl } from "@/components/native";
 import { Chip } from "@/components/paper/Chip";
+import { ListState } from "@/components/paper/ListState";
 import { PaperBand } from "@/components/paper/PaperBand";
 import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
-import { useToast } from "@/components/ui/Toast";
-import { shortDate, todayKicker } from "@/lib/dates";
-import { toolById, type ToolRequest } from "@/lib/example-data";
-import { success, tick } from "@/lib/haptics";
+import { shortDay, todayKicker } from "@/lib/dates";
 import { readable } from "@/lib/layout";
 import { pickToolPhoto } from "@/lib/photos";
-import { answerRequest, canAnswer, useRequests } from "@/lib/requests";
+import { nextAction, type ToolRequest } from "@/lib/request-rules";
+import { useRequests } from "@/lib/requests";
 import { depth } from "@/lib/theme";
+import { actionLabel, useRequestActions } from "@/lib/use-request-actions";
 
-const statusChip = {
-  pending: { label: "Pending", tone: "warning" },
-  approved: { label: "Approved", tone: "brand" },
-  declined: { label: "Declined", tone: "danger" },
-} as const;
+function statusTone(request: ToolRequest): "warning" | "brand" | "danger" | "plain" {
+  if (request.overdue || request.status === "denied" || request.status === "canceled") return "danger";
+  if (request.status === "pending" || request.status === "return_pending") return "warning";
+  if (request.status === "approved" || request.status === "picked_up") return "brand";
+  return "plain";
+}
 
 function RequestCard({ request }: { request: ToolRequest }) {
-  const toast = useToast();
-  const tool = toolById(request.toolId);
-  if (!tool) return null;
+  const act = useRequestActions();
+  const tool = request.tool;
   const photo = pickToolPhoto(tool);
-  const chip = statusChip[request.status];
-
-  const answer = (status: "approved" | "declined") => {
-    const undo = answerRequest(request.id, status);
-    if (status === "approved") success();
-    else tick();
-    toast.show({
-      message: status === "approved" ? `Approved for ${request.person}` : `Declined for ${request.person}`,
-      action: { label: "Undo", onPress: undo },
-    });
-  };
+  const action = nextAction(request);
 
   return (
     <View className="gap-item rounded-card bg-card p-inset" style={depth.card}>
@@ -50,27 +40,30 @@ function RequestCard({ request }: { request: ToolRequest }) {
         <View className="flex-1 gap-inline">
           <Text className="font-jk-bold text-[17px] leading-[22px]">{tool.name}</Text>
           <Text className="text-[15px] leading-[20px] text-muted-foreground">
-            {request.direction === "sent" ? `Requested from ${request.person}` : `Requested by ${request.person}`}
+            {request.sentByMe ? `Requested from ${request.personName}` : `Requested by ${request.personName}`}
           </Text>
           <Text className="text-[15px] leading-[20px] text-muted-foreground">
-            {shortDate(request.fromInDays)} to {shortDate(request.toInDays)}
+            {shortDay(request.startDate)} to {shortDay(request.endDate)}
           </Text>
         </View>
       </View>
-      {canAnswer(request) ? (
+      <View className="flex-row">
+        <Chip label={request.overdue ? "Overdue" : request.statusLabel} tone={statusTone(request)} />
+      </View>
+      {request.canAnswer ? (
         <View className="flex-row gap-stack">
-          <Button variant="tinted" className="flex-1" onPress={() => answer("declined")} accessibilityLabel={`Decline ${request.person}'s request`}>
+          <Button variant="tinted" className="flex-1" onPress={() => act(request, "deny")} accessibilityLabel={`Decline ${request.personName}'s request`}>
             Decline
           </Button>
-          <Button className="flex-1" onPress={() => answer("approved")} accessibilityLabel={`Approve ${request.person}'s request`}>
+          <Button className="flex-1" onPress={() => act(request, "approve")} accessibilityLabel={`Approve ${request.personName}'s request`}>
             Approve
           </Button>
         </View>
-      ) : (
-        <View className="flex-row">
-          <Chip label={chip.label} tone={chip.tone} />
-        </View>
-      )}
+      ) : action ? (
+        <Button variant={action === "start_return" ? "tinted" : "default"} onPress={() => act(request, action)}>
+          {actionLabel[action]}
+        </Button>
+      ) : null}
     </View>
   );
 }
@@ -78,10 +71,10 @@ function RequestCard({ request }: { request: ToolRequest }) {
 export default function RequestsScreen() {
   const insets = useSafeAreaInsets();
   const clearance = useTabBarClearance();
-  const all = useRequests();
+  const { requests, loading, problem, reload } = useRequests();
   const [direction, setDirection] = useState<"sent" | "received">("received");
-  const sent = all.filter((r) => r.direction === "sent");
-  const received = all.filter((r) => r.direction === "received");
+  const sent = (requests ?? []).filter((r) => r.sentByMe);
+  const received = (requests ?? []).filter((r) => !r.sentByMe);
 
   return (
     <FlatList
@@ -91,7 +84,7 @@ export default function RequestsScreen() {
       contentContainerStyle={{ paddingBottom: Platform.OS === "web" ? clearance : insets.bottom + 20 }}
       ListHeaderComponent={
         <View>
-          <PaperBand kicker={todayKicker()} title="Tool Requests" subtitle="Example requests" />
+          <PaperBand kicker={todayKicker()} title="Tool Requests" />
           <View className="px-margin pb-inset" style={readable}>
             <SegmentedControl
               value={direction}
@@ -103,6 +96,18 @@ export default function RequestsScreen() {
             />
           </View>
         </View>
+      }
+      ListEmptyComponent={
+        <ListState
+          loading={loading}
+          problem={problem}
+          onRetry={reload}
+          what="Your requests"
+          emptyTitle={direction === "sent" ? "You haven't asked for a tool yet" : "No one has asked for your tools yet"}
+          emptyText={
+            direction === "sent" ? "Tools you ask to borrow show here." : "Requests from people in your groups show here."
+          }
+        />
       }
       renderItem={({ item }) => (
         <View className="px-margin pb-item" style={readable}>

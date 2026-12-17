@@ -6,22 +6,24 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Avatar } from "@/components/paper/Avatar";
 import { Chip } from "@/components/paper/Chip";
+import { ListState } from "@/components/paper/ListState";
 import { Text } from "@/components/ui/Text";
-import { shortDate } from "@/lib/dates";
-import { toolById } from "@/lib/example-data";
+import { getTool } from "@/lib/api.gen";
+import { shortDay } from "@/lib/dates";
 import { readable } from "@/lib/layout";
-import { isOverdue, useActivities } from "@/lib/lending";
 import { pickToolPhoto } from "@/lib/photos";
 import { symbolProps } from "@/lib/symbols";
 import { depth, useThemeColors } from "@/lib/theme";
+import { toolStatusChip } from "@/lib/tool-status";
+import { useApi } from "@/lib/use-api";
 import { cn } from "@/lib/utils";
 
 export default function ToolScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const colors = useThemeColors();
   const insets = useSafeAreaInsets();
-  const activities = useActivities();
-  const tool = toolById(id);
+  const { data, loading, problem, reload } = useApi(`tool:${id}`, () => getTool({ id }));
+  const tool = data?.tool;
 
   const header = (
     <Stack.Screen
@@ -40,18 +42,25 @@ export default function ToolScreen() {
 
   if (!tool) {
     return (
-      <View className="flex-1 bg-background px-margin pt-group">
+      <View className="flex-1 bg-background pt-group">
         {header}
-        <Text className="font-jk-bold text-[17px]">This tool isn't here any more</Text>
-        <Text className="mt-inline text-[15px] text-muted-foreground">Go back to pick another one.</Text>
+        <ListState
+          loading={loading}
+          problem={problem}
+          onRetry={reload}
+          what="This tool"
+          emptyTitle="This tool isn't here any more"
+          emptyText="Go back to pick another one."
+        />
       </View>
     );
   }
 
   const photo = pickToolPhoto(tool);
-  const loan = activities.find((a) => a.toolId === tool.id && a.kind !== "request");
-  const overdue = loan ? isOverdue(loan) : false;
-  const holder = loan ? (loan.kind === "lending" ? loan.person : "You") : null;
+  const loan = data?.loan ?? null;
+  const overdue = loan?.overdue ?? false;
+  const holder = loan ? (loan.heldByMe ? "You" : loan.personName) : null;
+  const chip = toolStatusChip(tool.status);
 
   return (
     <ScrollView
@@ -86,34 +95,34 @@ export default function ToolScreen() {
           ) : loan ? (
             <Chip label={loan.status === "return_pending" ? "Return pending" : "Lent out"} tone="warning" />
           ) : (
-            <Chip label="Available" tone="brand" />
+            <Chip label={chip.label} tone={chip.label === "Available" ? "brand" : chip.tone} />
           )}
         </View>
         <Text accessibilityRole="header" className="mt-item font-jk-extrabold text-[28px] leading-[34px]">
           {tool.name}
         </Text>
         {tool.typeLabel && tool.typeLabel !== tool.name ? <Text className="mt-inline text-[15px] text-muted-foreground">{tool.typeLabel}</Text> : null}
-        <Text className="mt-inset text-[17px] leading-[24px]">{tool.description}</Text>
+        {tool.description ? <Text className="mt-inset text-[17px] leading-[24px]">{tool.description}</Text> : null}
 
         <View className="mt-group gap-item rounded-card bg-card p-inset" style={depth.card}>
           <View className="flex-row items-center gap-item">
-            <Avatar name={tool.owner} />
+            <Avatar name={tool.ownerName} />
             <View className="flex-1">
               <Text className="text-[13px] text-muted-foreground">Owner</Text>
-              <Text className="font-jk-semibold text-[17px]">{tool.owner}</Text>
+              <Text className="font-jk-semibold text-[17px]">{tool.mine ? "You" : tool.ownerName}</Text>
             </View>
           </View>
           {loan && holder ? (
             <>
               <View className="h-hairline bg-border" />
               <View className="flex-row items-center gap-item">
-                <Avatar name={holder} />
+                <Avatar name={loan.heldByMe ? "Me" : loan.personName} />
                 <View className="flex-1">
                   <Text className="text-[13px] text-muted-foreground">Has it now</Text>
                   <Text className="font-jk-semibold text-[17px]">{holder}</Text>
                 </View>
                 <Text className={cn("text-[15px]", overdue ? "font-jk-bold text-danger" : "text-muted-foreground")}>
-                  Due {shortDate(loan.dueInDays)}
+                  Due {shortDay(loan.endDate)}
                 </Text>
               </View>
             </>

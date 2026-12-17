@@ -13,10 +13,11 @@ import Constants from "expo-constants";
 import { Stack, ThemeProvider } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { colorScheme } from "nativewind";
-import { useLayoutEffect } from "react";
+import { useEffect, useLayoutEffect } from "react";
 import { Platform } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
+import { LovableApiGate } from "../components/lovable-api-gate";
 import { LovablePreviewErrorReporter } from "../components/lovable-preview-error-reporter";
 import { isEmbeddedWeb, LovablePreviewSafeArea } from "../components/lovable-preview-safe-area";
 import { LovablePreviewTextSelection } from "../components/lovable-preview-text-selection";
@@ -25,7 +26,9 @@ import { platformStackOptions } from "../components/native/stackOptions";
 import { OSBridge } from "../components/os/OSBridge";
 import { ExpandHost } from "../components/ui/ExpandCard";
 import { ReduceMotionSync, useEntranceReady } from "../lib/motion";
+import { useSession } from "../lib/supabase-auth";
 import { navigationThemes, useAppColorScheme } from "../lib/theme";
+import { clearCached } from "../lib/use-api";
 import { ToastHost } from "../components/ui/Toast";
 
 // Only Quick view has a document; the phone's type check has no DOM types.
@@ -65,6 +68,11 @@ export const unstable_settings = {
 export default function RootLayout() {
   const scheme = useAppColorScheme();
   const entranceReady = useEntranceReady();
+  const { session, loading: sessionLoading } = useSession();
+  const userId = session?.user.id ?? null;
+
+  // What one person loaded is never shown to the next person who signs in.
+  useEffect(() => clearCached, [userId]);
   const [fontsLoaded, fontError] = useFonts({
     PlusJakartaSans_400Regular,
     PlusJakartaSans_500Medium,
@@ -87,7 +95,7 @@ export default function RootLayout() {
 
   // A few milliseconds on Android and web, while storage answers which screens have had their entrance.
   // If the font fails to load the app still opens, in the system font.
-  if (!entranceReady || (!fontsLoaded && !fontError)) return null;
+  if (!entranceReady || sessionLoading || (!fontsLoaded && !fontError)) return null;
 
   return (
     // Native gesture components need this root, and Expo Router does not provide it.
@@ -101,14 +109,27 @@ export default function RootLayout() {
                 <ReduceMotionSync />
                 <OSBridge />
                 <StatusBar style="auto" />
-                <ExpandHost>
-                  <Stack
-                    screenOptions={{
-                      headerShown: false,
-                      ...platformStackOptions,
-                    }}
-                  />
-                </ExpandHost>
+                <LovableApiGate>
+                  <ExpandHost>
+                    <Stack
+                      screenOptions={{
+                        headerShown: false,
+                        ...platformStackOptions,
+                      }}
+                    >
+                      {/* The app is about your own tools, groups and loans, so every screen needs an account. */}
+                      <Stack.Protected guard={userId !== null}>
+                        <Stack.Screen name="(tabs)" />
+                        <Stack.Screen name="tool/[id]" />
+                        <Stack.Screen name="group/[id]" />
+                        <Stack.Screen name="profile" />
+                      </Stack.Protected>
+                      <Stack.Protected guard={userId === null}>
+                        <Stack.Screen name="sign-in" />
+                      </Stack.Protected>
+                    </Stack>
+                  </ExpandHost>
+                </LovableApiGate>
                 <ToastHost />
               </ThemeProvider>
             </LovableSimulatorGuard>

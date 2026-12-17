@@ -1,0 +1,893 @@
+{
+  "apiVersion": 1,
+  "unknownEnumValue": "__unknown__",
+  "operations": [
+    {
+      "name": "getGroup",
+      "method": "GET",
+      "path": "/api/public/groups/$id",
+      "file": "src/routes/api/public/groups.$id.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "members": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "role": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "role"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "tools": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "toolType": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "typeLabel": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "description": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string"
+                },
+                "photoUrl": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "ownerId": {
+                  "type": "string"
+                },
+                "ownerName": {
+                  "type": "string"
+                },
+                "mine": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "toolType",
+                "typeLabel",
+                "description",
+                "status",
+                "photoUrl",
+                "ownerId",
+                "ownerName",
+                "mine"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "description",
+          "members",
+          "tools"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "getMe",
+      "method": "GET",
+      "path": "/api/public/me",
+      "file": "src/routes/api/public/me.ts",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "toolCount": {
+            "type": "number"
+          },
+          "groupCount": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "displayName",
+          "toolCount",
+          "groupCount"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "getTool",
+      "method": "GET",
+      "path": "/api/public/tools/$id",
+      "file": "src/routes/api/public/tools.$id.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "tool": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "toolType": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "typeLabel": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "description": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string"
+              },
+              "photoUrl": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "ownerId": {
+                "type": "string"
+              },
+              "ownerName": {
+                "type": "string"
+              },
+              "mine": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "toolType",
+              "typeLabel",
+              "description",
+              "status",
+              "photoUrl",
+              "ownerId",
+              "ownerName",
+              "mine"
+            ],
+            "additionalProperties": false
+          },
+          "loan": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "personName": {
+                    "type": "string"
+                  },
+                  "heldByMe": {
+                    "type": "boolean"
+                  },
+                  "status": {
+                    "type": "string"
+                  },
+                  "endDate": {
+                    "type": "string"
+                  },
+                  "overdue": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "personName",
+                  "heldByMe",
+                  "status",
+                  "endDate",
+                  "overdue"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "tool",
+          "loan"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "listGroups",
+      "method": "GET",
+      "path": "/api/public/groups",
+      "file": "src/routes/api/public/groups.ts",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "groups": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "memberCount": {
+                  "type": "number"
+                },
+                "toolCount": {
+                  "type": "number"
+                },
+                "memberNames": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "description",
+                "memberCount",
+                "toolCount",
+                "memberNames"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "groups"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "listMyTools",
+      "method": "GET",
+      "path": "/api/public/tools",
+      "file": "src/routes/api/public/tools.ts",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "tools": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "toolType": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "typeLabel": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "description": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string"
+                },
+                "photoUrl": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "ownerId": {
+                  "type": "string"
+                },
+                "ownerName": {
+                  "type": "string"
+                },
+                "mine": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "toolType",
+                "typeLabel",
+                "description",
+                "status",
+                "photoUrl",
+                "ownerId",
+                "ownerName",
+                "mine"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "tools"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "listProjects",
+      "method": "GET",
+      "path": "/api/public/projects",
+      "file": "src/routes/api/public/projects.ts",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "projects": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "statusLabel": {
+                  "type": "string"
+                },
+                "dates": {
+                  "type": "string"
+                },
+                "ready": {
+                  "type": "number"
+                },
+                "total": {
+                  "type": "number"
+                },
+                "tools": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "label": {
+                        "type": "string"
+                      },
+                      "required": {
+                        "type": "boolean"
+                      },
+                      "ready": {
+                        "type": "boolean"
+                      },
+                      "statusLabel": {
+                        "type": "string"
+                      },
+                      "note": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "label",
+                      "required",
+                      "ready",
+                      "statusLabel",
+                      "note"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "statusLabel",
+                "dates",
+                "ready",
+                "total",
+                "tools"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "projects"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "listRequests",
+      "method": "GET",
+      "path": "/api/public/requests",
+      "file": "src/routes/api/public/requests.ts",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "requests": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "sentByMe": {
+                  "type": "boolean"
+                },
+                "status": {
+                  "type": "string"
+                },
+                "statusLabel": {
+                  "type": "string"
+                },
+                "overdue": {
+                  "type": "boolean"
+                },
+                "startDate": {
+                  "type": "string"
+                },
+                "endDate": {
+                  "type": "string"
+                },
+                "personName": {
+                  "type": "string"
+                },
+                "tool": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "toolType": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "typeLabel": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "description": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "photoUrl": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "ownerId": {
+                      "type": "string"
+                    },
+                    "ownerName": {
+                      "type": "string"
+                    },
+                    "mine": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "toolType",
+                    "typeLabel",
+                    "description",
+                    "status",
+                    "photoUrl",
+                    "ownerId",
+                    "ownerName",
+                    "mine"
+                  ],
+                  "additionalProperties": false
+                },
+                "canAnswer": {
+                  "type": "boolean"
+                },
+                "canCancel": {
+                  "type": "boolean"
+                },
+                "canConfirmPickup": {
+                  "type": "boolean"
+                },
+                "canStartReturn": {
+                  "type": "boolean"
+                },
+                "canConfirmReturn": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "sentByMe",
+                "status",
+                "statusLabel",
+                "overdue",
+                "startDate",
+                "endDate",
+                "personName",
+                "tool",
+                "canAnswer",
+                "canCancel",
+                "canConfirmPickup",
+                "canStartReturn",
+                "canConfirmReturn"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "requests"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "updateRequest",
+      "method": "POST",
+      "path": "/api/public/requests/$id",
+      "file": "src/routes/api/public/requests.$id.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "approve",
+              "deny",
+              "cancel",
+              "confirm_pickup",
+              "start_return",
+              "confirm_return"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "action"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "sentByMe": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": "string"
+          },
+          "statusLabel": {
+            "type": "string"
+          },
+          "overdue": {
+            "type": "boolean"
+          },
+          "startDate": {
+            "type": "string"
+          },
+          "endDate": {
+            "type": "string"
+          },
+          "personName": {
+            "type": "string"
+          },
+          "tool": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "toolType": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "typeLabel": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "description": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string"
+              },
+              "photoUrl": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "ownerId": {
+                "type": "string"
+              },
+              "ownerName": {
+                "type": "string"
+              },
+              "mine": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "toolType",
+              "typeLabel",
+              "description",
+              "status",
+              "photoUrl",
+              "ownerId",
+              "ownerName",
+              "mine"
+            ],
+            "additionalProperties": false
+          },
+          "canAnswer": {
+            "type": "boolean"
+          },
+          "canCancel": {
+            "type": "boolean"
+          },
+          "canConfirmPickup": {
+            "type": "boolean"
+          },
+          "canStartReturn": {
+            "type": "boolean"
+          },
+          "canConfirmReturn": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "sentByMe",
+          "status",
+          "statusLabel",
+          "overdue",
+          "startDate",
+          "endDate",
+          "personName",
+          "tool",
+          "canAnswer",
+          "canCancel",
+          "canConfirmPickup",
+          "canStartReturn",
+          "canConfirmReturn"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ],
+  "sources": {
+    "expo/lib/lovable-api-version.ts": "sha256:bbc28bb4d07a1e7199dd69f190bbfaac8cdd318c897aebaf1647153f5536ce16",
+    "src/lib/api-auth.server.ts": "sha256:d021271dc0a50f3a082f494753c2dd8256bb6a0cfd2b501dc6c5830a55d4ea14",
+    "src/lib/api-route.ts": "sha256:329612f84a59df70d8ffd91640bb35d99fb8adaab52d1a785ce5b2f804d4ad9c",
+    "src/lib/api-schemas/phone.ts": "sha256:c45590e712cb50120bccbcf948eb7eea6bdd3a3a857fabc334c3e1311a28ee7a",
+    "src/lib/phone-api.server.ts": "sha256:017888a01eba381e38cf256af4bb4779a25be96c92e94657f5831a4883800cf3",
+    "src/lib/supabase-auth-api.server.ts": "sha256:c86f204e028cd834405e3e73045f139f12f423650c89774eb2a4857ccac9904e",
+    "src/routes/api/public/groups.$id.ts": "sha256:910b96f8e50bf024085e56b8205428dcc081d026c4c7d2732f1a7a71250db6cb",
+    "src/routes/api/public/groups.ts": "sha256:e4eb01e611486df91ff071fba9a1495209d4f5ca8fb70e09f684fec739eaba9c",
+    "src/routes/api/public/me.ts": "sha256:7b33b198713173f7e6a2e8369e9eca6745c955ccc2bbad3e9edb43bcefcc4620",
+    "src/routes/api/public/projects.ts": "sha256:708d06df8253d41ac3ad8681c8bb6bf0cee1dc8e898e83f7c12b04a74788745b",
+    "src/routes/api/public/requests.$id.ts": "sha256:17510fd23e56e52420d04a861f413b74250fb63b6dfa7299d13c7ab539c7c9a9",
+    "src/routes/api/public/requests.ts": "sha256:3bd1d118e4fc7627cff7c6faaffa1ff62ec635aaa6fae485c05447a51300d169",
+    "src/routes/api/public/tools.$id.ts": "sha256:8fe8bc5a774007bc8e25a835188108bd9a102863b04b28ec8fc9f7f0f36d6f4e",
+    "src/routes/api/public/tools.ts": "sha256:ae59cc13028db73f9093d8d0e5577189bcacd2f2ddc8a3ecc84765a2b50f99f2",
+    "src/routes/api/public/version.ts": "sha256:a0e9680baf0700f6716d068920d21c470034b70aa4461ab38f1d02f25bf5c49b",
+    "src/utils/projects.ts": "sha256:6326fcb29b3b7e2b73dc572823e6b6c87551fcccff9d9fa0e10fd5538f903962",
+    "src/utils/requestActions.ts": "sha256:e7433e39adad4601a4aea398d2c5b0985eeee340c3b14922ec2cdfb42cfd8d80",
+    "src/utils/toolPhoto.ts": "sha256:4ecaca97900fc6911e9c3fb2bea089a03e91fe6b22982ad8433ae22b771a8711",
+    "supabase/functions/_shared/planTools.ts": "sha256:10b20326c94e28c2d9a89d1a3302e5fcebb7e7418d17d3dc2ada844cd89ccfcb",
+    "supabase/functions/_shared/stockImage.ts": "sha256:ca3c0b3d77d3256b53a385016f47d997e2f98c7b6394cf6e7e1283083e9fbd94"
+  }
+}

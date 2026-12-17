@@ -1,40 +1,60 @@
-import { useSyncExternalStore } from "react";
+import { AppState } from "react-native";
 
-import { requests as initial, type RequestStatus, type ToolRequest } from "./example-data";
+import { listRequests, updateRequest } from "./api.gen";
+import { afterAction, replaceRequest, type RequestAction, type ToolRequest } from "./request-rules";
+import { readCached, useApi, writeCached } from "./use-api";
 
-// Tool requests, kept in memory for now. Answers are applied at once and can be undone.
-let state: ToolRequest[] = initial;
-const listeners = new Set<() => void>();
+const KEY = "requests";
+// As long as the Undo toast stays up. The step is sent once that time has passed, so an
+// undone tap never reaches the other person as a notification.
+const UNDO_WINDOW = 6500;
 
-function set(next: ToolRequest[]) {
-  state = next;
-  listeners.forEach((listener) => listener());
+type Pending = { timer: ReturnType<typeof setTimeout>; send: () => void };
+const pending = new Map<string, Pending>();
+
+export function useRequests() {
+  const { data, ...rest } = useApi(KEY, async () => (await listRequests()).requests);
+  return { requests: data, ...rest };
 }
 
-/** Only the owner answers, and only while the request is still pending. */
-export function canAnswer(request: ToolRequest): boolean {
-  return request.direction === "received" && request.status === "pending";
+const put = (next: ToolRequest) =>
+  writeCached<ToolRequest[]>(KEY, (list) => (list ? replaceRequest(list, next) : list));
+
+/**
+ * Takes a step on a request. The screen changes at once; the step is saved when the Undo
+ * time is over. Returns the Undo, which reports whether it was still in time.
+ */
+export function actOnRequest(request: ToolRequest, action: RequestAction, onFailed: () => void): () => boolean {
+  put(afterAction(request, action));
+  const send = () => {
+    pending.delete(request.id);
+    updateRequest({ id: request.id, action })
+      .then(put)
+      .catch(() => {
+        put(request);
+        onFailed();
+      });
+  };
+  pending.set(request.id, { timer: setTimeout(send, UNDO_WINDOW), send });
+  return () => {
+    const waiting = pending.get(request.id);
+    if (!waiting) return false;
+    clearTimeout(waiting.timer);
+    pending.delete(request.id);
+    put(request);
+    return true;
+  };
 }
 
-/** The list after answering one request; a request that cannot be answered is left as it is. */
-export function answered(list: ToolRequest[], id: string, status: Exclude<RequestStatus, "pending">): ToolRequest[] {
-  return list.map((r) => (r.id === id && canAnswer(r) ? { ...r, status } : r));
-}
+// Leaving the app saves what is still waiting, so a step is not lost.
+AppState.addEventListener("change", (state) => {
+  if (state === "active") return;
+  [...pending.values()].forEach(({ timer, send }) => {
+    clearTimeout(timer);
+    send();
+  });
+});
 
-export function useRequests(): ToolRequest[] {
-  return useSyncExternalStore(
-    (listener) => {
-      listeners.add(listener);
-      return () => listeners.delete(listener);
-    },
-    () => state,
-    () => state,
-  );
-}
-
-/** Answers a request and returns a function that puts it back. */
-export function answerRequest(id: string, status: Exclude<RequestStatus, "pending">): () => void {
-  const before = state;
-  set(answered(state, id, status));
-  return () => set(before);
+export function cachedRequests(): ToolRequest[] | undefined {
+  return readCached<ToolRequest[]>(KEY);
 }

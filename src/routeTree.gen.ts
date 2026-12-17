@@ -29,6 +29,12 @@ import { Route as AuthenticatedAppHelpRouteImport } from './routes/_authenticate
 import { Route as AuthenticatedAppProfileRouteImport } from './routes/_authenticated/_app/profile'
 import { Route as AuthenticatedAppSearchRouteImport } from './routes/_authenticated/_app/search'
 import { Route as AuthenticatedAppSettingsRouteImport } from './routes/_authenticated/_app/settings'
+import { Route as ApiPublicGroupsRouteImport } from './routes/api/public/groups'
+import { Route as ApiPublicMeRouteImport } from './routes/api/public/me'
+import { Route as ApiPublicProjectsRouteImport } from './routes/api/public/projects'
+import { Route as ApiPublicRequestsRouteImport } from './routes/api/public/requests'
+import { Route as ApiPublicToolsRouteImport } from './routes/api/public/tools'
+import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
 import { Route as AuthenticatedAppGroupsIndexRouteImport } from './routes/_authenticated/_app/groups/index'
 import { Route as AuthenticatedAppGroupsIdRouteImport } from './routes/_authenticated/_app/groups/$id'
 import { Route as AuthenticatedAppGroupsCreateRouteImport } from './routes/_authenticated/_app/groups/create'
@@ -39,6 +45,9 @@ import { Route as AuthenticatedAppRequestsIndexRouteImport } from './routes/_aut
 import { Route as AuthenticatedAppRequestsIdRouteImport } from './routes/_authenticated/_app/requests/$id'
 import { Route as AuthenticatedAppToolsIndexRouteImport } from './routes/_authenticated/_app/tools/index'
 import { Route as AuthenticatedAppToolsAddRouteImport } from './routes/_authenticated/_app/tools/add'
+import { Route as ApiPublicGroupsIdRouteImport } from './routes/api/public/groups.$id'
+import { Route as ApiPublicRequestsIdRouteImport } from './routes/api/public/requests.$id'
+import { Route as ApiPublicToolsIdRouteImport } from './routes/api/public/tools.$id'
 import { Route as AuthenticatedAppProjectsIdIndexRouteImport } from './routes/_authenticated/_app/projects/$id/index'
 import { Route as AuthenticatedAppProjectsIdEditRouteImport } from './routes/_authenticated/_app/projects/$id/edit'
 import { Route as AuthenticatedAppToolsIdIndexRouteImport } from './routes/_authenticated/_app/tools/$id/index'
@@ -143,6 +152,36 @@ const AuthenticatedAppSettingsRoute =
     path: '/settings',
     getParentRoute: () => AuthenticatedAppRoute,
   } as any)
+const ApiPublicGroupsRoute = ApiPublicGroupsRouteImport.update({
+  id: '/api/public/groups',
+  path: '/api/public/groups',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicMeRoute = ApiPublicMeRouteImport.update({
+  id: '/api/public/me',
+  path: '/api/public/me',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicProjectsRoute = ApiPublicProjectsRouteImport.update({
+  id: '/api/public/projects',
+  path: '/api/public/projects',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicRequestsRoute = ApiPublicRequestsRouteImport.update({
+  id: '/api/public/requests',
+  path: '/api/public/requests',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicToolsRoute = ApiPublicToolsRouteImport.update({
+  id: '/api/public/tools',
+  path: '/api/public/tools',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicVersionRoute = ApiPublicVersionRouteImport.update({
+  id: '/api/public/version',
+  path: '/api/public/version',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedAppGroupsIndexRoute =
   AuthenticatedAppGroupsIndexRouteImport.update({
     id: '/groups/',
@@ -203,6 +242,21 @@ const AuthenticatedAppToolsAddRoute =
     path: '/tools/add',
     getParentRoute: () => AuthenticatedAppRoute,
   } as any)
+const ApiPublicGroupsIdRoute = ApiPublicGroupsIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => ApiPublicGroupsRoute,
+} as any)
+const ApiPublicRequestsIdRoute = ApiPublicRequestsIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => ApiPublicRequestsRoute,
+} as any)
+const ApiPublicToolsIdRoute = ApiPublicToolsIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => ApiPublicToolsRoute,
+} as any)
 const AuthenticatedAppProjectsIdIndexRoute =
   AuthenticatedAppProjectsIdIndexRouteImport.update({
     id: '/projects/$id/',
@@ -246,12 +300,21 @@ export interface FileRoutesByFullPath {
   '/profile': typeof AuthenticatedAppProfileRoute
   '/search': typeof AuthenticatedAppSearchRoute
   '/settings': typeof AuthenticatedAppSettingsRoute
+  '/api/public/groups': typeof ApiPublicGroupsRouteWithChildren
+  '/api/public/me': typeof ApiPublicMeRoute
+  '/api/public/projects': typeof ApiPublicProjectsRoute
+  '/api/public/requests': typeof ApiPublicRequestsRouteWithChildren
+  '/api/public/tools': typeof ApiPublicToolsRouteWithChildren
+  '/api/public/version': typeof ApiPublicVersionRoute
   '/groups/$id': typeof AuthenticatedAppGroupsIdRoute
   '/groups/create': typeof AuthenticatedAppGroupsCreateRoute
   '/groups/invitations': typeof AuthenticatedAppGroupsInvitationsRoute
   '/projects/new': typeof AuthenticatedAppProjectsNewRoute
   '/requests/$id': typeof AuthenticatedAppRequestsIdRoute
   '/tools/add': typeof AuthenticatedAppToolsAddRoute
+  '/api/public/groups/$id': typeof ApiPublicGroupsIdRoute
+  '/api/public/requests/$id': typeof ApiPublicRequestsIdRoute
+  '/api/public/tools/$id': typeof ApiPublicToolsIdRoute
   '/groups/': typeof AuthenticatedAppGroupsIndexRoute
   '/projects/': typeof AuthenticatedAppProjectsIndexRoute
   '/requests/': typeof AuthenticatedAppRequestsIndexRoute
@@ -279,12 +342,21 @@ export interface FileRoutesByTo {
   '/profile': typeof AuthenticatedAppProfileRoute
   '/search': typeof AuthenticatedAppSearchRoute
   '/settings': typeof AuthenticatedAppSettingsRoute
+  '/api/public/groups': typeof ApiPublicGroupsRouteWithChildren
+  '/api/public/me': typeof ApiPublicMeRoute
+  '/api/public/projects': typeof ApiPublicProjectsRoute
+  '/api/public/requests': typeof ApiPublicRequestsRouteWithChildren
+  '/api/public/tools': typeof ApiPublicToolsRouteWithChildren
+  '/api/public/version': typeof ApiPublicVersionRoute
   '/groups/$id': typeof AuthenticatedAppGroupsIdRoute
   '/groups/create': typeof AuthenticatedAppGroupsCreateRoute
   '/groups/invitations': typeof AuthenticatedAppGroupsInvitationsRoute
   '/projects/new': typeof AuthenticatedAppProjectsNewRoute
   '/requests/$id': typeof AuthenticatedAppRequestsIdRoute
   '/tools/add': typeof AuthenticatedAppToolsAddRoute
+  '/api/public/groups/$id': typeof ApiPublicGroupsIdRoute
+  '/api/public/requests/$id': typeof ApiPublicRequestsIdRoute
+  '/api/public/tools/$id': typeof ApiPublicToolsIdRoute
   '/groups': typeof AuthenticatedAppGroupsIndexRoute
   '/projects': typeof AuthenticatedAppProjectsIndexRoute
   '/requests': typeof AuthenticatedAppRequestsIndexRoute
@@ -316,12 +388,21 @@ export interface FileRoutesById {
   '/_authenticated/_app/profile': typeof AuthenticatedAppProfileRoute
   '/_authenticated/_app/search': typeof AuthenticatedAppSearchRoute
   '/_authenticated/_app/settings': typeof AuthenticatedAppSettingsRoute
+  '/api/public/groups': typeof ApiPublicGroupsRouteWithChildren
+  '/api/public/me': typeof ApiPublicMeRoute
+  '/api/public/projects': typeof ApiPublicProjectsRoute
+  '/api/public/requests': typeof ApiPublicRequestsRouteWithChildren
+  '/api/public/tools': typeof ApiPublicToolsRouteWithChildren
+  '/api/public/version': typeof ApiPublicVersionRoute
   '/_authenticated/_app/groups/$id': typeof AuthenticatedAppGroupsIdRoute
   '/_authenticated/_app/groups/create': typeof AuthenticatedAppGroupsCreateRoute
   '/_authenticated/_app/groups/invitations': typeof AuthenticatedAppGroupsInvitationsRoute
   '/_authenticated/_app/projects/new': typeof AuthenticatedAppProjectsNewRoute
   '/_authenticated/_app/requests/$id': typeof AuthenticatedAppRequestsIdRoute
   '/_authenticated/_app/tools/add': typeof AuthenticatedAppToolsAddRoute
+  '/api/public/groups/$id': typeof ApiPublicGroupsIdRoute
+  '/api/public/requests/$id': typeof ApiPublicRequestsIdRoute
+  '/api/public/tools/$id': typeof ApiPublicToolsIdRoute
   '/_authenticated/_app/groups/': typeof AuthenticatedAppGroupsIndexRoute
   '/_authenticated/_app/projects/': typeof AuthenticatedAppProjectsIndexRoute
   '/_authenticated/_app/requests/': typeof AuthenticatedAppRequestsIndexRoute
@@ -351,12 +432,21 @@ export interface FileRouteTypes {
     | '/profile'
     | '/search'
     | '/settings'
+    | '/api/public/groups'
+    | '/api/public/me'
+    | '/api/public/projects'
+    | '/api/public/requests'
+    | '/api/public/tools'
+    | '/api/public/version'
     | '/groups/$id'
     | '/groups/create'
     | '/groups/invitations'
     | '/projects/new'
     | '/requests/$id'
     | '/tools/add'
+    | '/api/public/groups/$id'
+    | '/api/public/requests/$id'
+    | '/api/public/tools/$id'
     | '/groups/'
     | '/projects/'
     | '/requests/'
@@ -384,12 +474,21 @@ export interface FileRouteTypes {
     | '/profile'
     | '/search'
     | '/settings'
+    | '/api/public/groups'
+    | '/api/public/me'
+    | '/api/public/projects'
+    | '/api/public/requests'
+    | '/api/public/tools'
+    | '/api/public/version'
     | '/groups/$id'
     | '/groups/create'
     | '/groups/invitations'
     | '/projects/new'
     | '/requests/$id'
     | '/tools/add'
+    | '/api/public/groups/$id'
+    | '/api/public/requests/$id'
+    | '/api/public/tools/$id'
     | '/groups'
     | '/projects'
     | '/requests'
@@ -420,12 +519,21 @@ export interface FileRouteTypes {
     | '/_authenticated/_app/profile'
     | '/_authenticated/_app/search'
     | '/_authenticated/_app/settings'
+    | '/api/public/groups'
+    | '/api/public/me'
+    | '/api/public/projects'
+    | '/api/public/requests'
+    | '/api/public/tools'
+    | '/api/public/version'
     | '/_authenticated/_app/groups/$id'
     | '/_authenticated/_app/groups/create'
     | '/_authenticated/_app/groups/invitations'
     | '/_authenticated/_app/projects/new'
     | '/_authenticated/_app/requests/$id'
     | '/_authenticated/_app/tools/add'
+    | '/api/public/groups/$id'
+    | '/api/public/requests/$id'
+    | '/api/public/tools/$id'
     | '/_authenticated/_app/groups/'
     | '/_authenticated/_app/projects/'
     | '/_authenticated/_app/requests/'
@@ -443,6 +551,12 @@ export interface RootRouteChildren {
   LoginRoute: typeof LoginRoute
   RegisterRoute: typeof RegisterRoute
   InviteInviteCodeRoute: typeof InviteInviteCodeRoute
+  ApiPublicGroupsRoute: typeof ApiPublicGroupsRouteWithChildren
+  ApiPublicMeRoute: typeof ApiPublicMeRoute
+  ApiPublicProjectsRoute: typeof ApiPublicProjectsRoute
+  ApiPublicRequestsRoute: typeof ApiPublicRequestsRouteWithChildren
+  ApiPublicToolsRoute: typeof ApiPublicToolsRouteWithChildren
+  ApiPublicVersionRoute: typeof ApiPublicVersionRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -587,6 +701,48 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAppSettingsRouteImport
       parentRoute: typeof AuthenticatedAppRoute
     }
+    '/api/public/groups': {
+      id: '/api/public/groups'
+      path: '/api/public/groups'
+      fullPath: '/api/public/groups'
+      preLoaderRoute: typeof ApiPublicGroupsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/me': {
+      id: '/api/public/me'
+      path: '/api/public/me'
+      fullPath: '/api/public/me'
+      preLoaderRoute: typeof ApiPublicMeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/projects': {
+      id: '/api/public/projects'
+      path: '/api/public/projects'
+      fullPath: '/api/public/projects'
+      preLoaderRoute: typeof ApiPublicProjectsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/requests': {
+      id: '/api/public/requests'
+      path: '/api/public/requests'
+      fullPath: '/api/public/requests'
+      preLoaderRoute: typeof ApiPublicRequestsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/tools': {
+      id: '/api/public/tools'
+      path: '/api/public/tools'
+      fullPath: '/api/public/tools'
+      preLoaderRoute: typeof ApiPublicToolsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/version': {
+      id: '/api/public/version'
+      path: '/api/public/version'
+      fullPath: '/api/public/version'
+      preLoaderRoute: typeof ApiPublicVersionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/_app/groups/': {
       id: '/_authenticated/_app/groups/'
       path: '/groups'
@@ -656,6 +812,27 @@ declare module '@tanstack/react-router' {
       fullPath: '/tools/add'
       preLoaderRoute: typeof AuthenticatedAppToolsAddRouteImport
       parentRoute: typeof AuthenticatedAppRoute
+    }
+    '/api/public/groups/$id': {
+      id: '/api/public/groups/$id'
+      path: '/$id'
+      fullPath: '/api/public/groups/$id'
+      preLoaderRoute: typeof ApiPublicGroupsIdRouteImport
+      parentRoute: typeof ApiPublicGroupsRoute
+    }
+    '/api/public/requests/$id': {
+      id: '/api/public/requests/$id'
+      path: '/$id'
+      fullPath: '/api/public/requests/$id'
+      preLoaderRoute: typeof ApiPublicRequestsIdRouteImport
+      parentRoute: typeof ApiPublicRequestsRoute
+    }
+    '/api/public/tools/$id': {
+      id: '/api/public/tools/$id'
+      path: '/$id'
+      fullPath: '/api/public/tools/$id'
+      preLoaderRoute: typeof ApiPublicToolsIdRouteImport
+      parentRoute: typeof ApiPublicToolsRoute
     }
     '/_authenticated/_app/projects/$id/': {
       id: '/_authenticated/_app/projects/$id/'
@@ -774,6 +951,41 @@ const MarketingRouteWithChildren = MarketingRoute._addFileChildren(
   MarketingRouteChildren,
 )
 
+interface ApiPublicGroupsRouteChildren {
+  ApiPublicGroupsIdRoute: typeof ApiPublicGroupsIdRoute
+}
+
+const ApiPublicGroupsRouteChildren: ApiPublicGroupsRouteChildren = {
+  ApiPublicGroupsIdRoute: ApiPublicGroupsIdRoute,
+}
+
+const ApiPublicGroupsRouteWithChildren = ApiPublicGroupsRoute._addFileChildren(
+  ApiPublicGroupsRouteChildren,
+)
+
+interface ApiPublicRequestsRouteChildren {
+  ApiPublicRequestsIdRoute: typeof ApiPublicRequestsIdRoute
+}
+
+const ApiPublicRequestsRouteChildren: ApiPublicRequestsRouteChildren = {
+  ApiPublicRequestsIdRoute: ApiPublicRequestsIdRoute,
+}
+
+const ApiPublicRequestsRouteWithChildren =
+  ApiPublicRequestsRoute._addFileChildren(ApiPublicRequestsRouteChildren)
+
+interface ApiPublicToolsRouteChildren {
+  ApiPublicToolsIdRoute: typeof ApiPublicToolsIdRoute
+}
+
+const ApiPublicToolsRouteChildren: ApiPublicToolsRouteChildren = {
+  ApiPublicToolsIdRoute: ApiPublicToolsIdRoute,
+}
+
+const ApiPublicToolsRouteWithChildren = ApiPublicToolsRoute._addFileChildren(
+  ApiPublicToolsRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRoute: AuthenticatedRouteWithChildren,
   MarketingRoute: MarketingRouteWithChildren,
@@ -781,6 +993,12 @@ const rootRouteChildren: RootRouteChildren = {
   LoginRoute: LoginRoute,
   RegisterRoute: RegisterRoute,
   InviteInviteCodeRoute: InviteInviteCodeRoute,
+  ApiPublicGroupsRoute: ApiPublicGroupsRouteWithChildren,
+  ApiPublicMeRoute: ApiPublicMeRoute,
+  ApiPublicProjectsRoute: ApiPublicProjectsRoute,
+  ApiPublicRequestsRoute: ApiPublicRequestsRouteWithChildren,
+  ApiPublicToolsRoute: ApiPublicToolsRouteWithChildren,
+  ApiPublicVersionRoute: ApiPublicVersionRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

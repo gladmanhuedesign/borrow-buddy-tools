@@ -4,33 +4,29 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useTabBarClearance } from "@/components/floating-tab-bar";
 import { Chip } from "@/components/paper/Chip";
+import { ListState } from "@/components/paper/ListState";
 import { PaperBand } from "@/components/paper/PaperBand";
 import { Text } from "@/components/ui/Text";
-import { shortDate, todayKicker } from "@/lib/dates";
-import { type Project, projects, type ProjectToolState } from "@/lib/example-data";
+import { listProjects, type ListProjectsOutput } from "@/lib/api.gen";
+import { todayKicker } from "@/lib/dates";
 import { readable } from "@/lib/layout";
 import { symbolProps } from "@/lib/symbols";
 import { depth, useThemeColors } from "@/lib/theme";
+import { useApi } from "@/lib/use-api";
 
-const stateLabel: Record<ProjectToolState, string> = {
-  have: "You have it",
-  can_borrow: "Can borrow",
-  requested: "Requested",
-  missing: "Nobody has one yet",
-};
+type Project = ListProjectsOutput["projects"][number];
 
 function ProjectCard({ project }: { project: Project }) {
   const colors = useThemeColors();
-  const ready = project.tools.filter((tool) => tool.state === "have").length;
-  const total = project.tools.length;
+  const { ready, total } = project;
   return (
     <View className="rounded-card bg-card p-inset" style={depth.card}>
       <View className="flex-row items-start gap-item">
         <Text className="flex-1 font-jk-bold text-[17px] leading-[22px]">{project.name}</Text>
-        <Chip label={project.status} />
+        <Chip label={project.statusLabel} />
       </View>
       <Text className="mt-inline text-[15px] text-muted-foreground">
-        {shortDate(project.startInDays)} to {shortDate(project.endInDays)}
+        {project.dates}
       </Text>
 
       <View
@@ -46,19 +42,22 @@ function ProjectCard({ project }: { project: Project }) {
 
       <View className="mt-item">
         {project.tools.map((tool, i) => (
-          <View key={tool.label}>
+          <View key={tool.id}>
             {i > 0 ? <View className="ml-[34px] h-hairline bg-border" /> : null}
             <View className="min-h-[48px] flex-row items-center gap-item py-stack">
               <SymbolView
-                {...symbolProps(tool.state === "have" ? "checkmark.circle.fill" : "circle")}
+                {...symbolProps(tool.ready ? "checkmark.circle.fill" : "circle")}
                 size={22}
-                tintColor={tool.state === "have" ? colors.brand : colors.mutedForeground}
+                tintColor={tool.ready ? colors.brand : colors.mutedForeground}
               />
               <View className="flex-1">
-                <Text className="text-[17px] leading-[22px]">{tool.label}</Text>
+                <Text className="text-[17px] leading-[22px]">
+                  {tool.label}
+                  {tool.required ? "" : " (optional)"}
+                </Text>
                 {tool.note ? <Text className="text-[13px] text-muted-foreground">{tool.note}</Text> : null}
               </View>
-              <Text className="text-[15px] text-muted-foreground">{stateLabel[tool.state]}</Text>
+              <Text className="text-[15px] text-muted-foreground">{tool.statusLabel}</Text>
             </View>
           </View>
         ))}
@@ -70,17 +69,28 @@ function ProjectCard({ project }: { project: Project }) {
 export default function ProjectsScreen() {
   const insets = useSafeAreaInsets();
   const clearance = useTabBarClearance();
+  const { data, loading, problem, reload } = useApi("projects", async () => (await listProjects()).projects);
   return (
     <FlatList
       className="flex-1 bg-background"
-      data={projects}
+      data={data ?? []}
       keyExtractor={(item) => item.id}
       contentContainerStyle={{ paddingBottom: Platform.OS === "web" ? clearance : insets.bottom + 20 }}
       ListHeaderComponent={
         <PaperBand
           kicker={todayKicker()}
           title="Projects"
-          subtitle="See which tools you have, and which you can borrow. Example projects."
+          subtitle="See which tools you have, and which you can borrow."
+        />
+      }
+      ListEmptyComponent={
+        <ListState
+          loading={loading}
+          problem={problem}
+          onRetry={reload}
+          what="Your projects"
+          emptyTitle="No projects yet"
+          emptyText="Projects you plan on the website show here with their tool lists."
         />
       }
       renderItem={({ item }) => (

@@ -1,10 +1,12 @@
 import { Stack } from "expo-router";
-import { ScrollView, View } from "react-native";
+import { Alert, Platform, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Avatar } from "@/components/paper/Avatar";
+import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
-import { groups, me, tools } from "@/lib/example-data";
+import { useMe } from "@/lib/me";
+import { signOut, useSession } from "@/lib/supabase-auth";
 import { readable } from "@/lib/layout";
 import { depth, useThemeColors } from "@/lib/theme";
 
@@ -23,6 +25,23 @@ function Row({ label, value, first = false }: { label: string; value: string; fi
 export default function ProfileScreen() {
   const colors = useThemeColors();
   const insets = useSafeAreaInsets();
+  const { me, loading, problem, reload } = useMe();
+  const { session } = useSession();
+  const email = session?.user.email ?? "";
+  const name = me?.displayName ?? (loading ? "…" : "Your account");
+
+  // Signing out is easy to tap by mistake, and there is no undo for it.
+  const confirmSignOut = () => {
+    if (Platform.OS === "web") {
+      void signOut();
+      return;
+    }
+    Alert.alert("Sign out?", "You'll need your email and password to sign in again.", [
+      { text: "Cancel", style: "cancel" },
+      { text: "Sign out", style: "destructive", onPress: () => void signOut() },
+    ]);
+  };
+
   return (
     <ScrollView
       className="flex-1 bg-background"
@@ -45,18 +64,36 @@ export default function ProfileScreen() {
           Profile
         </Text>
         <View className="mt-group flex-row items-center gap-inset">
-          <Avatar name={me.name} size={72} />
+          <Avatar name={me?.displayName ?? "Me"} size={72} />
           <View className="flex-1">
-            <Text className="font-jk-bold text-[22px] leading-[28px]">{me.name}</Text>
-            <Text className="text-[15px] text-muted-foreground">Example account</Text>
+            <Text className="font-jk-bold text-[22px] leading-[28px]">{name}</Text>
+            {email ? <Text className="text-[15px] text-muted-foreground">{email}</Text> : null}
           </View>
         </View>
-        <View className="mt-group rounded-card bg-card px-inset" style={depth.card}>
-          <Row first label="Display Name" value={me.name} />
-          <Row label="Email" value={me.email} />
-          <Row label="My tools" value={String(tools.filter((tool) => tool.mine).length)} />
-          <Row label="Groups" value={String(groups.length)} />
-        </View>
+        {problem ? (
+          <View className="mt-group">
+            <Text className="text-[15px] leading-[21px] text-muted-foreground">
+              {problem === "unavailable"
+                ? "This preview can't reach your data. Open the main preview to see it."
+                : "Your profile could not be loaded. Check your connection and try again."}
+            </Text>
+            {problem === "failed" ? (
+              <Button variant="tinted" className="mt-item self-start" onPress={reload}>
+                Try again
+              </Button>
+            ) : null}
+          </View>
+        ) : (
+          <View className="mt-group rounded-card bg-card px-inset" style={depth.card}>
+            <Row first label="Display Name" value={name} />
+            <Row label="Email" value={email} />
+            <Row label="My tools" value={me ? String(me.toolCount) : "…"} />
+            <Row label="Groups" value={me ? String(me.groupCount) : "…"} />
+          </View>
+        )}
+        <Button variant="tinted" className="mt-group" onPress={confirmSignOut}>
+          Sign out
+        </Button>
       </View>
     </ScrollView>
   );

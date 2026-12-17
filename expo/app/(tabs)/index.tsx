@@ -5,82 +5,85 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTabBarClearance } from "@/components/floating-tab-bar";
 import { Avatar } from "@/components/paper/Avatar";
 import { Chip } from "@/components/paper/Chip";
+import { ListState } from "@/components/paper/ListState";
 import { PaperBand } from "@/components/paper/PaperBand";
 import { PhotoTile } from "@/components/paper/PhotoTile";
 import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
-import { useToast } from "@/components/ui/Toast";
-import { shortDate, todayKicker } from "@/lib/dates";
-import { type Activity, toolById } from "@/lib/example-data";
-import { success, tick } from "@/lib/haptics";
+import { shortDay, todayKicker } from "@/lib/dates";
 import { readable } from "@/lib/layout";
-import { applyAction, isOverdue, nextAction, sortByUrgency, useActivities } from "@/lib/lending";
 import { pickToolPhoto } from "@/lib/photos";
+import { isActive, nextAction, sortByUrgency, type ToolRequest } from "@/lib/request-rules";
+import { useRequests } from "@/lib/requests";
+import { actionLabel, useRequestActions } from "@/lib/use-request-actions";
 import { cn } from "@/lib/utils";
 
-const kindLabel = { borrowing: "Borrowing", lending: "Lending", request: "Your request" } as const;
 const firstName = (name: string) => name.split(" ")[0] ?? name;
+const waiting = (request: ToolRequest) => request.status === "pending";
 
-function headline(activity: Activity, tool: string): string {
-  const who = firstName(activity.person);
-  const thing = tool.toLowerCase();
-  if (activity.kind === "borrowing") return `You have ${who}'s ${thing}`;
-  if (activity.kind === "lending") return `${who} has your ${thing}`;
-  return `You asked ${who} for the ${thing}`;
+function kindLabel(request: ToolRequest): string {
+  if (waiting(request)) return request.sentByMe ? "Your request" : "Request for you";
+  return request.sentByMe ? "Borrowing" : "Lending";
 }
 
-function personLine(activity: Activity): string {
-  if (activity.kind === "borrowing") return `from ${activity.person}`;
-  if (activity.kind === "lending") return `to ${activity.person}`;
-  return `from ${activity.person}`;
+// The same sentences as the website's "who has what" tile.
+function headline(request: ToolRequest): string {
+  const who = firstName(request.personName);
+  const tool = request.tool.name;
+  if (waiting(request)) return request.sentByMe ? `You asked to borrow ${who}'s ${tool}` : `${who} wants to borrow your ${tool}`;
+  if (request.sentByMe) return request.status === "approved" ? `You're picking up ${who}'s ${tool}` : `You have ${who}'s ${tool}`;
+  return request.status === "approved" ? `${who} is picking up your ${tool}` : `${who} has your ${tool}`;
 }
 
-function ActivityTile({ activity, large }: { activity: Activity; large: boolean }) {
-  const toast = useToast();
-  const tool = toolById(activity.toolId);
-  if (!tool) return null;
-  const overdue = isOverdue(activity);
-  const action = nextAction(activity);
+function RequestTile({ request, large }: { request: ToolRequest; large: boolean }) {
+  const act = useRequestActions();
+  const action = nextAction(request);
+  const notYetOut = waiting(request) || request.status === "approved";
 
-  const act = () => {
-    const undo = applyAction(activity);
-    if (action === "confirm_return") success();
-    else tick();
-    toast.show({
-      message: action === "confirm_return" ? `${tool.name} marked as returned` : `Return started for the ${tool.name.toLowerCase()}`,
-      action: { label: "Undo", onPress: undo },
-    });
-  };
-
-  const status = overdue ? (
+  const status = request.overdue ? (
     <Chip label="Overdue" tone="danger" />
-  ) : activity.status === "return_pending" ? (
+  ) : request.status === "return_pending" ? (
     <Chip label="Return pending" tone="warning" />
-  ) : activity.status === "pending" ? (
-    <Chip label="Requested" tone="warning" />
+  ) : request.status === "pending" ? (
+    <Chip label="Pending" tone="warning" />
+  ) : request.status === "approved" ? (
+    <Chip label="Approved" tone="brand" />
   ) : null;
 
   return (
     <PhotoTile
-      title={large ? headline(activity, tool.name) : tool.name}
-      photo={pickToolPhoto(tool)}
+      title={large ? headline(request) : request.tool.name}
+      photo={pickToolPhoto(request.tool)}
       size={large ? "large" : "normal"}
-      onPress={() => router.push({ pathname: "/tool/[id]", params: { id: tool.id } })}
-      accessibilityLabel={`${headline(activity, tool.name)}. Open ${tool.name}`}
-      topLeft={<Chip label={kindLabel[activity.kind]} />}
+      onPress={() => router.push({ pathname: "/tool/[id]", params: { id: request.tool.id } })}
+      accessibilityLabel={`${headline(request)}. Open ${request.tool.name}`}
+      topLeft={<Chip label={kindLabel(request)} />}
       topRight={status}
-      leading={<Avatar name={activity.person} />}
+      leading={<Avatar name={request.personName} />}
       actions={
-        action ? (
-          <Button variant={action === "confirm_return" ? "default" : "tinted"} onPress={act}>
-            {action === "confirm_return" ? "Confirm Return" : "Initiate Return"}
+        request.canAnswer ? (
+          <View className="flex-row gap-stack">
+            <Button variant="tinted" className="flex-1" onPress={() => act(request, "deny")} accessibilityLabel={`Decline ${request.personName}'s request`}>
+              Decline
+            </Button>
+            <Button className="flex-1" onPress={() => act(request, "approve")} accessibilityLabel={`Approve ${request.personName}'s request`}>
+              Approve
+            </Button>
+          </View>
+        ) : action ? (
+          <Button variant={action === "start_return" ? "tinted" : "default"} onPress={() => act(request, action)}>
+            {actionLabel[action]}
           </Button>
         ) : undefined
       }
     >
-      {large ? null : <Text className="text-[15px] leading-[20px] text-muted-foreground">{personLine(activity)}</Text>}
-      <Text className={cn("text-[15px] leading-[20px]", overdue ? "font-jk-bold text-danger" : "text-muted-foreground")}>
-        {activity.kind === "request" ? `From ${shortDate(activity.dueInDays)}` : `Due ${shortDate(activity.dueInDays)}`}
+      {large ? null : (
+        <Text className="text-[15px] leading-[20px] text-muted-foreground">
+          {request.sentByMe ? `from ${request.personName}` : waiting(request) ? `for ${request.personName}` : `to ${request.personName}`}
+        </Text>
+      )}
+      <Text className={cn("text-[15px] leading-[20px]", request.overdue ? "font-jk-bold text-danger" : "text-muted-foreground")}>
+        {notYetOut ? `${shortDay(request.startDate)} to ${shortDay(request.endDate)}` : `Due ${shortDay(request.endDate)}`}
       </Text>
     </PhotoTile>
   );
@@ -89,29 +92,29 @@ function ActivityTile({ activity, large }: { activity: Activity; large: boolean 
 export default function HomeScreen() {
   const insets = useSafeAreaInsets();
   const clearance = useTabBarClearance();
-  const activities = sortByUrgency(useActivities());
+  const { requests, loading, problem, reload } = useRequests();
+  const active = sortByUrgency((requests ?? []).filter(isActive));
 
   return (
     <FlatList
       className="flex-1 bg-background"
-      data={activities}
+      data={active}
       keyExtractor={(item) => item.id}
       contentContainerStyle={{ paddingBottom: Platform.OS === "web" ? clearance : insets.bottom + 20 }}
-      ListHeaderComponent={
-        <PaperBand kicker={todayKicker()} title="Who has what" subtitle="Example tools and neighbours" />
-      }
+      ListHeaderComponent={<PaperBand kicker={todayKicker()} title="Who has what" />}
       ListEmptyComponent={
-        <View className="px-margin" style={readable}>
-          <Text className="font-jk-bold text-[17px]">Everything is back home</Text>
-          <Text className="mt-inline text-[15px] text-muted-foreground">Loans and requests show here.</Text>
-          <Button variant="tinted" className="mt-inset self-start" onPress={() => router.push("/tools")}>
-            See my tools
-          </Button>
-        </View>
+        <ListState
+          loading={loading}
+          problem={problem}
+          onRetry={reload}
+          what="Your loans"
+          emptyTitle="Everything is back home"
+          emptyText="Tools you lend or borrow, and requests waiting for an answer, show here."
+        />
       }
       renderItem={({ item, index }) => (
         <View className="px-margin pb-margin" style={readable}>
-          <ActivityTile activity={item} large={index === 0} />
+          <RequestTile request={item} large={index === 0} />
         </View>
       )}
     />
