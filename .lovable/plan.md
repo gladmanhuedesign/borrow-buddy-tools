@@ -33,7 +33,6 @@ Borrow Buddy keeps its look, pages, data, accounts and photos. What changes is t
 ## 3. Cost
 
 - Migration: the documentation says most upgrades cost 10 to 35 credits depending on size. This project has 224 files, 31 pages and 5 edge functions. I cannot give a tighter number.
-- Fixes you ask for afterwards cost credits as usual.
 - Phone app: adding it is normal build usage. The documentation mentions up to 20 free credits once per account for that message until 31 December 2026, not for imported, template or remixed projects. Not confirmed: whether your account and this project qualify.
 - Store accounts: Apple US$99 a year, Google US$25 once, per the documentation.
 
@@ -75,7 +74,6 @@ What you would need to test while signed in, in the preview:
 
 - Publish the current version first (recommended, your call). The marketing site is not published yet. Publishing gives you a known-good live version and a clear line in the history. Open gaps that would go live with it: "Contact email to come", and the Privacy and Terms drafts.
 - Have about 35 credits available, more for follow-up fixes.
-- Do not publish after the migration until your signed-in test is done.
 
 ## 7. Before or after restyle step 3
 
@@ -97,6 +95,6 @@ Recommended: migrate first, then step 3, then the phone app.
 - Routes: file-based under src/routes with a root file holding the providers; MarketingLayout, RequireAuth and Layout become layout routes; NotFound becomes the root's not-found view.
 - Imports of react-router-dom are redirected to src/lib/router-compat.tsx (Link, NavLink, Navigate, Outlet, useNavigate, useLocation, useParams, useSearchParams).
 - index.html, main.tsx, App.tsx, tailwind.config.ts, postcss config and src/index.css are removed; tokens are re-applied in src/styles.css; vite.config.ts is replaced and vite-plugin-pwa dropped, with a kill-switch file at /sw.js.
-- TypeScript goes to strict (today strictNullChecks is off); errors are fixed, not silenced.
+- TypeScript goes to strict; errors are fixed, not silenced.
 - Edge functions are classified in .lovable/migrate-to-tanstack/; deployed functions are not deleted. supabase/migrations is untouched.
 - AGENTS.md rules on routes, head tags and styling tokens would be updated to match.
