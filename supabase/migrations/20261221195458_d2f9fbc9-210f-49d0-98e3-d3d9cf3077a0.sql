@@ -1,0 +1,1 @@
+REVOKE ALL ON public.tool_drafts FROM anon;
