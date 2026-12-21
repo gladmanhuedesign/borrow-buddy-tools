@@ -37,7 +37,7 @@ One difference: the phone's camera stays open, so the flash and the shrink into 
 
 ### B3: motion and haptics
 - The six moments with the same timings as the website's table, drawn with the animation tools already in the phone app.
-- Haptics: light tick per label chip, light when fields finish, medium on the shutter, success on tool added, light on request sent, success on request approved.
+- Haptics as on the motion board: light per label chip and when fields finish, medium on the shutter, success on tool added and approved, light on request sent.
 - Nothing over 1.2s, fields 0.2s apart, nothing blocks a tap, no sound; short fades with Reduce Motion.
 - Approved card: Add to calendar opens the share sheet with an all-day event on the pickup date (no time, no location); Message Sam jumps to the message box.
 
@@ -48,7 +48,7 @@ One difference: the phone's camera stays open, so the flash and the shrink into 
 - Where it is sent from: approving already writes a "request approved" notice in the database, from the website or the phone. A database trigger on that notice calls a new backend function, which sends the push.
 - Device tokens: a new table, one row per phone, readable and removable only by its owner; the row is removed on sign-out.
 - What you set up: in your Apple Developer account, create one push key (Keys, Apple Push Notifications service) and add three secrets in Project Settings, Secrets: the key file's contents, its Key ID and your Team ID. Until they exist, nothing is sent and nothing else breaks.
-- TestFlight: no extra step. Per Lovable's documentation the upload turns on Push Notifications for the app in your Apple account; I have not seen that happen on this project yet. Push cannot be tried in Quick view, and a real test needs two accounts (one approves).
+- TestFlight: no extra step. Per Lovable's documentation the upload turns on Push Notifications for the app in your Apple account; I have not seen that happen on this project yet. A real test needs two accounts (one approves).
 - The table, trigger and function reach your live database when B2 is built, as the drafts table did; they do nothing until a phone registers.
 
 ## Before you can test on a phone, in order
@@ -81,7 +81,6 @@ Push is planned iPhone-only, sent straight to Apple (one key from your Apple acc
 ## What I can't confirm from here
 
 - Camera, photo library, a real HEIC photo, haptics, the share sheet and push delivery: only a real phone shows these.
-- Whether a 1600 px photo passes through the phone's data operations in one piece; checked first in B1.
 
 ## Technical details
 
@@ -89,7 +88,7 @@ Operations (`src/routes/api/public/`, shapes in `src/lib/api-schemas/phone.ts`):
 - B1: `tool-drafts.ts` (list, create with the JPEG as base64), `tool-drafts.$id.ts`, `tool-drafts.$id.analyze.ts` (calls `analyze-tool-image` with the caller's token), `tool-drafts.$id.publish.ts` (calls `publish_tool_draft`), `tool-options.ts` (categories, tool types, my groups). `toolSummary` drops the `description` fallback.
 - B2: `createRequest` in `requests.ts` (the table's rule and `can_request_tool` decide), `getRequest` in `requests.$id.ts`, `requests.$id.messages.ts`, `requests.$id.seen.ts` (marks the approval notice read). `PhoneTool` gains optional `canRequest` and `openRequestId`; `PhoneRequest` gains optional `approvalUnseen` and `note`.
 - Only additions, so `API_VERSION` stays.
-- Photo fallback if a base64 body is too large: a one-time upload link.
+- First check in B1: a 1600 px photo passes through an operation in one piece; fallback is a one-time upload link.
 - Push (B2), one migration: enable `pg_net`; table `push_devices` (owner, token, platform) with owner-only access, registered through `claim_push_device()` so a token moves when another person signs in on the same phone; `notifications.pushed_at`; an after-insert trigger on `notifications` for `request_approved` that posts the notice id to a new edge function `send-approval-push`. The function claims the notice once (`pushed_at`), reads the borrower's tokens with the service role, signs with the Apple key, sends, and deletes tokens Apple reports gone. It trusts only the id, so no secret sits in the database. Operations `registerPushDevice` and `unregisterPushDevice` in `push-devices.ts`. Secrets `APNS_KEY_P8`, `APNS_KEY_ID`, `APPLE_TEAM_ID`.
 - No other database change; the existing edge functions are unchanged.
 
@@ -101,8 +100,3 @@ Phone files:
 Packages (installed in B1 with `bunx expo install`, all native): `expo-camera`, `expo-image-picker`, `expo-image-manipulator`, `expo-sharing`. Each is loaded behind a check. Already in the app: `expo-notifications`, `expo-haptics`, `react-native-reanimated`, `react-native-svg`, `expo-file-system`. No animation library added.
 
 Checks: tests for the queue, timings, calendar file and approval-seen rule; a Quick view run of each step at 390x844 with stubbed answers, tapping during each animation, repeated with reduced motion.
-
-## Optional ideas
-
-- Keep a pending tap visible when the Requests list refreshes during Undo.
-- Android push (needs the Firebase route).
