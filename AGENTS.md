@@ -12,6 +12,12 @@
 - Who can see a tool is decided only by `tool_shared_groups` in the database (used by the `tools` read policy, request creation, `get_group_tools`, `get_tool_visible_groups` and project matching); screens never filter by hide settings themselves. Why: hide settings are readable only by the owner, and one rule must cover web, native and direct links.
 - Database rule checks live in `supabase/tests/*.sql` as self-rolling-back scripts.
 
+## Adding tools
+- A photographed tool is a row in `tool_drafts` until its owner reviews it, and becomes a tool only through `publish_tool_draft`; nothing writes a half-finished tool into `tools`. Why: drafts must never be seen, searched, matched or requested, and every reader of `tools` then needs no filter.
+- How an AI answer is laid over a draft (confidence threshold, never overwriting a filled field, suggested names) lives in `supabase/functions/_shared/draftRules.ts`, re-exported from `src/utils/draftRules.ts`. Why: the function and the review card must agree.
+- `analyze-tool-image` gets the tool type list as text in the field description, not as an enum, and drops values not on the list; categories come from `tool_categories`. Why: the model rejects an enum that long, and a hard-coded category list drifts from the table.
+- Screens start the flow with `useAddTools()` (`src/components/add-tool/AddToolsSheet.tsx`), and `/tools/add` keeps its place in the address (`batch`, `draft`, `view`). Why: one picker per job, and a refresh returns to the same batch.
+
 ## Tool photos
 - Screens get a tool's photo only through `useToolPhotos` (rule in `supabase/functions/_shared/stockImage.ts`, re-exported from `src/utils/toolPhoto.ts`); never read `image_url` straight into an image. Why: a tool without its own photo shows its tool type's stand-in, and that rule must be the same on every screen.
 - Stand-in photos are made only by the `generate-tool-type-image` edge function, one per tool type, guarded by `claim_stock_image`; never per tool and never from the browser. Why: one generation per type keeps cost bounded.
