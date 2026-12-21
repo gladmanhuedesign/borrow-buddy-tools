@@ -5,19 +5,21 @@ import { useEffect, useRef } from "react";
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, type ScrollViewInstance, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { Avatar } from "@/components/paper/Avatar";
+import { ApprovedMoment } from "@/components/motion/ApprovedMoment";
 import { Chip } from "@/components/paper/Chip";
 import { ListState } from "@/components/paper/ListState";
 import { Messages } from "@/components/requests/Messages";
 import { NotifyCard } from "@/components/requests/NotifyCard";
 import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
+import { useToast } from "@/components/ui/Toast";
 import { getRequest, markApprovalSeen, type GetRequestOutput } from "@/lib/api.gen";
 import { shortDay } from "@/lib/dates";
 import { readable } from "@/lib/layout";
 import { pickToolPhoto } from "@/lib/photos";
-import { firstName, pickupDay } from "@/lib/request-dates";
+import { firstName } from "@/lib/request-dates";
 import { nextAction } from "@/lib/request-rules";
+import { addPickupToCalendar } from "@/lib/share-calendar";
 import { useRequests } from "@/lib/requests";
 import { symbolProps } from "@/lib/symbols";
 import { depth, useThemeColors } from "@/lib/theme";
@@ -29,6 +31,7 @@ export default function RequestScreen() {
   const colors = useThemeColors();
   const insets = useSafeAreaInsets();
   const act = useRequestActions();
+  const toast = useToast();
   const scroll = useRef<ScrollViewInstance>(null);
   const messagesTop = useRef(0);
   const key = `request:${id}`;
@@ -36,6 +39,10 @@ export default function RequestScreen() {
   // A step taken here or on another screen shows at once: the shared list holds the newest state.
   const { requests } = useRequests();
   const request = requests?.find((r) => r.id === id) ?? data?.request;
+
+  // Whether the approval was still unseen when this page first loaded: the moment plays only then.
+  const firstSight = useRef<boolean | null>(null);
+  if (data && firstSight.current === null) firstSight.current = data.approvalUnseen;
 
   // Seeing the approval once is enough: it is not announced again.
   const unseen = data?.approvalUnseen === true;
@@ -122,18 +129,22 @@ export default function RequestScreen() {
             <SymbolView {...symbolProps("chevron.right")} size={16} tintColor={colors.mutedForeground} />
           </Pressable>
 
-          {approvedForMe ? (
-            <View className="gap-item rounded-card bg-brand-soft p-inset">
-              <View className="flex-row items-center gap-item">
-                <Avatar name={request.personName} />
-                <Text className="flex-1 font-jk-bold text-[17px] leading-[23px]">
-                  {other} said yes · pick up {pickupDay(request.startDate)}
-                </Text>
-              </View>
-              <Button variant="tinted" className="bg-card" onPress={() => scroll.current?.scrollTo({ y: messagesTop.current, animated: true })}>
-                {`Message ${other}`}
-              </Button>
-            </View>
+          {approvedForMe && data ? (
+            <ApprovedMoment
+              ownerName={request.personName}
+              toolName={tool.name}
+              photo={photo}
+              startDate={request.startDate}
+              play={firstSight.current === true}
+              onMessage={() => scroll.current?.scrollTo({ y: messagesTop.current, animated: true })}
+              onCalendar={() =>
+                void addPickupToCalendar({ requestId: request.id, toolName: tool.name, ownerName: other, date: request.startDate }).then(
+                  (shared) => {
+                    if (!shared) toast.show({ message: "The calendar needs a newer build of the app." });
+                  },
+                )
+              }
+            />
           ) : null}
 
           <View className="gap-item rounded-card bg-card p-inset" style={depth.card}>

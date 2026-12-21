@@ -4,11 +4,14 @@ import { SymbolView } from "expo-symbols";
 import { ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { CalmIn } from "@/components/motion/CalmIn";
+import { CheckDraw } from "@/components/motion/CheckDraw";
 import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
 import { toolsWord } from "@/lib/add-tool";
 import { useDraftItems } from "@/lib/drafts";
 import { readable } from "@/lib/layout";
+import { PARTS, settleDelay } from "@/lib/motion-timings";
 import { useToastClearance } from "@/lib/toast-clearance";
 import { symbolProps } from "@/lib/symbols";
 import { depth, useThemeColors } from "@/lib/theme";
@@ -28,7 +31,7 @@ export default function DoneScreen() {
     <View className="flex-1 bg-background">
       <ScrollView contentContainerStyle={{ paddingTop: insets.top + 32, paddingHorizontal: 20, paddingBottom: 24 }} style={readable}>
         <View className="h-[56px] w-[56px] items-center justify-center rounded-full bg-brand-soft">
-          <SymbolView {...symbolProps("checkmark")} size={26} tintColor={colors.brandDeep} />
+          <CheckDraw size={30} color={colors.brandDeep} delay={PARTS.toolAdded.check[0]} length={PARTS.toolAdded.check[1]} play={saved.length > 0} />
         </View>
         <Text accessibilityRole="header" className="mt-inset font-jk-extrabold text-[34px] leading-[40px]">
           {saved.length === 0 ? "Nothing added yet" : `${toolsWord(saved.length)} added`}
@@ -39,10 +42,18 @@ export default function DoneScreen() {
           </Text>
         ) : null}
         <View className="mt-group flex-row flex-wrap gap-item">
-          {saved.map((item) => {
+          {saved.map((item, index) => {
             const uri = item.localUri ?? item.draft?.photoUrl ?? null;
             return (
-              <View key={item.key} testID="added-tool" className="w-[30%] gap-stack">
+              <CalmIn
+                key={item.key}
+                testID="added-tool"
+                kind="pop"
+                delay={settleDelay(index, saved.length)}
+                length={PARTS.toolAdded.settle[1]}
+                className="w-[30%] gap-stack"
+              >
+                <View>
                 <View className="aspect-square overflow-hidden rounded-card bg-secondary" style={depth.card}>
                   {uri ? (
                     <Image source={{ uri }} contentFit="cover" style={{ width: "100%", height: "100%" }} accessible={false} />
@@ -52,10 +63,19 @@ export default function DoneScreen() {
                     </View>
                   )}
                 </View>
+                  <CalmIn
+                    kind="pop"
+                    delay={PARTS.toolAdded.badge[0]}
+                    length={PARTS.toolAdded.badge[1]}
+                    className="absolute -right-[4px] -top-[4px] h-[22px] w-[22px] items-center justify-center rounded-full bg-brand"
+                  >
+                    <SymbolView {...symbolProps("checkmark")} size={13} tintColor={colors.brandForeground} />
+                  </CalmIn>
+                </View>
                 <Text className="font-jk-semibold text-[13px] leading-[18px]" numberOfLines={2}>
                   {item.savedName ?? "Tool"}
                 </Text>
-              </View>
+              </CalmIn>
             );
           })}
         </View>

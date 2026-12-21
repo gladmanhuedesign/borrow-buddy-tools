@@ -1,9 +1,12 @@
 import { Image } from "expo-image";
 import { router, Stack, useLocalSearchParams } from "expo-router";
 import { SymbolView } from "expo-symbols";
+import { useEffect, useRef, useState } from "react";
 import { ScrollView, View } from "react-native";
+import Animated from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { BubbleFlight, usePulse } from "@/components/motion/BubbleFlight";
 import { Avatar } from "@/components/paper/Avatar";
 import { Chip } from "@/components/paper/Chip";
 import { ListState } from "@/components/paper/ListState";
@@ -27,6 +30,20 @@ export default function ToolScreen() {
   const insets = useSafeAreaInsets();
   const { data, loading, problem, reload } = useApi(`tool:${id}`, () => getTool({ id }));
   const tool = data?.tool;
+
+  // A request sent from here: a small bubble carries it to the owner's avatar, once.
+  const openRequestId = data ? (data.openRequestId ?? null) : undefined;
+  const before = useRef<string | null | undefined>(undefined);
+  const [flight, setFlight] = useState(0);
+  const [beat, setBeat] = useState(0);
+  const ownerY = useRef(0);
+  const actionY = useRef(0);
+  const [width, setWidth] = useState(0);
+  useEffect(() => {
+    if (before.current === null && openRequestId) setFlight((count) => count + 1);
+    before.current = openRequestId;
+  }, [openRequestId]);
+  const pulse = usePulse(beat);
 
   const header = (
     <Stack.Screen
@@ -72,7 +89,7 @@ export default function ToolScreen() {
       contentContainerStyle={{ paddingBottom: insets.bottom + 32 }}
     >
       {header}
-      <View className="px-margin pt-stack" style={readable}>
+      <View className="px-margin pt-stack" style={readable} onLayout={(event) => setWidth(event.nativeEvent.layout.width)}>
         <View className="rounded-hero" style={depth.elevated}>
           <View className="aspect-[4/3] items-center justify-center overflow-hidden rounded-hero bg-secondary">
             {photo ? (
@@ -107,9 +124,17 @@ export default function ToolScreen() {
         {tool.typeLabel && tool.typeLabel !== tool.name ? <Text className="mt-inline text-[15px] text-muted-foreground">{tool.typeLabel}</Text> : null}
         {tool.description ? <Text className="mt-inset text-[17px] leading-[24px]">{tool.description}</Text> : null}
 
-        <View className="mt-group gap-item rounded-card bg-card p-inset" style={depth.card}>
+        <View
+          className="mt-group gap-item rounded-card bg-card p-inset"
+          style={depth.card}
+          onLayout={(event) => {
+            ownerY.current = event.nativeEvent.layout.y;
+          }}
+        >
           <View className="flex-row items-center gap-item">
-            <Avatar name={tool.ownerName} />
+            <Animated.View style={pulse}>
+              <Avatar name={tool.ownerName} />
+            </Animated.View>
             <View className="flex-1">
               <Text className="text-[13px] text-muted-foreground">Owner</Text>
               <Text className="font-jk-semibold text-[17px]">{tool.mine ? "You" : tool.ownerName}</Text>
@@ -133,7 +158,12 @@ export default function ToolScreen() {
         </View>
 
         {data?.openRequestId ? (
-          <View className="mt-group gap-item">
+          <View
+            className="mt-group gap-item"
+            onLayout={(event) => {
+              actionY.current = event.nativeEvent.layout.y;
+            }}
+          >
             <Button
               variant="tinted"
               className="bg-brand-soft"
@@ -157,6 +187,14 @@ export default function ToolScreen() {
               <Text className="text-center text-[15px] text-muted-foreground">You can ask once it's available again.</Text>
             ) : null}
           </View>
+        ) : null}
+        {flight > 0 && width > 0 ? (
+          <BubbleFlight
+            key={flight}
+            from={{ x: width / 2, y: actionY.current + 22 }}
+            to={{ x: 20 + 16 + 18, y: ownerY.current + 16 + 18 }}
+            onLanded={() => setBeat((count) => count + 1)}
+          />
         ) : null}
       </View>
     </ScrollView>

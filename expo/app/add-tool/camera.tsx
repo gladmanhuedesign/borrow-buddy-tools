@@ -1,11 +1,14 @@
 import type { CameraView as CameraViewType } from "expo-camera";
 import { router, useLocalSearchParams } from "expo-router";
 import { SymbolView } from "expo-symbols";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { FlatList, Linking, Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { ShotThumb } from "@/components/add-tool/ShotThumb";
+import { CalmIn } from "@/components/motion/CalmIn";
+import { shutter } from "@/lib/haptics";
+import { PARTS } from "@/lib/motion-timings";
 import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
 import { continueAfterPhotos } from "@/lib/add-tool";
@@ -39,6 +42,20 @@ function Notice({ title, text, action }: { title: string; text: string; action?:
 }
 
 /** Rapid camera: it stays open, and each shot drops into the tray along the bottom with its own status. */
+function FlashOut() {
+  const [gone, setGone] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setGone(true), PARTS.shotToTray.flash[1]);
+    return () => clearTimeout(timer);
+  }, []);
+  if (gone) return null;
+  return (
+    <View pointerEvents="none" testID="shutter-flash" style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }}>
+      <CalmIn kind="fade" length={PARTS.shotToTray.flash[1]} style={{ flex: 1, backgroundColor: ink.foreground, opacity: 0.5 }} />
+    </View>
+  );
+}
+
 export default function CameraScreen() {
   const { batch, retake: retakeKey } = useLocalSearchParams<{ batch: string; retake?: string }>();
   const insets = useSafeAreaInsets();
@@ -46,6 +63,7 @@ export default function CameraScreen() {
   const camera = useRef<CameraViewType>(null);
   const [ready, setReady] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [flash, setFlash] = useState(0);
   const [permission, requestPermission] = useCameraPermission();
   const shots = items.filter((item) => !item.manual);
 
@@ -54,6 +72,8 @@ export default function CameraScreen() {
   const shoot = async () => {
     if (!camera.current || busy) return;
     setBusy(true);
+    shutter();
+    setFlash((count) => count + 1);
     try {
       const picture = await camera.current.takePictureAsync({ quality: 0.9 });
       if (!picture) return;
@@ -106,6 +126,10 @@ export default function CameraScreen() {
     <View className="flex-1" style={{ backgroundColor: ink.background }}>
       <View className="flex-1 overflow-hidden" style={{ marginTop: insets.top }}>
         {body}
+        {flash > 0 ? (
+          // The shutter's flash: it fades out by itself and never takes taps.
+          <FlashOut key={flash} />
+        ) : null}
         <View className="absolute left-0 right-0 top-0 flex-row items-center justify-between p-stack">
           <Pressable
             onPress={close}
@@ -135,7 +159,7 @@ export default function CameraScreen() {
             style={{ height: 80 }}
             contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 12, gap: 8 }}
             accessibilityLabel={`Tray: ${shots.length} ${shots.length === 1 ? "photo" : "photos"}`}
-            renderItem={({ item }) => <ShotThumb item={item} size={60} />}
+            renderItem={({ item }) => <ShotThumb item={item} size={60} landing />}
             ListEmptyComponent={
               <Text className="py-[18px] text-[15px]" style={{ color: ink.mutedForeground }}>
                 Your photos line up here.
