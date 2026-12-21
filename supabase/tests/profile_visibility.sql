@@ -35,6 +35,8 @@ BEGIN
     RESET ROLE;
 
     ---------------- 3. with no group and no request between them, B sees only themselves ----------------
+    -- (the history trigger records who acted, so act as A while rearranging)
+    PERFORM set_config('request.jwt.claims', json_build_object('sub', v_a, 'role', 'authenticated')::text, true);
     DELETE FROM public.group_members WHERE user_id = v_b;
     UPDATE public.tool_requests SET requester_id = v_a WHERE requester_id = v_b;
     UPDATE public.tools SET owner_id = v_a WHERE owner_id = v_b;
