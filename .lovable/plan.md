@@ -6,7 +6,6 @@ Build scope: Phase B only, in three steps (B1, B2, B3). No publishing. No change
 
 - Phase A1 (built, not published): drafts stored per owner, the photo scanner changes (real category list, alternative names, confidence, Condition saved), and the website flow: Add tools sheet, tray, checking queue, one-by-one review, low-confidence flag, done screen, drafts in My Tools.
 - Phase A2 (built, not published): all six motion moments on the website, each 1.2s or under, fades with reduced motion.
-- Both were checked in a phone-sized browser with sample answers. Your signed-in run on a real phone is still open.
 
 ## What the phone will match from A1 and A2
 
@@ -14,12 +13,10 @@ Build scope: Phase B only, in three steps (B1, B2, B3). No publishing. No change
 |---|---|
 | "Snap a tool" opens a sheet: Take photos / Choose from photos (up to 20) / Add without a photo | Same sheet, opened from a button with the tab bar and from My Tools |
 | Camera returns to a tray after each shot | Native camera stays open; each shot drops into the tray along the bottom; "Done · 3" |
-| Photos shrunk to about 1600 px, JPEG, before upload | Same, done on the phone (iPhone HEIC photos included) |
 | Checked 3 at a time; "Start reviewing · 3 ready" as soon as the first finish | Same |
 | Review one tool at a time: "Tool 1 of 5", Retake, "AI filled · 94% sure", Name, Brand, Type, Category, Condition chips, Power chips (the app's existing labels, e.g. "Corded/Electric"), collapsed sections, "Who can see it", "Save & next" | Same fields, same order, same labels |
 | Under 70% sure: amber flag, empty name, 2 to 3 names to tap | Same |
 | The AI never overwrites what you typed | Same |
-| Done screen: "4 tools added", skipped ones kept as drafts, Add more / See my tools | Same |
 | My Tools shows "Drafts · N" with Review and delete; drafts stay until you delete them | Same |
 | After sending a request you stay on the tool page; the button becomes "Request sent · Sam will reply" and opens the request | Same |
 | Tool page has an Owner line with avatar, where the bubble lands | The phone's tool page already has this Owner row; the bubble lands there |
@@ -27,7 +24,6 @@ Build scope: Phase B only, in three steps (B1, B2, B3). No publishing. No change
 | The fields-fill-in reveal plays once per tool, the first time its card opens | Same |
 | Full scan line and corners on the large photo; small sweep on each photo in the checking list | Same |
 | Tool added: the photo flies to its progress segment during review; tools settle with a check on the done screen; dark toast "Hammer drill added" | Same |
-| Projects checklist row: no motion | Unchanged |
 
 One difference from the website: on the phone the camera stays open, so the flash and the shrink into the tray play on the shutter itself, as on your motion board.
 
@@ -38,7 +34,6 @@ One difference from the website: on the phone the camera stays open, so the flas
 - Shrink and convert photos on the phone, save each as a draft, check 3 at a time, review, low-confidence flag, done screen.
 - "Drafts · N" in My Tools with Review and delete.
 - The phone stops falling back to the old long description when a tool has no short one (matches the website and your earlier rule).
-- Plain screens first: no motion beyond the app's normal transitions.
 
 ### B2: requesting and messages
 - "Request" on another person's tool page: start date, end date, optional note. Only shown when the backend says you may request that tool.
@@ -89,7 +84,6 @@ Your two real figures point in opposite directions (A1 2.8 against 10 to 15; A2 
 
 - Camera, photo library, a real HEIC photo, haptics and the share sheet: only a real phone shows these.
 - Whether a 1600 px photo passes through the phone's data operations in one piece; checked as the first thing in B1 (fallback in technical details).
-- A signed-in run as you.
 
 ## Technical details
 
@@ -107,10 +101,9 @@ Phone files:
 
 Packages (installed in B1 with `bunx expo install`, all native): `expo-camera`, `expo-image-picker`, `expo-image-manipulator`, `expo-sharing`. Each is loaded behind a check, with a plain "not available in this build" state. Already in the app: `expo-haptics`, `react-native-reanimated`, `react-native-svg`, `expo-file-system`. No animation library added.
 
-Checks: tests for the queue, the timings table, the calendar file and the approval-seen rule; Quick view runs at 390x844 with stubbed answers for each step, tapping during each animation, measuring durations, repeated with reduced motion; `supabase/tests/tool_drafts.sql` unchanged and re-run.
+Checks: tests for the queue, the timings table, the calendar file and the approval-seen rule; a Quick view run of each step at 390x844 with stubbed answers, tapping during each animation, measuring durations, repeated with reduced motion.
 
 ## Optional ideas
 
 - Keep a pending tap visible when the request list refreshes during Undo (a known rough edge in the phone's Requests list, next to the code B2 touches).
 - Push notification when a request is approved.
-- Ask the backend to make a missing stand-in photo from the phone.
