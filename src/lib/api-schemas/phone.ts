@@ -86,3 +86,46 @@ export const PhoneMe = z.object({
   toolCount: z.number(),
   groupCount: z.number(),
 });
+
+// A photographed tool that its owner has not reviewed yet. Only its owner ever receives one.
+const draftText = z.string().nullable();
+
+export const PhoneDraftFields = z.object({
+  name: draftText,
+  brand: draftText,
+  toolType: draftText,
+  categoryId: draftText,
+  condition: draftText,
+  powerSource: draftText,
+  shortDescription: draftText,
+  commonUses: draftText,
+  howToUse: draftText,
+  commonProjects: draftText,
+  safetyTips: draftText,
+});
+
+export const PhoneDraft = PhoneDraftFields.extend({
+  id: z.string(),
+  batchId: z.string(),
+  position: z.number(),
+  /** checking, ready, unsure (the AI was under the threshold), failed or skipped. */
+  status: z.string(),
+  photoUrl: z.string().nullable(),
+  /** 0 to 100, null until the photo was checked. */
+  confidence: z.number().nullable(),
+  /** Up to three names to tap when the AI was unsure. */
+  suggestions: z.array(z.object({ name: z.string(), toolType: z.string().nullable() })),
+  /** Field names (as in this object) whose value came from the AI. */
+  aiFilled: z.array(z.string()),
+  hiddenGroupIds: z.array(z.string()),
+});
+
+const Option = z.object({ value: z.string(), label: z.string() });
+
+export const PhoneToolOptions = z.object({
+  categories: z.array(z.object({ id: z.string(), name: z.string() })),
+  toolTypes: z.array(Option),
+  conditions: z.array(Option),
+  powerSources: z.array(Option),
+  groups: z.array(z.object({ id: z.string(), name: z.string() })),
+});

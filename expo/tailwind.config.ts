@@ -24,7 +24,9 @@ export default {
         destructive: { DEFAULT: semantic("destructive"), foreground: semantic("destructive-foreground") },
         border: semantic("border"),
         input: semantic("input"),
-        brand: { DEFAULT: semantic("brand"), foreground: semantic("brand-foreground") },
+        brand: { DEFAULT: semantic("brand"), foreground: semantic("brand-foreground"), soft: semantic("brand-soft"), deep: semantic("brand-deep") },
+        // Amber is for icons and borders only; amber words use `warning`, which is dark enough to read.
+        amber: { DEFAULT: semantic("amber"), soft: semantic("amber-soft") },
         danger: { DEFAULT: semantic("destructive"), soft: semantic("danger-soft") },
         warning: { DEFAULT: semantic("warning"), soft: semantic("warning-soft") },
         band: semantic("band"),

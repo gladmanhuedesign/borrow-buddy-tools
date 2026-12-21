@@ -3,6 +3,512 @@
   "unknownEnumValue": "__unknown__",
   "operations": [
     {
+      "name": "analyzeToolDraft",
+      "method": "POST",
+      "path": "/api/public/tool-drafts/$id/analyze",
+      "file": "src/routes/api/public/tool-drafts.$id.analyze.ts",
+      "summary": "Asks the photo scanner to identify a draft's photo; it never overwrites a field already filled in.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "brand": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "toolType": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "categoryId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "condition": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "powerSource": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "shortDescription": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "commonUses": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "howToUse": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "commonProjects": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "safetyTips": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "batchId": {
+            "type": "string"
+          },
+          "position": {
+            "type": "number"
+          },
+          "status": {
+            "type": "string"
+          },
+          "photoUrl": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "confidence": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "suggestions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "toolType": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "name",
+                "toolType"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "aiFilled": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "hiddenGroupIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "name",
+          "brand",
+          "toolType",
+          "categoryId",
+          "condition",
+          "powerSource",
+          "shortDescription",
+          "commonUses",
+          "howToUse",
+          "commonProjects",
+          "safetyTips",
+          "id",
+          "batchId",
+          "position",
+          "status",
+          "photoUrl",
+          "confidence",
+          "suggestions",
+          "aiFilled",
+          "hiddenGroupIds"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "createToolDraft",
+      "method": "POST",
+      "path": "/api/public/tool-drafts",
+      "file": "src/routes/api/public/tool-drafts.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "batchId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "position": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "photoBase64": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 6000000
+          }
+        },
+        "required": [
+          "batchId",
+          "position"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "brand": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "toolType": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "categoryId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "condition": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "powerSource": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "shortDescription": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "commonUses": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "howToUse": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "commonProjects": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "safetyTips": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "batchId": {
+            "type": "string"
+          },
+          "position": {
+            "type": "number"
+          },
+          "status": {
+            "type": "string"
+          },
+          "photoUrl": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "confidence": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "suggestions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "toolType": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "name",
+                "toolType"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "aiFilled": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "hiddenGroupIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "name",
+          "brand",
+          "toolType",
+          "categoryId",
+          "condition",
+          "powerSource",
+          "shortDescription",
+          "commonUses",
+          "howToUse",
+          "commonProjects",
+          "safetyTips",
+          "id",
+          "batchId",
+          "position",
+          "status",
+          "photoUrl",
+          "confidence",
+          "suggestions",
+          "aiFilled",
+          "hiddenGroupIds"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "deleteToolDraft",
+      "method": "DELETE",
+      "path": "/api/public/tool-drafts/$id",
+      "file": "src/routes/api/public/tool-drafts.$id.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "deleted": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "deleted"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "getGroup",
       "method": "GET",
       "path": "/api/public/groups/$id",
@@ -306,6 +812,354 @@
         "required": [
           "tool",
           "loan"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "getToolDraft",
+      "method": "GET",
+      "path": "/api/public/tool-drafts/$id",
+      "file": "src/routes/api/public/tool-drafts.$id.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "brand": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "toolType": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "categoryId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "condition": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "powerSource": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "shortDescription": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "commonUses": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "howToUse": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "commonProjects": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "safetyTips": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "batchId": {
+            "type": "string"
+          },
+          "position": {
+            "type": "number"
+          },
+          "status": {
+            "type": "string"
+          },
+          "photoUrl": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "confidence": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "suggestions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "toolType": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "name",
+                "toolType"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "aiFilled": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "hiddenGroupIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "name",
+          "brand",
+          "toolType",
+          "categoryId",
+          "condition",
+          "powerSource",
+          "shortDescription",
+          "commonUses",
+          "howToUse",
+          "commonProjects",
+          "safetyTips",
+          "id",
+          "batchId",
+          "position",
+          "status",
+          "photoUrl",
+          "confidence",
+          "suggestions",
+          "aiFilled",
+          "hiddenGroupIds"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "getToolOptions",
+      "method": "GET",
+      "path": "/api/public/tool-options",
+      "file": "src/routes/api/public/tool-options.ts",
+      "summary": "The choices on the tool review card, with the same labels as the website.",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "categories": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "name"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "toolTypes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "value",
+                "label"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "conditions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "value",
+                "label"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "powerSources": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "value",
+                "label"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "groups": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "name"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "categories",
+          "toolTypes",
+          "conditions",
+          "powerSources",
+          "groups"
         ],
         "additionalProperties": false
       }
@@ -704,6 +1558,405 @@
       }
     },
     {
+      "name": "listToolDrafts",
+      "method": "GET",
+      "path": "/api/public/tool-drafts",
+      "file": "src/routes/api/public/tool-drafts.ts",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "drafts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "brand": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "toolType": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "categoryId": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "condition": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "powerSource": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "shortDescription": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "commonUses": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "howToUse": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "commonProjects": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "safetyTips": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "id": {
+                  "type": "string"
+                },
+                "batchId": {
+                  "type": "string"
+                },
+                "position": {
+                  "type": "number"
+                },
+                "status": {
+                  "type": "string"
+                },
+                "photoUrl": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "confidence": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "suggestions": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string"
+                      },
+                      "toolType": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "name",
+                      "toolType"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "aiFilled": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "hiddenGroupIds": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "name",
+                "brand",
+                "toolType",
+                "categoryId",
+                "condition",
+                "powerSource",
+                "shortDescription",
+                "commonUses",
+                "howToUse",
+                "commonProjects",
+                "safetyTips",
+                "id",
+                "batchId",
+                "position",
+                "status",
+                "photoUrl",
+                "confidence",
+                "suggestions",
+                "aiFilled",
+                "hiddenGroupIds"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "drafts"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "publishToolDraft",
+      "method": "POST",
+      "path": "/api/public/tool-drafts/$id/publish",
+      "file": "src/routes/api/public/tool-drafts.$id.publish.ts",
+      "summary": "Saves the reviewed fields and turns the draft into a tool.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "brand": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "toolType": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "categoryId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "condition": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "powerSource": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "shortDescription": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "commonUses": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "howToUse": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "commonProjects": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "safetyTips": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "hiddenGroupIds": {
+            "maxItems": 200,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+            }
+          }
+        },
+        "required": [
+          "name",
+          "brand",
+          "toolType",
+          "categoryId",
+          "condition",
+          "powerSource",
+          "shortDescription",
+          "commonUses",
+          "howToUse",
+          "commonProjects",
+          "safetyTips",
+          "id",
+          "hiddenGroupIds"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "toolId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "toolId",
+          "name"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "updateRequest",
       "method": "POST",
       "path": "/api/public/requests/$id",
@@ -866,14 +2119,373 @@
         ],
         "additionalProperties": false
       }
+    },
+    {
+      "name": "updateToolDraft",
+      "method": "PATCH",
+      "path": "/api/public/tool-drafts/$id",
+      "file": "src/routes/api/public/tool-drafts.$id.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "brand": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "toolType": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "categoryId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "condition": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "powerSource": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "shortDescription": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "commonUses": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "howToUse": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "commonProjects": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "safetyTips": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "hiddenGroupIds": {
+            "maxItems": 200,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+            }
+          },
+          "skipped": {
+            "type": "boolean"
+          },
+          "photoBase64": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 6000000
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "brand": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "toolType": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "categoryId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "condition": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "powerSource": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "shortDescription": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "commonUses": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "howToUse": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "commonProjects": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "safetyTips": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "batchId": {
+            "type": "string"
+          },
+          "position": {
+            "type": "number"
+          },
+          "status": {
+            "type": "string"
+          },
+          "photoUrl": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "confidence": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "suggestions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "toolType": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "name",
+                "toolType"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "aiFilled": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "hiddenGroupIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "name",
+          "brand",
+          "toolType",
+          "categoryId",
+          "condition",
+          "powerSource",
+          "shortDescription",
+          "commonUses",
+          "howToUse",
+          "commonProjects",
+          "safetyTips",
+          "id",
+          "batchId",
+          "position",
+          "status",
+          "photoUrl",
+          "confidence",
+          "suggestions",
+          "aiFilled",
+          "hiddenGroupIds"
+        ],
+        "additionalProperties": false
+      }
     }
   ],
   "sources": {
     "expo/lib/lovable-api-version.ts": "sha256:bbc28bb4d07a1e7199dd69f190bbfaac8cdd318c897aebaf1647153f5536ce16",
+    "src/config/toolCategories.ts": "sha256:693dd03e860dac0459dba2e5fa0fa3184dd875bc775cfe07b74d8e2a54ff6b3c",
     "src/lib/api-auth.server.ts": "sha256:d021271dc0a50f3a082f494753c2dd8256bb6a0cfd2b501dc6c5830a55d4ea14",
     "src/lib/api-route.ts": "sha256:329612f84a59df70d8ffd91640bb35d99fb8adaab52d1a785ce5b2f804d4ad9c",
-    "src/lib/api-schemas/phone.ts": "sha256:c45590e712cb50120bccbcf948eb7eea6bdd3a3a857fabc334c3e1311a28ee7a",
-    "src/lib/phone-api.server.ts": "sha256:017888a01eba381e38cf256af4bb4779a25be96c92e94657f5831a4883800cf3",
+    "src/lib/api-schemas/phone.ts": "sha256:1e93b5dd1a664f9ce89ed6b8046dcbef6a33df407f3a5376b6bb478735f87ad2",
+    "src/lib/phone-api.server.ts": "sha256:58390e0f987910c3c0a79c6e581040295100e3b6667d454094575ad8cd806d16",
+    "src/lib/phone-drafts.server.ts": "sha256:a579d16f723edd5755cb49f8c99fcb47b9d4f171af497cede5d76030955743ee",
     "src/lib/supabase-auth-api.server.ts": "sha256:c86f204e028cd834405e3e73045f139f12f423650c89774eb2a4857ccac9904e",
     "src/routes/api/public/groups.$id.ts": "sha256:910b96f8e50bf024085e56b8205428dcc081d026c4c7d2732f1a7a71250db6cb",
     "src/routes/api/public/groups.ts": "sha256:e4eb01e611486df91ff071fba9a1495209d4f5ca8fb70e09f684fec739eaba9c",
@@ -881,12 +2493,19 @@
     "src/routes/api/public/projects.ts": "sha256:708d06df8253d41ac3ad8681c8bb6bf0cee1dc8e898e83f7c12b04a74788745b",
     "src/routes/api/public/requests.$id.ts": "sha256:17510fd23e56e52420d04a861f413b74250fb63b6dfa7299d13c7ab539c7c9a9",
     "src/routes/api/public/requests.ts": "sha256:3bd1d118e4fc7627cff7c6faaffa1ff62ec635aaa6fae485c05447a51300d169",
+    "src/routes/api/public/tool-drafts.$id.analyze.ts": "sha256:e4ed8608f1227fc28628f4554d2cfafcf6a98a527415884a4b2e851c9154375e",
+    "src/routes/api/public/tool-drafts.$id.publish.ts": "sha256:affb5dad57b67455ee7ceb71a44cfd6968ab3c2e3c2d9a05fb9d40c08414798c",
+    "src/routes/api/public/tool-drafts.$id.ts": "sha256:93a19373144b157d02e25f8b94f8e4f1941dc206777f904dac390f6431f21dc6",
+    "src/routes/api/public/tool-drafts.ts": "sha256:cbabf673ee9e7bb43b17dc8611d25138af3cf256fa76176e65e50c632e8dc487",
+    "src/routes/api/public/tool-options.ts": "sha256:1aebaf759cd3f8a0c0343f153407981d23085e4a1ea2dbf36eeb960629b6e9f5",
     "src/routes/api/public/tools.$id.ts": "sha256:8fe8bc5a774007bc8e25a835188108bd9a102863b04b28ec8fc9f7f0f36d6f4e",
     "src/routes/api/public/tools.ts": "sha256:ae59cc13028db73f9093d8d0e5577189bcacd2f2ddc8a3ecc84765a2b50f99f2",
     "src/routes/api/public/version.ts": "sha256:a0e9680baf0700f6716d068920d21c470034b70aa4461ab38f1d02f25bf5c49b",
+    "src/utils/draftRules.ts": "sha256:d0dac26d1ee995efa816b93fa31bb23f394ca3373c1d73b76fd0ceb89c7631e5",
     "src/utils/projects.ts": "sha256:6326fcb29b3b7e2b73dc572823e6b6c87551fcccff9d9fa0e10fd5538f903962",
     "src/utils/requestActions.ts": "sha256:e7433e39adad4601a4aea398d2c5b0985eeee340c3b14922ec2cdfb42cfd8d80",
     "src/utils/toolPhoto.ts": "sha256:4ecaca97900fc6911e9c3fb2bea089a03e91fe6b22982ad8433ae22b771a8711",
+    "supabase/functions/_shared/draftRules.ts": "sha256:426cf08f351bd8bdfe01fdef7778909a66db3600cf8279c6da076a75de1de800",
     "supabase/functions/_shared/planTools.ts": "sha256:10b20326c94e28c2d9a89d1a3302e5fcebb7e7418d17d3dc2ada844cd89ccfcb",
     "supabase/functions/_shared/stockImage.ts": "sha256:ca3c0b3d77d3256b53a385016f47d997e2f98c7b6394cf6e7e1283083e9fbd94"
   }

@@ -35,6 +35,10 @@ export const palette = {
     dangerSoft: "#fde4e1",
     warning: "#7a4f00",
     warningSoft: "#fff4d6",
+    amber: "#b7791f",
+    amberSoft: "#fbf1de",
+    brandSoft: "#e4f1ea",
+    brandDeep: "#22573f",
     band: "#fbfbf8",
   },
   dark: {
@@ -58,6 +62,10 @@ export const palette = {
     dangerSoft: "#461814",
     warning: "#f5c86e",
     warningSoft: "#42320c",
+    amber: "#f5c86e",
+    amberSoft: "#42320c",
+    brandSoft: "#23382e",
+    brandDeep: "#8fd6b2",
     band: "#161c19",
   },
 } as const;

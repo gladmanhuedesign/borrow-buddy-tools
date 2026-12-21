@@ -132,9 +132,9 @@ export function FloatingTabBar({
                   onPress={onPress}
                   style={{
                     // Five tabs fit a 390 pt screen only at this narrower size.
-                    minWidth: routes.length > 4 ? 64 : 76,
+                    minWidth: routes.length > 4 ? (action ? 54 : 64) : 76,
                     minHeight: 44,
-                    paddingHorizontal: routes.length > 4 ? 4 : 14,
+                    paddingHorizontal: routes.length > 4 ? (action ? 1 : 4) : 14,
                     borderRadius: (BAR_HEIGHT - 8) / 2,
                     alignItems: "center",
                     justifyContent: "center",

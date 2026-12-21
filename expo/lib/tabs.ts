@@ -1,3 +1,5 @@
+import type { TabAction } from "@/components/tab-action-shared";
+
 import { palette } from "./theme";
 
 // The one list of tabs: the phone layout and the Quick view layout both map over it.
@@ -11,3 +13,6 @@ export const tabs = [
 
 export const accent = palette.light.brand;
 export const accentTint = palette.light.brandTint;
+
+/** The app's main create action, beside the tab bar on every platform: opens the "Add tools" sheet. */
+export const tabAction: TabAction = { title: "Snap a tool", sf: "plus", md: "add", web: "add", href: "/add-tool" };

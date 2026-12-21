@@ -38,6 +38,23 @@
           "resizeMode": "contain",
           "backgroundColor": "#1F2A24"
         }
+      ],
+      "expo-sharing",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "HasIt uses the camera so you can photograph your tools and add them to your list.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "HasIt opens your photo library so you can pick photos of your tools to add them to your list.",
+          "cameraPermission": "HasIt uses the camera so you can photograph your tools and add them to your list.",
+          "microphonePermission": false
+        }
       ]
     ],
     "android": {

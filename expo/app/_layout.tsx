@@ -28,6 +28,7 @@ import { ExpandHost } from "../components/ui/ExpandCard";
 import { ReduceMotionSync, useEntranceReady } from "../lib/motion";
 import { useSession } from "../lib/supabase-auth";
 import { navigationThemes, useAppColorScheme } from "../lib/theme";
+import { clearDrafts } from "../lib/drafts";
 import { clearCached } from "../lib/use-api";
 import { ToastHost } from "../components/ui/Toast";
 
@@ -72,7 +73,13 @@ export default function RootLayout() {
   const userId = session?.user.id ?? null;
 
   // What one person loaded is never shown to the next person who signs in.
-  useEffect(() => clearCached, [userId]);
+  useEffect(
+    () => () => {
+      clearCached();
+      clearDrafts();
+    },
+    [userId],
+  );
   const [fontsLoaded, fontError] = useFonts({
     PlusJakartaSans_400Regular,
     PlusJakartaSans_500Medium,
@@ -123,6 +130,20 @@ export default function RootLayout() {
                         <Stack.Screen name="tool/[id]" />
                         <Stack.Screen name="group/[id]" />
                         <Stack.Screen name="profile" />
+                        <Stack.Screen
+                          name="add-tool/index"
+                          options={{
+                            presentation: "formSheet",
+                            sheetAllowedDetents: "fitToContents",
+                            sheetGrabberVisible: true,
+                            headerShown: true,
+                            title: "Add tools",
+                          }}
+                        />
+                        <Stack.Screen name="add-tool/camera" options={{ animation: "fade" }} />
+                        <Stack.Screen name="add-tool/checking" />
+                        <Stack.Screen name="add-tool/review" />
+                        <Stack.Screen name="add-tool/done" options={{ gestureEnabled: false }} />
                       </Stack.Protected>
                       <Stack.Protected guard={userId === null}>
                         <Stack.Screen name="sign-in" />

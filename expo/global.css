@@ -25,6 +25,10 @@
     --danger-soft: 253 228 225;
     --warning: 122 79 0;
     --warning-soft: 255 244 214;
+    --amber: 183 121 31;
+    --amber-soft: 251 241 222;
+    --brand-soft: 228 241 234;
+    --brand-deep: 34 87 63;
     --band: 251 251 248;
   }
 
@@ -48,6 +52,10 @@
     --danger-soft: 70 24 20;
     --warning: 245 200 110;
     --warning-soft: 66 50 12;
+    --amber: 245 200 110;
+    --amber-soft: 66 50 12;
+    --brand-soft: 35 56 46;
+    --brand-deep: 143 214 178;
     --band: 22 28 25;
   }
 }

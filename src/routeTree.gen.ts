@@ -33,6 +33,8 @@ import { Route as ApiPublicGroupsRouteImport } from './routes/api/public/groups'
 import { Route as ApiPublicMeRouteImport } from './routes/api/public/me'
 import { Route as ApiPublicProjectsRouteImport } from './routes/api/public/projects'
 import { Route as ApiPublicRequestsRouteImport } from './routes/api/public/requests'
+import { Route as ApiPublicToolDraftsRouteImport } from './routes/api/public/tool-drafts'
+import { Route as ApiPublicToolOptionsRouteImport } from './routes/api/public/tool-options'
 import { Route as ApiPublicToolsRouteImport } from './routes/api/public/tools'
 import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
 import { Route as AuthenticatedAppGroupsIndexRouteImport } from './routes/_authenticated/_app/groups/index'
@@ -47,11 +49,14 @@ import { Route as AuthenticatedAppToolsIndexRouteImport } from './routes/_authen
 import { Route as AuthenticatedAppToolsAddRouteImport } from './routes/_authenticated/_app/tools/add'
 import { Route as ApiPublicGroupsIdRouteImport } from './routes/api/public/groups.$id'
 import { Route as ApiPublicRequestsIdRouteImport } from './routes/api/public/requests.$id'
+import { Route as ApiPublicToolDraftsIdRouteImport } from './routes/api/public/tool-drafts.$id'
 import { Route as ApiPublicToolsIdRouteImport } from './routes/api/public/tools.$id'
 import { Route as AuthenticatedAppProjectsIdIndexRouteImport } from './routes/_authenticated/_app/projects/$id/index'
 import { Route as AuthenticatedAppProjectsIdEditRouteImport } from './routes/_authenticated/_app/projects/$id/edit'
 import { Route as AuthenticatedAppToolsIdIndexRouteImport } from './routes/_authenticated/_app/tools/$id/index'
 import { Route as AuthenticatedAppToolsIdEditRouteImport } from './routes/_authenticated/_app/tools/$id/edit'
+import { Route as ApiPublicToolDraftsIdAnalyzeRouteImport } from './routes/api/public/tool-drafts.$id.analyze'
+import { Route as ApiPublicToolDraftsIdPublishRouteImport } from './routes/api/public/tool-drafts.$id.publish'
 
 const AuthenticatedRoute = AuthenticatedRouteImport.update({
   id: '/_authenticated',
@@ -172,6 +177,16 @@ const ApiPublicRequestsRoute = ApiPublicRequestsRouteImport.update({
   path: '/api/public/requests',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicToolDraftsRoute = ApiPublicToolDraftsRouteImport.update({
+  id: '/api/public/tool-drafts',
+  path: '/api/public/tool-drafts',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicToolOptionsRoute = ApiPublicToolOptionsRouteImport.update({
+  id: '/api/public/tool-options',
+  path: '/api/public/tool-options',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicToolsRoute = ApiPublicToolsRouteImport.update({
   id: '/api/public/tools',
   path: '/api/public/tools',
@@ -252,6 +267,11 @@ const ApiPublicRequestsIdRoute = ApiPublicRequestsIdRouteImport.update({
   path: '/$id',
   getParentRoute: () => ApiPublicRequestsRoute,
 } as any)
+const ApiPublicToolDraftsIdRoute = ApiPublicToolDraftsIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => ApiPublicToolDraftsRoute,
+} as any)
 const ApiPublicToolsIdRoute = ApiPublicToolsIdRouteImport.update({
   id: '/$id',
   path: '/$id',
@@ -281,6 +301,18 @@ const AuthenticatedAppToolsIdEditRoute =
     path: '/tools/$id/edit',
     getParentRoute: () => AuthenticatedAppRoute,
   } as any)
+const ApiPublicToolDraftsIdAnalyzeRoute =
+  ApiPublicToolDraftsIdAnalyzeRouteImport.update({
+    id: '/analyze',
+    path: '/analyze',
+    getParentRoute: () => ApiPublicToolDraftsIdRoute,
+  } as any)
+const ApiPublicToolDraftsIdPublishRoute =
+  ApiPublicToolDraftsIdPublishRouteImport.update({
+    id: '/publish',
+    path: '/publish',
+    getParentRoute: () => ApiPublicToolDraftsIdRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof MarketingIndexRoute
@@ -304,6 +336,8 @@ export interface FileRoutesByFullPath {
   '/api/public/me': typeof ApiPublicMeRoute
   '/api/public/projects': typeof ApiPublicProjectsRoute
   '/api/public/requests': typeof ApiPublicRequestsRouteWithChildren
+  '/api/public/tool-drafts': typeof ApiPublicToolDraftsRouteWithChildren
+  '/api/public/tool-options': typeof ApiPublicToolOptionsRoute
   '/api/public/tools': typeof ApiPublicToolsRouteWithChildren
   '/api/public/version': typeof ApiPublicVersionRoute
   '/groups/$id': typeof AuthenticatedAppGroupsIdRoute
@@ -314,6 +348,7 @@ export interface FileRoutesByFullPath {
   '/tools/add': typeof AuthenticatedAppToolsAddRoute
   '/api/public/groups/$id': typeof ApiPublicGroupsIdRoute
   '/api/public/requests/$id': typeof ApiPublicRequestsIdRoute
+  '/api/public/tool-drafts/$id': typeof ApiPublicToolDraftsIdRouteWithChildren
   '/api/public/tools/$id': typeof ApiPublicToolsIdRoute
   '/groups/': typeof AuthenticatedAppGroupsIndexRoute
   '/projects/': typeof AuthenticatedAppProjectsIndexRoute
@@ -321,6 +356,8 @@ export interface FileRoutesByFullPath {
   '/tools/': typeof AuthenticatedAppToolsIndexRoute
   '/projects/$id/edit': typeof AuthenticatedAppProjectsIdEditRoute
   '/tools/$id/edit': typeof AuthenticatedAppToolsIdEditRoute
+  '/api/public/tool-drafts/$id/analyze': typeof ApiPublicToolDraftsIdAnalyzeRoute
+  '/api/public/tool-drafts/$id/publish': typeof ApiPublicToolDraftsIdPublishRoute
   '/projects/$id/': typeof AuthenticatedAppProjectsIdIndexRoute
   '/tools/$id/': typeof AuthenticatedAppToolsIdIndexRoute
 }
@@ -346,6 +383,8 @@ export interface FileRoutesByTo {
   '/api/public/me': typeof ApiPublicMeRoute
   '/api/public/projects': typeof ApiPublicProjectsRoute
   '/api/public/requests': typeof ApiPublicRequestsRouteWithChildren
+  '/api/public/tool-drafts': typeof ApiPublicToolDraftsRouteWithChildren
+  '/api/public/tool-options': typeof ApiPublicToolOptionsRoute
   '/api/public/tools': typeof ApiPublicToolsRouteWithChildren
   '/api/public/version': typeof ApiPublicVersionRoute
   '/groups/$id': typeof AuthenticatedAppGroupsIdRoute
@@ -356,6 +395,7 @@ export interface FileRoutesByTo {
   '/tools/add': typeof AuthenticatedAppToolsAddRoute
   '/api/public/groups/$id': typeof ApiPublicGroupsIdRoute
   '/api/public/requests/$id': typeof ApiPublicRequestsIdRoute
+  '/api/public/tool-drafts/$id': typeof ApiPublicToolDraftsIdRouteWithChildren
   '/api/public/tools/$id': typeof ApiPublicToolsIdRoute
   '/groups': typeof AuthenticatedAppGroupsIndexRoute
   '/projects': typeof AuthenticatedAppProjectsIndexRoute
@@ -363,6 +403,8 @@ export interface FileRoutesByTo {
   '/tools': typeof AuthenticatedAppToolsIndexRoute
   '/projects/$id/edit': typeof AuthenticatedAppProjectsIdEditRoute
   '/tools/$id/edit': typeof AuthenticatedAppToolsIdEditRoute
+  '/api/public/tool-drafts/$id/analyze': typeof ApiPublicToolDraftsIdAnalyzeRoute
+  '/api/public/tool-drafts/$id/publish': typeof ApiPublicToolDraftsIdPublishRoute
   '/projects/$id': typeof AuthenticatedAppProjectsIdIndexRoute
   '/tools/$id': typeof AuthenticatedAppToolsIdIndexRoute
 }
@@ -392,6 +434,8 @@ export interface FileRoutesById {
   '/api/public/me': typeof ApiPublicMeRoute
   '/api/public/projects': typeof ApiPublicProjectsRoute
   '/api/public/requests': typeof ApiPublicRequestsRouteWithChildren
+  '/api/public/tool-drafts': typeof ApiPublicToolDraftsRouteWithChildren
+  '/api/public/tool-options': typeof ApiPublicToolOptionsRoute
   '/api/public/tools': typeof ApiPublicToolsRouteWithChildren
   '/api/public/version': typeof ApiPublicVersionRoute
   '/_authenticated/_app/groups/$id': typeof AuthenticatedAppGroupsIdRoute
@@ -402,6 +446,7 @@ export interface FileRoutesById {
   '/_authenticated/_app/tools/add': typeof AuthenticatedAppToolsAddRoute
   '/api/public/groups/$id': typeof ApiPublicGroupsIdRoute
   '/api/public/requests/$id': typeof ApiPublicRequestsIdRoute
+  '/api/public/tool-drafts/$id': typeof ApiPublicToolDraftsIdRouteWithChildren
   '/api/public/tools/$id': typeof ApiPublicToolsIdRoute
   '/_authenticated/_app/groups/': typeof AuthenticatedAppGroupsIndexRoute
   '/_authenticated/_app/projects/': typeof AuthenticatedAppProjectsIndexRoute
@@ -409,6 +454,8 @@ export interface FileRoutesById {
   '/_authenticated/_app/tools/': typeof AuthenticatedAppToolsIndexRoute
   '/_authenticated/_app/projects/$id/edit': typeof AuthenticatedAppProjectsIdEditRoute
   '/_authenticated/_app/tools/$id/edit': typeof AuthenticatedAppToolsIdEditRoute
+  '/api/public/tool-drafts/$id/analyze': typeof ApiPublicToolDraftsIdAnalyzeRoute
+  '/api/public/tool-drafts/$id/publish': typeof ApiPublicToolDraftsIdPublishRoute
   '/_authenticated/_app/projects/$id/': typeof AuthenticatedAppProjectsIdIndexRoute
   '/_authenticated/_app/tools/$id/': typeof AuthenticatedAppToolsIdIndexRoute
 }
@@ -436,6 +483,8 @@ export interface FileRouteTypes {
     | '/api/public/me'
     | '/api/public/projects'
     | '/api/public/requests'
+    | '/api/public/tool-drafts'
+    | '/api/public/tool-options'
     | '/api/public/tools'
     | '/api/public/version'
     | '/groups/$id'
@@ -446,6 +495,7 @@ export interface FileRouteTypes {
     | '/tools/add'
     | '/api/public/groups/$id'
     | '/api/public/requests/$id'
+    | '/api/public/tool-drafts/$id'
     | '/api/public/tools/$id'
     | '/groups/'
     | '/projects/'
@@ -453,6 +503,8 @@ export interface FileRouteTypes {
     | '/tools/'
     | '/projects/$id/edit'
     | '/tools/$id/edit'
+    | '/api/public/tool-drafts/$id/analyze'
+    | '/api/public/tool-drafts/$id/publish'
     | '/projects/$id/'
     | '/tools/$id/'
   fileRoutesByTo: FileRoutesByTo
@@ -478,6 +530,8 @@ export interface FileRouteTypes {
     | '/api/public/me'
     | '/api/public/projects'
     | '/api/public/requests'
+    | '/api/public/tool-drafts'
+    | '/api/public/tool-options'
     | '/api/public/tools'
     | '/api/public/version'
     | '/groups/$id'
@@ -488,6 +542,7 @@ export interface FileRouteTypes {
     | '/tools/add'
     | '/api/public/groups/$id'
     | '/api/public/requests/$id'
+    | '/api/public/tool-drafts/$id'
     | '/api/public/tools/$id'
     | '/groups'
     | '/projects'
@@ -495,6 +550,8 @@ export interface FileRouteTypes {
     | '/tools'
     | '/projects/$id/edit'
     | '/tools/$id/edit'
+    | '/api/public/tool-drafts/$id/analyze'
+    | '/api/public/tool-drafts/$id/publish'
     | '/projects/$id'
     | '/tools/$id'
   id:
@@ -523,6 +580,8 @@ export interface FileRouteTypes {
     | '/api/public/me'
     | '/api/public/projects'
     | '/api/public/requests'
+    | '/api/public/tool-drafts'
+    | '/api/public/tool-options'
     | '/api/public/tools'
     | '/api/public/version'
     | '/_authenticated/_app/groups/$id'
@@ -533,6 +592,7 @@ export interface FileRouteTypes {
     | '/_authenticated/_app/tools/add'
     | '/api/public/groups/$id'
     | '/api/public/requests/$id'
+    | '/api/public/tool-drafts/$id'
     | '/api/public/tools/$id'
     | '/_authenticated/_app/groups/'
     | '/_authenticated/_app/projects/'
@@ -540,6 +600,8 @@ export interface FileRouteTypes {
     | '/_authenticated/_app/tools/'
     | '/_authenticated/_app/projects/$id/edit'
     | '/_authenticated/_app/tools/$id/edit'
+    | '/api/public/tool-drafts/$id/analyze'
+    | '/api/public/tool-drafts/$id/publish'
     | '/_authenticated/_app/projects/$id/'
     | '/_authenticated/_app/tools/$id/'
   fileRoutesById: FileRoutesById
@@ -555,6 +617,8 @@ export interface RootRouteChildren {
   ApiPublicMeRoute: typeof ApiPublicMeRoute
   ApiPublicProjectsRoute: typeof ApiPublicProjectsRoute
   ApiPublicRequestsRoute: typeof ApiPublicRequestsRouteWithChildren
+  ApiPublicToolDraftsRoute: typeof ApiPublicToolDraftsRouteWithChildren
+  ApiPublicToolOptionsRoute: typeof ApiPublicToolOptionsRoute
   ApiPublicToolsRoute: typeof ApiPublicToolsRouteWithChildren
   ApiPublicVersionRoute: typeof ApiPublicVersionRoute
 }
@@ -729,6 +793,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicRequestsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/tool-drafts': {
+      id: '/api/public/tool-drafts'
+      path: '/api/public/tool-drafts'
+      fullPath: '/api/public/tool-drafts'
+      preLoaderRoute: typeof ApiPublicToolDraftsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/tool-options': {
+      id: '/api/public/tool-options'
+      path: '/api/public/tool-options'
+      fullPath: '/api/public/tool-options'
+      preLoaderRoute: typeof ApiPublicToolOptionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/tools': {
       id: '/api/public/tools'
       path: '/api/public/tools'
@@ -827,6 +905,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicRequestsIdRouteImport
       parentRoute: typeof ApiPublicRequestsRoute
     }
+    '/api/public/tool-drafts/$id': {
+      id: '/api/public/tool-drafts/$id'
+      path: '/$id'
+      fullPath: '/api/public/tool-drafts/$id'
+      preLoaderRoute: typeof ApiPublicToolDraftsIdRouteImport
+      parentRoute: typeof ApiPublicToolDraftsRoute
+    }
     '/api/public/tools/$id': {
       id: '/api/public/tools/$id'
       path: '/$id'
@@ -861,6 +946,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/tools/$id/edit'
       preLoaderRoute: typeof AuthenticatedAppToolsIdEditRouteImport
       parentRoute: typeof AuthenticatedAppRoute
+    }
+    '/api/public/tool-drafts/$id/analyze': {
+      id: '/api/public/tool-drafts/$id/analyze'
+      path: '/analyze'
+      fullPath: '/api/public/tool-drafts/$id/analyze'
+      preLoaderRoute: typeof ApiPublicToolDraftsIdAnalyzeRouteImport
+      parentRoute: typeof ApiPublicToolDraftsIdRoute
+    }
+    '/api/public/tool-drafts/$id/publish': {
+      id: '/api/public/tool-drafts/$id/publish'
+      path: '/publish'
+      fullPath: '/api/public/tool-drafts/$id/publish'
+      preLoaderRoute: typeof ApiPublicToolDraftsIdPublishRouteImport
+      parentRoute: typeof ApiPublicToolDraftsIdRoute
     }
   }
 }
@@ -974,6 +1073,32 @@ const ApiPublicRequestsRouteChildren: ApiPublicRequestsRouteChildren = {
 const ApiPublicRequestsRouteWithChildren =
   ApiPublicRequestsRoute._addFileChildren(ApiPublicRequestsRouteChildren)
 
+interface ApiPublicToolDraftsIdRouteChildren {
+  ApiPublicToolDraftsIdAnalyzeRoute: typeof ApiPublicToolDraftsIdAnalyzeRoute
+  ApiPublicToolDraftsIdPublishRoute: typeof ApiPublicToolDraftsIdPublishRoute
+}
+
+const ApiPublicToolDraftsIdRouteChildren: ApiPublicToolDraftsIdRouteChildren = {
+  ApiPublicToolDraftsIdAnalyzeRoute: ApiPublicToolDraftsIdAnalyzeRoute,
+  ApiPublicToolDraftsIdPublishRoute: ApiPublicToolDraftsIdPublishRoute,
+}
+
+const ApiPublicToolDraftsIdRouteWithChildren =
+  ApiPublicToolDraftsIdRoute._addFileChildren(
+    ApiPublicToolDraftsIdRouteChildren,
+  )
+
+interface ApiPublicToolDraftsRouteChildren {
+  ApiPublicToolDraftsIdRoute: typeof ApiPublicToolDraftsIdRouteWithChildren
+}
+
+const ApiPublicToolDraftsRouteChildren: ApiPublicToolDraftsRouteChildren = {
+  ApiPublicToolDraftsIdRoute: ApiPublicToolDraftsIdRouteWithChildren,
+}
+
+const ApiPublicToolDraftsRouteWithChildren =
+  ApiPublicToolDraftsRoute._addFileChildren(ApiPublicToolDraftsRouteChildren)
+
 interface ApiPublicToolsRouteChildren {
   ApiPublicToolsIdRoute: typeof ApiPublicToolsIdRoute
 }
@@ -997,6 +1122,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicMeRoute: ApiPublicMeRoute,
   ApiPublicProjectsRoute: ApiPublicProjectsRoute,
   ApiPublicRequestsRoute: ApiPublicRequestsRouteWithChildren,
+  ApiPublicToolDraftsRoute: ApiPublicToolDraftsRouteWithChildren,
+  ApiPublicToolOptionsRoute: ApiPublicToolOptionsRoute,
   ApiPublicToolsRoute: ApiPublicToolsRouteWithChildren,
   ApiPublicVersionRoute: ApiPublicVersionRoute,
 }

@@ -1,7 +1,8 @@
 import { NativeTabs } from "expo-router/native-tabs";
 
 import { usePlatformTabsOptions } from "@/components/native";
-import { accent, accentTint, tabs } from "@/lib/tabs";
+import { tabActionTrigger } from "@/components/tab-action-trigger";
+import { accent, accentTint, tabAction, tabs } from "@/lib/tabs";
 
 export default function TabsLayout() {
   const platform = usePlatformTabsOptions();
@@ -13,6 +14,7 @@ export default function TabsLayout() {
           <NativeTabs.Trigger.Label>{tab.title}</NativeTabs.Trigger.Label>
         </NativeTabs.Trigger>
       ))}
+      {tabActionTrigger(tabAction)}
     </NativeTabs>
   );
 }

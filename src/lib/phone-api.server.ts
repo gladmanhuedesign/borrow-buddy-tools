@@ -48,7 +48,7 @@ export async function loadToolTypes(supabase: Db): Promise<ToolTypes> {
 }
 
 export const TOOL_COLUMNS =
-  "id, name, tool_type, image_url, status, short_description, description, owner_id, profiles:owner_id(display_name)" as const;
+  "id, name, tool_type, image_url, status, short_description, owner_id, profiles:owner_id(display_name)" as const;
 
 export interface ToolRow {
   id: string;
@@ -57,7 +57,6 @@ export interface ToolRow {
   image_url: string | null;
   status: string;
   short_description: string | null;
-  description: string | null;
   owner_id: string;
   profiles: { display_name: string | null } | null;
 }
@@ -68,7 +67,8 @@ export function toPhoneTool(row: ToolRow, types: ToolTypes, userId: string): Too
     name: row.name,
     toolType: row.tool_type,
     typeLabel: types.labelFor(row.tool_type),
-    description: row.short_description?.trim() || row.description?.trim() || "",
+    // The one-line description only; the old long description is never shown.
+    description: row.short_description?.trim() || "",
     status: row.status,
     photoUrl: pickToolPhoto({ imageUrl: row.image_url, toolType: row.tool_type }, types.standInFor).url,
     ownerId: row.owner_id,
