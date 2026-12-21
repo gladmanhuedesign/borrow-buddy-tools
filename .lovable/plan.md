@@ -27,7 +27,7 @@ Built and saved, not published: the `tool_drafts` table with owner-only access, 
 
 ## How A1 changes the hook-in points
 
-1. Scanning has two homes. The checking queue A1 built shows small photos in a list, not one large photo, so a full scan line with brackets and chips does not fit there. The full version goes on the large photo of the review card (single-tool path, and any tool opened while still being checked). Each queue photo gets a light sweep only, replacing today's pulsing grey bars' spinner.
+1. Scanning has two homes. The checking queue A1 built shows small photos in a list, not one large photo, so a full scan line with brackets and chips does not fit there. The full version goes on the large photo of the review card (single-tool path, and any tool opened while still being checked). Each queue photo gets a light sweep only, while it is being checked.
 2. The chips and the typed-in text are a reveal of one answer. The scanner answers once, so nothing can appear while the sweep is still running. Chips on the photo and the fields below start together when the answer lands and both finish inside the same 1.2s.
 3. The AI never overwrites typing, and the reveal follows that: a field you have already typed in is skipped, not animated.
 4. Shot to tray: the website uses the phone's own camera screen, so the flash and the shrink play on the tray when you return, not on the shutter.
