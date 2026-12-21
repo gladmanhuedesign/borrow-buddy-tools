@@ -40,6 +40,44 @@ export function analyzeToolDraft(input: AnalyzeToolDraftInput): Promise<AnalyzeT
   return api.post<AnalyzeToolDraftOutput>(`/api/public/tool-drafts/${encodeURIComponent(String(id))}/analyze`, rest);
 }
 
+export interface CreateRequestInput {
+  toolId: string;
+  startDate: string;
+  endDate: string;
+  note?: string;
+}
+export interface CreateRequestOutput {
+  id: string;
+  sentByMe: boolean;
+  status: string;
+  statusLabel: string;
+  overdue: boolean;
+  startDate: string;
+  endDate: string;
+  personName: string;
+  tool: {
+    id: string;
+    name: string;
+    toolType: string | null;
+    typeLabel: string | null;
+    description: string;
+    status: string;
+    photoUrl: string | null;
+    ownerId: string;
+    ownerName: string;
+    mine: boolean;
+  };
+  canAnswer: boolean;
+  canCancel: boolean;
+  canConfirmPickup: boolean;
+  canStartReturn: boolean;
+  canConfirmReturn: boolean;
+}
+/** Asks to borrow a tool. The database decides whether the caller may request it. */
+export function createRequest(input: CreateRequestInput): Promise<CreateRequestOutput> {
+  return api.post<CreateRequestOutput>(`/api/public/requests`, input);
+}
+
 export interface CreateToolDraftInput {
   batchId: string;
   position: number;
@@ -125,6 +163,45 @@ export function getMe(): Promise<GetMeOutput> {
   return api.get<GetMeOutput>(`/api/public/me`);
 }
 
+export interface GetRequestInput {
+  id: string;
+}
+export interface GetRequestOutput {
+  request: {
+    id: string;
+    sentByMe: boolean;
+    status: string;
+    statusLabel: string;
+    overdue: boolean;
+    startDate: string;
+    endDate: string;
+    personName: string;
+    tool: {
+      id: string;
+      name: string;
+      toolType: string | null;
+      typeLabel: string | null;
+      description: string;
+      status: string;
+      photoUrl: string | null;
+      ownerId: string;
+      ownerName: string;
+      mine: boolean;
+    };
+    canAnswer: boolean;
+    canCancel: boolean;
+    canConfirmPickup: boolean;
+    canStartReturn: boolean;
+    canConfirmReturn: boolean;
+  };
+  note: string | null;
+  approvalUnseen: boolean;
+}
+export function getRequest(input: GetRequestInput): Promise<GetRequestOutput> {
+  const { id, ...rest } = input;
+  return api.get<GetRequestOutput>(`/api/public/requests/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
+}
+
 export interface GetToolInput {
   id: string;
 }
@@ -148,6 +225,8 @@ export interface GetToolOutput {
     endDate: string;
     overdue: boolean;
   } | null;
+  canRequest?: boolean;
+  openRequestId?: string | null;
 }
 export function getTool(input: GetToolInput): Promise<GetToolOutput> {
   const { id, ...rest } = input;
@@ -268,6 +347,23 @@ export function listProjects(): Promise<ListProjectsOutput> {
   return api.get<ListProjectsOutput>(`/api/public/projects`);
 }
 
+export interface ListRequestMessagesInput {
+  id: string;
+}
+export interface ListRequestMessagesOutput {
+  messages: {
+    id: string;
+    text: string;
+    mine: boolean;
+    senderName: string;
+    createdAt: string;
+  }[];
+}
+export function listRequestMessages(input: ListRequestMessagesInput): Promise<ListRequestMessagesOutput> {
+  const { id, ...rest } = input;
+  return api.get<ListRequestMessagesOutput>(`/api/public/requests/${encodeURIComponent(String(id))}/messages` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
+}
+
 export interface ListRequestsOutput {
   requests: {
     id: string;
@@ -332,6 +428,18 @@ export function listToolDrafts(): Promise<ListToolDraftsOutput> {
   return api.get<ListToolDraftsOutput>(`/api/public/tool-drafts`);
 }
 
+export interface MarkApprovalSeenInput {
+  id: string;
+}
+export interface MarkApprovalSeenOutput {
+  seen: boolean;
+}
+/** The borrower has seen that this request was approved, so the moment does not play again. */
+export function markApprovalSeen(input: MarkApprovalSeenInput): Promise<MarkApprovalSeenOutput> {
+  const { id, ...rest } = input;
+  return api.post<MarkApprovalSeenOutput>(`/api/public/requests/${encodeURIComponent(String(id))}/seen`, rest);
+}
+
 export interface PublishToolDraftInput {
   name: string | null;
   brand: string | null;
@@ -358,6 +466,46 @@ export interface PublishToolDraftOutput {
 export function publishToolDraft(input: PublishToolDraftInput): Promise<PublishToolDraftOutput> {
   const { id, ...rest } = input;
   return api.post<PublishToolDraftOutput>(`/api/public/tool-drafts/${encodeURIComponent(String(id))}/publish`, rest);
+}
+
+export interface RegisterPushDeviceInput {
+  token: string;
+  platform: "ios" | "android";
+}
+export interface RegisterPushDeviceOutput {
+  registered: boolean;
+}
+/** Remembers this phone for the signed-in person's notifications. */
+export function registerPushDevice(input: RegisterPushDeviceInput): Promise<RegisterPushDeviceOutput> {
+  return api.post<RegisterPushDeviceOutput>(`/api/public/push-devices`, input);
+}
+
+export interface SendRequestMessageInput {
+  id: string;
+  text: string;
+}
+export interface SendRequestMessageOutput {
+  id: string;
+  text: string;
+  mine: boolean;
+  senderName: string;
+  createdAt: string;
+}
+/** Writes a message on a request; the other person is notified by the database. */
+export function sendRequestMessage(input: SendRequestMessageInput): Promise<SendRequestMessageOutput> {
+  const { id, ...rest } = input;
+  return api.post<SendRequestMessageOutput>(`/api/public/requests/${encodeURIComponent(String(id))}/messages`, rest);
+}
+
+export interface UnregisterPushDeviceInput {
+  token: string;
+}
+export interface UnregisterPushDeviceOutput {
+  removed: boolean;
+}
+/** Forgets this phone, when the person signs out or turns notifications off. */
+export function unregisterPushDevice(input: UnregisterPushDeviceInput): Promise<UnregisterPushDeviceOutput> {
+  return api.delete<UnregisterPushDeviceOutput>(`/api/public/push-devices` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
 export interface UpdateRequestInput {

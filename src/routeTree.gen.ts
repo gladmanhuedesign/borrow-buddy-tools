@@ -32,6 +32,7 @@ import { Route as AuthenticatedAppSettingsRouteImport } from './routes/_authenti
 import { Route as ApiPublicGroupsRouteImport } from './routes/api/public/groups'
 import { Route as ApiPublicMeRouteImport } from './routes/api/public/me'
 import { Route as ApiPublicProjectsRouteImport } from './routes/api/public/projects'
+import { Route as ApiPublicPushDevicesRouteImport } from './routes/api/public/push-devices'
 import { Route as ApiPublicRequestsRouteImport } from './routes/api/public/requests'
 import { Route as ApiPublicToolDraftsRouteImport } from './routes/api/public/tool-drafts'
 import { Route as ApiPublicToolOptionsRouteImport } from './routes/api/public/tool-options'
@@ -48,6 +49,7 @@ import { Route as AuthenticatedAppRequestsIdRouteImport } from './routes/_authen
 import { Route as AuthenticatedAppToolsIndexRouteImport } from './routes/_authenticated/_app/tools/index'
 import { Route as AuthenticatedAppToolsAddRouteImport } from './routes/_authenticated/_app/tools/add'
 import { Route as ApiPublicGroupsIdRouteImport } from './routes/api/public/groups.$id'
+import { Route as ApiPublicHooksApprovalPushRouteImport } from './routes/api/public/hooks.approval-push'
 import { Route as ApiPublicRequestsIdRouteImport } from './routes/api/public/requests.$id'
 import { Route as ApiPublicToolDraftsIdRouteImport } from './routes/api/public/tool-drafts.$id'
 import { Route as ApiPublicToolsIdRouteImport } from './routes/api/public/tools.$id'
@@ -55,6 +57,8 @@ import { Route as AuthenticatedAppProjectsIdIndexRouteImport } from './routes/_a
 import { Route as AuthenticatedAppProjectsIdEditRouteImport } from './routes/_authenticated/_app/projects/$id/edit'
 import { Route as AuthenticatedAppToolsIdIndexRouteImport } from './routes/_authenticated/_app/tools/$id/index'
 import { Route as AuthenticatedAppToolsIdEditRouteImport } from './routes/_authenticated/_app/tools/$id/edit'
+import { Route as ApiPublicRequestsIdMessagesRouteImport } from './routes/api/public/requests.$id.messages'
+import { Route as ApiPublicRequestsIdSeenRouteImport } from './routes/api/public/requests.$id.seen'
 import { Route as ApiPublicToolDraftsIdAnalyzeRouteImport } from './routes/api/public/tool-drafts.$id.analyze'
 import { Route as ApiPublicToolDraftsIdPublishRouteImport } from './routes/api/public/tool-drafts.$id.publish'
 
@@ -172,6 +176,11 @@ const ApiPublicProjectsRoute = ApiPublicProjectsRouteImport.update({
   path: '/api/public/projects',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicPushDevicesRoute = ApiPublicPushDevicesRouteImport.update({
+  id: '/api/public/push-devices',
+  path: '/api/public/push-devices',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicRequestsRoute = ApiPublicRequestsRouteImport.update({
   id: '/api/public/requests',
   path: '/api/public/requests',
@@ -262,6 +271,12 @@ const ApiPublicGroupsIdRoute = ApiPublicGroupsIdRouteImport.update({
   path: '/$id',
   getParentRoute: () => ApiPublicGroupsRoute,
 } as any)
+const ApiPublicHooksApprovalPushRoute =
+  ApiPublicHooksApprovalPushRouteImport.update({
+    id: '/api/public/hooks/approval-push',
+    path: '/api/public/hooks/approval-push',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicRequestsIdRoute = ApiPublicRequestsIdRouteImport.update({
   id: '/$id',
   path: '/$id',
@@ -301,6 +316,17 @@ const AuthenticatedAppToolsIdEditRoute =
     path: '/tools/$id/edit',
     getParentRoute: () => AuthenticatedAppRoute,
   } as any)
+const ApiPublicRequestsIdMessagesRoute =
+  ApiPublicRequestsIdMessagesRouteImport.update({
+    id: '/messages',
+    path: '/messages',
+    getParentRoute: () => ApiPublicRequestsIdRoute,
+  } as any)
+const ApiPublicRequestsIdSeenRoute = ApiPublicRequestsIdSeenRouteImport.update({
+  id: '/seen',
+  path: '/seen',
+  getParentRoute: () => ApiPublicRequestsIdRoute,
+} as any)
 const ApiPublicToolDraftsIdAnalyzeRoute =
   ApiPublicToolDraftsIdAnalyzeRouteImport.update({
     id: '/analyze',
@@ -335,6 +361,7 @@ export interface FileRoutesByFullPath {
   '/api/public/groups': typeof ApiPublicGroupsRouteWithChildren
   '/api/public/me': typeof ApiPublicMeRoute
   '/api/public/projects': typeof ApiPublicProjectsRoute
+  '/api/public/push-devices': typeof ApiPublicPushDevicesRoute
   '/api/public/requests': typeof ApiPublicRequestsRouteWithChildren
   '/api/public/tool-drafts': typeof ApiPublicToolDraftsRouteWithChildren
   '/api/public/tool-options': typeof ApiPublicToolOptionsRoute
@@ -347,7 +374,8 @@ export interface FileRoutesByFullPath {
   '/requests/$id': typeof AuthenticatedAppRequestsIdRoute
   '/tools/add': typeof AuthenticatedAppToolsAddRoute
   '/api/public/groups/$id': typeof ApiPublicGroupsIdRoute
-  '/api/public/requests/$id': typeof ApiPublicRequestsIdRoute
+  '/api/public/hooks/approval-push': typeof ApiPublicHooksApprovalPushRoute
+  '/api/public/requests/$id': typeof ApiPublicRequestsIdRouteWithChildren
   '/api/public/tool-drafts/$id': typeof ApiPublicToolDraftsIdRouteWithChildren
   '/api/public/tools/$id': typeof ApiPublicToolsIdRoute
   '/groups/': typeof AuthenticatedAppGroupsIndexRoute
@@ -356,6 +384,8 @@ export interface FileRoutesByFullPath {
   '/tools/': typeof AuthenticatedAppToolsIndexRoute
   '/projects/$id/edit': typeof AuthenticatedAppProjectsIdEditRoute
   '/tools/$id/edit': typeof AuthenticatedAppToolsIdEditRoute
+  '/api/public/requests/$id/messages': typeof ApiPublicRequestsIdMessagesRoute
+  '/api/public/requests/$id/seen': typeof ApiPublicRequestsIdSeenRoute
   '/api/public/tool-drafts/$id/analyze': typeof ApiPublicToolDraftsIdAnalyzeRoute
   '/api/public/tool-drafts/$id/publish': typeof ApiPublicToolDraftsIdPublishRoute
   '/projects/$id/': typeof AuthenticatedAppProjectsIdIndexRoute
@@ -382,6 +412,7 @@ export interface FileRoutesByTo {
   '/api/public/groups': typeof ApiPublicGroupsRouteWithChildren
   '/api/public/me': typeof ApiPublicMeRoute
   '/api/public/projects': typeof ApiPublicProjectsRoute
+  '/api/public/push-devices': typeof ApiPublicPushDevicesRoute
   '/api/public/requests': typeof ApiPublicRequestsRouteWithChildren
   '/api/public/tool-drafts': typeof ApiPublicToolDraftsRouteWithChildren
   '/api/public/tool-options': typeof ApiPublicToolOptionsRoute
@@ -394,7 +425,8 @@ export interface FileRoutesByTo {
   '/requests/$id': typeof AuthenticatedAppRequestsIdRoute
   '/tools/add': typeof AuthenticatedAppToolsAddRoute
   '/api/public/groups/$id': typeof ApiPublicGroupsIdRoute
-  '/api/public/requests/$id': typeof ApiPublicRequestsIdRoute
+  '/api/public/hooks/approval-push': typeof ApiPublicHooksApprovalPushRoute
+  '/api/public/requests/$id': typeof ApiPublicRequestsIdRouteWithChildren
   '/api/public/tool-drafts/$id': typeof ApiPublicToolDraftsIdRouteWithChildren
   '/api/public/tools/$id': typeof ApiPublicToolsIdRoute
   '/groups': typeof AuthenticatedAppGroupsIndexRoute
@@ -403,6 +435,8 @@ export interface FileRoutesByTo {
   '/tools': typeof AuthenticatedAppToolsIndexRoute
   '/projects/$id/edit': typeof AuthenticatedAppProjectsIdEditRoute
   '/tools/$id/edit': typeof AuthenticatedAppToolsIdEditRoute
+  '/api/public/requests/$id/messages': typeof ApiPublicRequestsIdMessagesRoute
+  '/api/public/requests/$id/seen': typeof ApiPublicRequestsIdSeenRoute
   '/api/public/tool-drafts/$id/analyze': typeof ApiPublicToolDraftsIdAnalyzeRoute
   '/api/public/tool-drafts/$id/publish': typeof ApiPublicToolDraftsIdPublishRoute
   '/projects/$id': typeof AuthenticatedAppProjectsIdIndexRoute
@@ -433,6 +467,7 @@ export interface FileRoutesById {
   '/api/public/groups': typeof ApiPublicGroupsRouteWithChildren
   '/api/public/me': typeof ApiPublicMeRoute
   '/api/public/projects': typeof ApiPublicProjectsRoute
+  '/api/public/push-devices': typeof ApiPublicPushDevicesRoute
   '/api/public/requests': typeof ApiPublicRequestsRouteWithChildren
   '/api/public/tool-drafts': typeof ApiPublicToolDraftsRouteWithChildren
   '/api/public/tool-options': typeof ApiPublicToolOptionsRoute
@@ -445,7 +480,8 @@ export interface FileRoutesById {
   '/_authenticated/_app/requests/$id': typeof AuthenticatedAppRequestsIdRoute
   '/_authenticated/_app/tools/add': typeof AuthenticatedAppToolsAddRoute
   '/api/public/groups/$id': typeof ApiPublicGroupsIdRoute
-  '/api/public/requests/$id': typeof ApiPublicRequestsIdRoute
+  '/api/public/hooks/approval-push': typeof ApiPublicHooksApprovalPushRoute
+  '/api/public/requests/$id': typeof ApiPublicRequestsIdRouteWithChildren
   '/api/public/tool-drafts/$id': typeof ApiPublicToolDraftsIdRouteWithChildren
   '/api/public/tools/$id': typeof ApiPublicToolsIdRoute
   '/_authenticated/_app/groups/': typeof AuthenticatedAppGroupsIndexRoute
@@ -454,6 +490,8 @@ export interface FileRoutesById {
   '/_authenticated/_app/tools/': typeof AuthenticatedAppToolsIndexRoute
   '/_authenticated/_app/projects/$id/edit': typeof AuthenticatedAppProjectsIdEditRoute
   '/_authenticated/_app/tools/$id/edit': typeof AuthenticatedAppToolsIdEditRoute
+  '/api/public/requests/$id/messages': typeof ApiPublicRequestsIdMessagesRoute
+  '/api/public/requests/$id/seen': typeof ApiPublicRequestsIdSeenRoute
   '/api/public/tool-drafts/$id/analyze': typeof ApiPublicToolDraftsIdAnalyzeRoute
   '/api/public/tool-drafts/$id/publish': typeof ApiPublicToolDraftsIdPublishRoute
   '/_authenticated/_app/projects/$id/': typeof AuthenticatedAppProjectsIdIndexRoute
@@ -482,6 +520,7 @@ export interface FileRouteTypes {
     | '/api/public/groups'
     | '/api/public/me'
     | '/api/public/projects'
+    | '/api/public/push-devices'
     | '/api/public/requests'
     | '/api/public/tool-drafts'
     | '/api/public/tool-options'
@@ -494,6 +533,7 @@ export interface FileRouteTypes {
     | '/requests/$id'
     | '/tools/add'
     | '/api/public/groups/$id'
+    | '/api/public/hooks/approval-push'
     | '/api/public/requests/$id'
     | '/api/public/tool-drafts/$id'
     | '/api/public/tools/$id'
@@ -503,6 +543,8 @@ export interface FileRouteTypes {
     | '/tools/'
     | '/projects/$id/edit'
     | '/tools/$id/edit'
+    | '/api/public/requests/$id/messages'
+    | '/api/public/requests/$id/seen'
     | '/api/public/tool-drafts/$id/analyze'
     | '/api/public/tool-drafts/$id/publish'
     | '/projects/$id/'
@@ -529,6 +571,7 @@ export interface FileRouteTypes {
     | '/api/public/groups'
     | '/api/public/me'
     | '/api/public/projects'
+    | '/api/public/push-devices'
     | '/api/public/requests'
     | '/api/public/tool-drafts'
     | '/api/public/tool-options'
@@ -541,6 +584,7 @@ export interface FileRouteTypes {
     | '/requests/$id'
     | '/tools/add'
     | '/api/public/groups/$id'
+    | '/api/public/hooks/approval-push'
     | '/api/public/requests/$id'
     | '/api/public/tool-drafts/$id'
     | '/api/public/tools/$id'
@@ -550,6 +594,8 @@ export interface FileRouteTypes {
     | '/tools'
     | '/projects/$id/edit'
     | '/tools/$id/edit'
+    | '/api/public/requests/$id/messages'
+    | '/api/public/requests/$id/seen'
     | '/api/public/tool-drafts/$id/analyze'
     | '/api/public/tool-drafts/$id/publish'
     | '/projects/$id'
@@ -579,6 +625,7 @@ export interface FileRouteTypes {
     | '/api/public/groups'
     | '/api/public/me'
     | '/api/public/projects'
+    | '/api/public/push-devices'
     | '/api/public/requests'
     | '/api/public/tool-drafts'
     | '/api/public/tool-options'
@@ -591,6 +638,7 @@ export interface FileRouteTypes {
     | '/_authenticated/_app/requests/$id'
     | '/_authenticated/_app/tools/add'
     | '/api/public/groups/$id'
+    | '/api/public/hooks/approval-push'
     | '/api/public/requests/$id'
     | '/api/public/tool-drafts/$id'
     | '/api/public/tools/$id'
@@ -600,6 +648,8 @@ export interface FileRouteTypes {
     | '/_authenticated/_app/tools/'
     | '/_authenticated/_app/projects/$id/edit'
     | '/_authenticated/_app/tools/$id/edit'
+    | '/api/public/requests/$id/messages'
+    | '/api/public/requests/$id/seen'
     | '/api/public/tool-drafts/$id/analyze'
     | '/api/public/tool-drafts/$id/publish'
     | '/_authenticated/_app/projects/$id/'
@@ -616,11 +666,13 @@ export interface RootRouteChildren {
   ApiPublicGroupsRoute: typeof ApiPublicGroupsRouteWithChildren
   ApiPublicMeRoute: typeof ApiPublicMeRoute
   ApiPublicProjectsRoute: typeof ApiPublicProjectsRoute
+  ApiPublicPushDevicesRoute: typeof ApiPublicPushDevicesRoute
   ApiPublicRequestsRoute: typeof ApiPublicRequestsRouteWithChildren
   ApiPublicToolDraftsRoute: typeof ApiPublicToolDraftsRouteWithChildren
   ApiPublicToolOptionsRoute: typeof ApiPublicToolOptionsRoute
   ApiPublicToolsRoute: typeof ApiPublicToolsRouteWithChildren
   ApiPublicVersionRoute: typeof ApiPublicVersionRoute
+  ApiPublicHooksApprovalPushRoute: typeof ApiPublicHooksApprovalPushRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -786,6 +838,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicProjectsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/push-devices': {
+      id: '/api/public/push-devices'
+      path: '/api/public/push-devices'
+      fullPath: '/api/public/push-devices'
+      preLoaderRoute: typeof ApiPublicPushDevicesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/requests': {
       id: '/api/public/requests'
       path: '/api/public/requests'
@@ -898,6 +957,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicGroupsIdRouteImport
       parentRoute: typeof ApiPublicGroupsRoute
     }
+    '/api/public/hooks/approval-push': {
+      id: '/api/public/hooks/approval-push'
+      path: '/api/public/hooks/approval-push'
+      fullPath: '/api/public/hooks/approval-push'
+      preLoaderRoute: typeof ApiPublicHooksApprovalPushRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/requests/$id': {
       id: '/api/public/requests/$id'
       path: '/$id'
@@ -946,6 +1012,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/tools/$id/edit'
       preLoaderRoute: typeof AuthenticatedAppToolsIdEditRouteImport
       parentRoute: typeof AuthenticatedAppRoute
+    }
+    '/api/public/requests/$id/messages': {
+      id: '/api/public/requests/$id/messages'
+      path: '/messages'
+      fullPath: '/api/public/requests/$id/messages'
+      preLoaderRoute: typeof ApiPublicRequestsIdMessagesRouteImport
+      parentRoute: typeof ApiPublicRequestsIdRoute
+    }
+    '/api/public/requests/$id/seen': {
+      id: '/api/public/requests/$id/seen'
+      path: '/seen'
+      fullPath: '/api/public/requests/$id/seen'
+      preLoaderRoute: typeof ApiPublicRequestsIdSeenRouteImport
+      parentRoute: typeof ApiPublicRequestsIdRoute
     }
     '/api/public/tool-drafts/$id/analyze': {
       id: '/api/public/tool-drafts/$id/analyze'
@@ -1062,12 +1142,25 @@ const ApiPublicGroupsRouteWithChildren = ApiPublicGroupsRoute._addFileChildren(
   ApiPublicGroupsRouteChildren,
 )
 
+interface ApiPublicRequestsIdRouteChildren {
+  ApiPublicRequestsIdMessagesRoute: typeof ApiPublicRequestsIdMessagesRoute
+  ApiPublicRequestsIdSeenRoute: typeof ApiPublicRequestsIdSeenRoute
+}
+
+const ApiPublicRequestsIdRouteChildren: ApiPublicRequestsIdRouteChildren = {
+  ApiPublicRequestsIdMessagesRoute: ApiPublicRequestsIdMessagesRoute,
+  ApiPublicRequestsIdSeenRoute: ApiPublicRequestsIdSeenRoute,
+}
+
+const ApiPublicRequestsIdRouteWithChildren =
+  ApiPublicRequestsIdRoute._addFileChildren(ApiPublicRequestsIdRouteChildren)
+
 interface ApiPublicRequestsRouteChildren {
-  ApiPublicRequestsIdRoute: typeof ApiPublicRequestsIdRoute
+  ApiPublicRequestsIdRoute: typeof ApiPublicRequestsIdRouteWithChildren
 }
 
 const ApiPublicRequestsRouteChildren: ApiPublicRequestsRouteChildren = {
-  ApiPublicRequestsIdRoute: ApiPublicRequestsIdRoute,
+  ApiPublicRequestsIdRoute: ApiPublicRequestsIdRouteWithChildren,
 }
 
 const ApiPublicRequestsRouteWithChildren =
@@ -1121,11 +1214,13 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicGroupsRoute: ApiPublicGroupsRouteWithChildren,
   ApiPublicMeRoute: ApiPublicMeRoute,
   ApiPublicProjectsRoute: ApiPublicProjectsRoute,
+  ApiPublicPushDevicesRoute: ApiPublicPushDevicesRoute,
   ApiPublicRequestsRoute: ApiPublicRequestsRouteWithChildren,
   ApiPublicToolDraftsRoute: ApiPublicToolDraftsRouteWithChildren,
   ApiPublicToolOptionsRoute: ApiPublicToolOptionsRoute,
   ApiPublicToolsRoute: ApiPublicToolsRouteWithChildren,
   ApiPublicVersionRoute: ApiPublicVersionRoute,
+  ApiPublicHooksApprovalPushRoute: ApiPublicHooksApprovalPushRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

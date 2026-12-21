@@ -145,6 +145,8 @@ export type Database = {
           data: Json | null
           id: string
           message: string
+          push_nonce: string | null
+          pushed_at: string | null
           read: boolean
           title: string
           type: string
@@ -157,6 +159,8 @@ export type Database = {
           data?: Json | null
           id?: string
           message: string
+          push_nonce?: string | null
+          pushed_at?: string | null
           read?: boolean
           title: string
           type: string
@@ -168,6 +172,8 @@ export type Database = {
           data?: Json | null
           id?: string
           message?: string
+          push_nonce?: string | null
+          pushed_at?: string | null
           read?: boolean
           title?: string
           type?: string
@@ -312,6 +318,42 @@ export type Database = {
           {
             foreignKeyName: "projects_owner_id_fkey"
             columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      push_devices: {
+        Row: {
+          created_at: string
+          id: string
+          platform: string
+          token: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          platform: string
+          token: string
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          platform?: string
+          token?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "push_devices_user_id_fkey"
+            columns: ["user_id"]
             isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]

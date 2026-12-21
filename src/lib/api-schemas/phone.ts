@@ -129,3 +129,21 @@ export const PhoneToolOptions = z.object({
   powerSources: z.array(Option),
   groups: z.array(z.object({ id: z.string(), name: z.string() })),
 });
+
+export const PhoneMessage = z.object({
+  id: z.string(),
+  text: z.string(),
+  /** Written by the signed-in person. */
+  mine: z.boolean(),
+  senderName: z.string(),
+  createdAt: z.string(),
+});
+
+/** One request with what its own page shows. */
+export const PhoneRequestPage = z.object({
+  request: PhoneRequest,
+  /** The note the borrower wrote when asking. */
+  note: z.string().nullable(),
+  /** True while the borrower has not yet seen that this request was approved. */
+  approvalUnseen: z.boolean(),
+});

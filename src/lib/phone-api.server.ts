@@ -4,7 +4,8 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { z } from "zod/v4";
 
 import type { Database } from "@/integrations/supabase/types";
-import type { PhoneRequest, PhoneTool } from "@/lib/api-schemas/phone";
+import type { PhoneMessage, PhoneRequest, PhoneRequestPage, PhoneTool } from "@/lib/api-schemas/phone";
+import { unseenApproval } from "@/utils/approvedMoment";
 import {
   allowedRequestActions,
   isRequestOverdue,
@@ -153,4 +154,62 @@ export async function loadRequest(supabase: Db, userId: string, id: string): Pro
   // Only the borrower and the tool's owner take part in a request.
   if (row.requester_id !== userId && row.tools.owner_id !== userId) return null;
   return toPhoneRequest(row, types, userId);
+}
+
+type RequestPage = z.input<typeof PhoneRequestPage>;
+type Message = z.input<typeof PhoneMessage>;
+
+/** One request with its note and whether its approval is still unseen, or null when the caller is not part of it. */
+export async function loadRequestPage(supabase: Db, userId: string, id: string): Promise<RequestPage | null> {
+  const [request, extra, notices] = await Promise.all([
+    loadRequest(supabase, userId, id),
+    supabase.from("tool_requests").select("message, requester_id").eq("id", id).maybeSingle(),
+    // Only the caller's own notices are readable.
+    supabase
+      .from("notifications")
+      .select("id, type, read, data")
+      .eq("user_id", userId)
+      .eq("type", "request_approved")
+      .eq("read", false)
+      .limit(100),
+  ]);
+  if (!request) return null;
+  if (extra.error) throw extra.error;
+  if (notices.error) throw notices.error;
+  return {
+    request,
+    note: extra.data?.message?.trim() || null,
+    approvalUnseen:
+      unseenApproval({
+        notifications: notices.data ?? [],
+        requestId: id,
+        userId,
+        requesterId: extra.data?.requester_id,
+        status: request.status,
+      }) !== null,
+  };
+}
+
+/** The messages on a request, oldest first. The table's own rule lets only its two people read them. */
+export async function loadMessages(supabase: Db, userId: string, requestId: string): Promise<Message[]> {
+  const { data, error } = await supabase
+    .from("request_messages")
+    .select("id, content, sender_id, created_at, profiles:sender_id(display_name)")
+    .eq("request_id", requestId)
+    .order("created_at", { ascending: true })
+    .limit(500);
+  if (error) throw error;
+  return ((data ?? []) as unknown as {
+    id: string;
+    content: string;
+    sender_id: string;
+    created_at: string;
+    profiles: { display_name: string | null } | null;
+  }[]).map((row) => ({
+    id: row.id,
+    text: row.content,
+    mine: row.sender_id === userId,
+    senderName: row.profiles?.display_name?.trim() || "Unknown",
+    createdAt: row.created_at,
+  }));
 }

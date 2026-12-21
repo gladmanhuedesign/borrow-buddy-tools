@@ -1,14 +1,24 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod/v4";
 
-import { apiError, apiHandlers, apiPost } from "@/lib/api-route";
-import { PhoneRequest } from "@/lib/api-schemas/phone";
-import { loadRequest } from "@/lib/phone-api.server";
+import { apiError, apiGet, apiHandlers, apiPost } from "@/lib/api-route";
+import { PhoneRequest, PhoneRequestPage } from "@/lib/api-schemas/phone";
+import { loadRequest, loadRequestPage } from "@/lib/phone-api.server";
 import { allowedRequestActions, requestStatusAfter } from "@/utils/requestActions";
 
 export const Route = createFileRoute("/api/public/requests/$id")({
   server: {
     handlers: apiHandlers(
+      apiGet({
+        name: "getRequest",
+        input: z.object({ id: z.uuid() }),
+        output: PhoneRequestPage,
+        handler: async ({ input, supabase, userId }) => {
+          const page = await loadRequestPage(supabase, userId, input.id);
+          if (!page) throw apiError(404, "Request not found");
+          return page;
+        },
+      }),
       apiPost({
         name: "updateRequest",
         input: z.object({
