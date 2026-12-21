@@ -58,6 +58,24 @@ BEGIN
     WHERE user_id = v_a AND type = 'request_message' AND data->>'request_id' = v_req::text;
     IF v_n <> 1 THEN RAISE EXCEPTION 'notification_function check failed: message did not notify the other person'; END IF;
 
+    ---------------- 4. the same when a signed-in borrower sends the request and a message ----------------
+    SELECT t.owner_id, t.id, me.user_id INTO v_a, v_tool, v_b
+    FROM public.tools t
+    JOIN public.group_members them ON them.user_id = t.owner_id
+    JOIN public.group_members me ON me.group_id = them.group_id AND me.user_id <> t.owner_id
+    WHERE EXISTS (SELECT 1 FROM public.tool_shared_groups(t.id, t.owner_id, me.user_id))
+    ORDER BY t.created_at LIMIT 1;
+    IF v_tool IS NULL THEN RAISE EXCEPTION 'notification_function check failed: needs a tool shared with another member'; END IF;
+    PERFORM set_config('request.jwt.claims', json_build_object('sub', v_b, 'role', 'authenticated')::text, true);
+    SET LOCAL ROLE authenticated;
+    INSERT INTO public.tool_requests (tool_id, requester_id, status, start_date, end_date)
+    VALUES (v_tool, v_b, 'pending', CURRENT_DATE, CURRENT_DATE + 1) RETURNING id INTO v_req;
+    INSERT INTO public.request_messages (request_id, sender_id, content) VALUES (v_req, v_b, 'ZZ check');
+    RESET ROLE;
+    SELECT count(*) INTO v_n FROM public.notifications
+    WHERE user_id = v_a AND type IN ('tool_request', 'request_message') AND data->>'request_id' = v_req::text;
+    IF v_n <> 2 THEN RAISE EXCEPTION 'notification_function check failed: signed-in request or message did not notify'; END IF;
+
     RAISE EXCEPTION 'rollback' USING ERRCODE = 'ZZ999';
   EXCEPTION WHEN SQLSTATE 'ZZ999' THEN
     NULL; -- all checks passed; everything created above is rolled back
