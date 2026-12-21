@@ -29,6 +29,7 @@ import { ReduceMotionSync, useEntranceReady } from "../lib/motion";
 import { useSession } from "../lib/supabase-auth";
 import { navigationThemes, useAppColorScheme } from "../lib/theme";
 import { clearDrafts } from "../lib/drafts";
+import { usePushOpen } from "../lib/push";
 import { clearCached } from "../lib/use-api";
 import { ToastHost } from "../components/ui/Toast";
 
@@ -71,6 +72,8 @@ export default function RootLayout() {
   const entranceReady = useEntranceReady();
   const { session, loading: sessionLoading } = useSession();
   const userId = session?.user.id ?? null;
+
+  usePushOpen(userId !== null);
 
   // What one person loaded is never shown to the next person who signs in.
   useEffect(
@@ -130,6 +133,11 @@ export default function RootLayout() {
                         <Stack.Screen name="tool/[id]" />
                         <Stack.Screen name="group/[id]" />
                         <Stack.Screen name="profile" />
+                        <Stack.Screen name="request/[id]" />
+                        <Stack.Screen
+                          name="request/new"
+                          options={{ presentation: "formSheet", sheetGrabberVisible: true, headerShown: true, title: "Request to Borrow" }}
+                        />
                         <Stack.Screen
                           name="add-tool/index"
                           options={{

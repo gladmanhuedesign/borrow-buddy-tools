@@ -55,8 +55,8 @@ function RequestTile({ request, large }: { request: ToolRequest; large: boolean 
       title={large ? headline(request) : request.tool.name}
       photo={pickToolPhoto(request.tool)}
       size={large ? "large" : "normal"}
-      onPress={() => router.push({ pathname: "/tool/[id]", params: { id: request.tool.id } })}
-      accessibilityLabel={`${headline(request)}. Open ${request.tool.name}`}
+      onPress={() => router.push({ pathname: "/request/[id]", params: { id: request.id } })}
+      accessibilityLabel={`${headline(request)}. Open the request for ${request.tool.name}`}
       topLeft={<Chip label={kindLabel(request)} />}
       topRight={status}
       leading={<Avatar name={request.personName} />}

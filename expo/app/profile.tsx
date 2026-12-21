@@ -6,6 +6,8 @@ import { Avatar } from "@/components/paper/Avatar";
 import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
 import { useMe } from "@/lib/me";
+import { useNotificationPermission } from "@/lib/os/notifications";
+import { forgetThisPhone } from "@/lib/push";
 import { signOut, useSession } from "@/lib/supabase-auth";
 import { readable } from "@/lib/layout";
 import { depth, useThemeColors } from "@/lib/theme";
@@ -28,17 +30,19 @@ export default function ProfileScreen() {
   const { me, loading, problem, reload } = useMe();
   const { session } = useSession();
   const email = session?.user.email ?? "";
+  const notifications = useNotificationPermission();
+  const leave = () => void forgetThisPhone().then(signOut);
   const name = me?.displayName ?? (loading ? "…" : "Your account");
 
   // Signing out is easy to tap by mistake, and there is no undo for it.
   const confirmSignOut = () => {
     if (Platform.OS === "web") {
-      void signOut();
+      leave();
       return;
     }
     Alert.alert("Sign out?", "You'll need your email and password to sign in again.", [
       { text: "Cancel", style: "cancel" },
-      { text: "Sign out", style: "destructive", onPress: () => void signOut() },
+      { text: "Sign out", style: "destructive", onPress: leave },
     ]);
   };
 
@@ -91,6 +95,17 @@ export default function ProfileScreen() {
             <Row label="Groups" value={me ? String(me.groupCount) : "…"} />
           </View>
         )}
+        {Platform.OS === "ios" && notifications.state === "denied" ? (
+          <View className="mt-group gap-stack rounded-card bg-card p-inset" style={depth.card}>
+            <Text className="font-jk-bold text-[17px]">Notifications are off</Text>
+            <Text className="text-[15px] leading-[21px] text-muted-foreground">
+              Turn them on in Settings to hear when a request is approved.
+            </Text>
+            <Button variant="tinted" className="self-start" onPress={notifications.openSettings}>
+              Open Settings
+            </Button>
+          </View>
+        ) : null}
         <Button variant="tinted" className="mt-group" onPress={confirmSignOut}>
           Sign out
         </Button>

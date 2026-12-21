@@ -55,7 +55,8 @@
           "cameraPermission": "HasIt uses the camera so you can photograph your tools and add them to your list.",
           "microphonePermission": false
         }
-      ]
+      ],
+      "expo-notifications"
     ],
     "android": {
       "package": "app.p848920849a3a4aa586c22c3699081a27"

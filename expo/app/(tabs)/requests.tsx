@@ -1,6 +1,7 @@
 import { Image } from "expo-image";
+import { router } from "expo-router";
 import { useState } from "react";
-import { FlatList, Platform, View } from "react-native";
+import { FlatList, Platform, Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useTabBarClearance } from "@/components/floating-tab-bar";
@@ -33,7 +34,12 @@ function RequestCard({ request }: { request: ToolRequest }) {
 
   return (
     <View className="gap-item rounded-card bg-card p-inset" style={depth.card}>
-      <View className="flex-row items-center gap-item">
+      <Pressable
+        onPress={() => router.push({ pathname: "/request/[id]", params: { id: request.id } })}
+        accessibilityRole="button"
+        accessibilityLabel={`Open the request for ${tool.name}`}
+        className="min-h-[44px] flex-row items-center gap-item active:opacity-70"
+      >
         <View className="h-[64px] w-[64px] overflow-hidden rounded-control bg-secondary">
           {photo ? <Image source={photo} contentFit="cover" style={{ width: "100%", height: "100%" }} accessible={false} /> : null}
         </View>
@@ -46,7 +52,7 @@ function RequestCard({ request }: { request: ToolRequest }) {
             {shortDay(request.startDate)} to {shortDay(request.endDate)}
           </Text>
         </View>
-      </View>
+      </Pressable>
       <View className="flex-row">
         <Chip label={request.overdue ? "Overdue" : request.statusLabel} tone={statusTone(request)} />
       </View>

@@ -39,7 +39,7 @@
 - Each page is a file under `src/routes`; the page component stays in `src/pages`. Public marketing pages sit under `_marketing`, signed-in pages under `_authenticated/_app`. Why: the `_authenticated` layout holds `RequireAuth`, so a page placed there cannot be reached signed out.
 - Navigation imports come from `@/lib/router-compat` (`Link`, `Navigate`, `useNavigate`, `useParams`, `useSearchParams`, `useLocation`), not straight from `@tanstack/react-router`. Why: existing call sites use react-router calling conventions, and a bare-string `navigate` on the TanStack import does nothing.
 - Pages are rendered on the server first: no `window`, `document` or `localStorage` at module scope. Why: such a module crashes the page before it reaches the browser.
-- The five edge functions stay on Supabase and are not moved into the app's server. Why: they need the service role key, which the app server does not have.
+- The five existing edge functions stay on Supabase; new backend logic goes in the app's server (server routes or server functions), which now has the service role key. Why: new edge functions are not created on this stack.
 
 ## Phone app (Expo)
 - The phone app lives in `expo/` (Expo Router, NativeWind); the Capacitor files stay but are not the phone app. Why: Lovable builds and ships the Expo app; Capacitor was the earlier wrapper.
@@ -48,3 +48,4 @@
 - The phone reads and writes data only through operations declared in `src/routes/api/public/` (shapes in `src/lib/api-schemas/phone.ts`, loading in `src/lib/phone-api.server.ts`) and called from the generated `expo/lib/api.gen.ts`; its Supabase client is for sign-in only. Why: installed builds keep calling the operations they shipped with, and the database's own rules still decide what each person sees.
 - Who may take which step on a borrow request is decided in `src/utils/requestActions.ts` and enforced by the `updateRequest` operation; the phone only shows the steps the backend offers (`can…` fields). Why: the table's own access rule lets both sides change a request.
 - A step on a request from the phone is sent only when its Undo time is over (`expo/lib/requests.ts`). Why: status changes notify the other person, and an undone tap must not.
+- The approval push is sent by `src/lib/approval-push.server.ts`, reached only through `/api/public/hooks/approval-push`, which a database trigger on `notifications` calls with the notice id and its one-time `push_nonce`; phones register in `push_devices` through the `registerPushDevice` operation. Why: the hook is public, so it sends nothing unless an unused, recent notice matches, and at most once.

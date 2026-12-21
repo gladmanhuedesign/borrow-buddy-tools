@@ -1,5 +1,5 @@
 import { Image } from "expo-image";
-import { Stack, useLocalSearchParams } from "expo-router";
+import { router, Stack, useLocalSearchParams } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import { ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -7,10 +7,13 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Avatar } from "@/components/paper/Avatar";
 import { Chip } from "@/components/paper/Chip";
 import { ListState } from "@/components/paper/ListState";
+import { NotifyCard } from "@/components/requests/NotifyCard";
+import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
 import { getTool } from "@/lib/api.gen";
 import { shortDay } from "@/lib/dates";
 import { readable } from "@/lib/layout";
+import { firstName } from "@/lib/request-dates";
 import { pickToolPhoto } from "@/lib/photos";
 import { symbolProps } from "@/lib/symbols";
 import { depth, useThemeColors } from "@/lib/theme";
@@ -128,6 +131,33 @@ export default function ToolScreen() {
             </>
           ) : null}
         </View>
+
+        {data?.openRequestId ? (
+          <View className="mt-group gap-item">
+            <Button
+              variant="tinted"
+              className="bg-brand-soft"
+              onPress={() => router.push({ pathname: "/request/[id]", params: { id: data.openRequestId ?? "" } })}
+              accessibilityLabel={`Request sent. ${firstName(tool.ownerName)} will reply. Open the request`}
+            >
+              {`Request sent · ${firstName(tool.ownerName)} will reply`}
+            </Button>
+            <NotifyCard ownerName={tool.ownerName} />
+          </View>
+        ) : data?.canRequest ? (
+          <View className="mt-group gap-stack">
+            <Button
+              disabled={tool.status !== "available"}
+              className={tool.status !== "available" ? "opacity-50" : undefined}
+              onPress={() => router.push({ pathname: "/request/new", params: { toolId: tool.id } })}
+            >
+              Request to Borrow
+            </Button>
+            {tool.status !== "available" ? (
+              <Text className="text-center text-[15px] text-muted-foreground">You can ask once it's available again.</Text>
+            ) : null}
+          </View>
+        ) : null}
       </View>
     </ScrollView>
   );
