@@ -13,7 +13,6 @@ Build scope: Phase B only, in three steps (B1, B2, B3). No publishing. No change
 |---|---|
 | "Snap a tool" opens a sheet: Take photos / Choose from photos (up to 20) / Add without a photo | Same sheet, opened from a button with the tab bar and from My Tools |
 | Camera returns to a tray after each shot | Native camera stays open; each shot drops into the tray along the bottom; "Done · 3" |
-| Checked 3 at a time; "Start reviewing · 3 ready" as soon as the first finish | Same |
 | Review one tool at a time: "Tool 1 of 5", Retake, "AI filled · 94% sure", Name, Brand, Type, Category, Condition chips, Power chips (the app's existing labels, e.g. "Corded/Electric"), collapsed sections, "Who can see it", "Save & next" | Same fields, same order, same labels |
 | Under 70% sure: amber flag, empty name, 2 to 3 names to tap | Same |
 | The AI never overwrites what you typed | Same |
@@ -39,7 +38,6 @@ One difference from the website: on the phone the camera stays open, so the flas
 - "Request" on another person's tool page: start date, end date, optional note. Only shown when the backend says you may request that tool.
 - After sending: stay on the tool page, button "Request sent · Sam will reply", tap opens the request.
 - New request page: tool, dates, status, the existing steps (approve, decline, cancel, pickup, return, with Undo as today), the messages and a box to write one.
-- Rows in Requests and Home open the request page.
 - Messages load when the page opens, when you pull down, and every 10 seconds while it is open.
 
 ### B3: motion and haptics
@@ -56,14 +54,14 @@ Each step leaves the app working on its own, so you can stop after any of them.
 2. You test the website signed in. This is still open from A1 and A2, and publishing puts everything live at once: the move to the new foundation, the HasIt rename, the new add-tool flow, the motion and the public pages. The published site today is still the old "Borrow Buddy" version.
 3. The website is published (only on your word). Needed for everything except the sign-in screen: the TestFlight app loads tools, groups, projects, requests, drafts and messages from the published website, and the published one has none of these yet. B1 and B2 each add new operations, so the website has to be published again after whichever step you want to test.
 4. Publish, then App Store, in the phone preview: finish the App Store Connect setup. Needs a paid Apple Developer Program membership.
-5. Upload to TestFlight. This is also the native rebuild: it builds the app fresh with the camera, photo library, photo shrinking and share sheet, the two permission texts, and the HasIt icon and splash. Expect up to about 15 minutes.
+5. Upload to TestFlight. This is also the native rebuild: it builds the app fresh with the camera, photo library, photo shrinking and share sheet, the two permission texts, and the HasIt icon and splash.
 6. In App Store Connect, add yourself as a tester and install from the TestFlight app.
 
 Every later change to the phone app, even text only, needs a new Upload to TestFlight to reach testers.
 
 ## Estimate
 
-Your two real figures point in opposite directions (A1 2.8 against 10 to 15; A2 11.5 against 6 to 9). Motion and browser checking cost the most, new screens on existing rules cost the least. I cannot see credit use from here, so these ranges lean on those two figures.
+Your two real figures point in opposite directions (A1 2.8 against 10 to 15; A2 11.5 against 6 to 9). I cannot see credit use from here, so these ranges lean on those two figures.
 
 | Step | Range | Why |
 |---|---|---|
@@ -106,4 +104,3 @@ Checks: tests for the queue, the timings table, the calendar file and the approv
 ## Optional ideas
 
 - Keep a pending tap visible when the request list refreshes during Undo (a known rough edge in the phone's Requests list, next to the code B2 touches).
-- Push notification when a request is approved.
