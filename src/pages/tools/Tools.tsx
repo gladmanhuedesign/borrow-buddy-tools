@@ -1,6 +1,6 @@
 
 import { useEffect, useState } from "react";
-import { Link, useNavigate } from "@/lib/router-compat";
+import { Link } from "@/lib/router-compat";
 import { useToolPhotos } from "@/hooks/useToolPhotos";
 import { Button } from "@/components/ui/button";
 import { Camera, Plus } from "lucide-react";
@@ -14,6 +14,8 @@ import { toast } from "@/components/ui/use-toast";
 import { UserAvatar } from "@/components/ui/user-avatar";
 import { useProfile } from "@/hooks/useProfile";
 import { PowerSourceIcon } from "@/components/tools/PowerSourceIcon";
+import { useAddTools } from "@/components/add-tool/AddToolsSheet";
+import { DraftsRow } from "@/components/add-tool/DraftsRow";
 
 interface Tool {
   id: string;
@@ -28,7 +30,7 @@ interface Tool {
 }
 
 const Tools = () => {
-  const navigate = useNavigate();
+  const { open: openAddTools } = useAddTools();
   const { currentUser } = useAuth();
   const { profile } = useProfile();
   const [tools, setTools] = useState<Tool[]>([]);
@@ -81,10 +83,12 @@ const Tools = () => {
   return (
     <div className="space-y-6">
       <div className="flex justify-end">
-        <Button onClick={() => navigate("/tools/add")} className="w-full sm:w-auto">
+        <Button onClick={openAddTools} className="w-full sm:w-auto">
           <Plus className="mr-2 h-4 w-4" /> Add Tool
         </Button>
       </div>
+
+      <DraftsRow />
 
       {loading ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5" aria-busy="true">
@@ -104,7 +108,7 @@ const Tools = () => {
             </CardDescription>
           </CardHeader>
           <CardContent className="flex justify-center pb-6">
-            <Button onClick={() => navigate("/tools/add")}>
+            <Button onClick={openAddTools}>
               <Plus className="mr-2 h-4 w-4" /> Add Your First Tool
             </Button>
           </CardContent>

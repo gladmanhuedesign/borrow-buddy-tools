@@ -1,11 +1,11 @@
 
-import { useNavigate } from "@/lib/router-compat";
+import { useAddTools } from "@/components/add-tool/AddToolsSheet";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { PlusCircle } from "lucide-react";
 
 export const QuickActions = () => {
-  const navigate = useNavigate();
+  const { open: openAddTools } = useAddTools();
 
   return (
     <Card>
@@ -15,7 +15,7 @@ export const QuickActions = () => {
       <CardContent>
         <Button 
           variant="action"
-          onClick={() => navigate("/tools/add")}
+          onClick={openAddTools}
           className="w-full h-auto rounded-[20px] py-5 md:py-6 text-left flex items-center justify-start space-x-4"
         >
           <PlusCircle className="h-6 w-6" /> 

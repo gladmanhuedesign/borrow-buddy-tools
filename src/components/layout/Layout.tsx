@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Outlet, useLocation } from "@/lib/router-compat";
 import MobileNavigation from "./MobileNavigation";
 import PageHeader from "./PageHeader";
+import { AddToolsProvider } from "@/components/add-tool/AddToolsSheet";
 import { PageHeaderContext, todayKicker, type PageHeaderContent } from "./page-header-context";
 
 const sectionTitles: [string, string][] = [
@@ -27,6 +28,7 @@ const Layout = () => {
 
   return (
     <PageHeaderContext.Provider value={setHeader}>
+      <AddToolsProvider>
       <div className="relative min-h-screen">
         <PageHeader {...(header ?? defaultHeader(pathname))} size={pathname === "/dashboard" ? "home" : "inner"} />
         <main
@@ -37,6 +39,7 @@ const Layout = () => {
         </main>
         <MobileNavigation />
       </div>
+      </AddToolsProvider>
     </PageHeaderContext.Provider>
   );
 };

@@ -16,6 +16,7 @@ import { NotificationDropdown } from "@/components/notifications/NotificationDro
 import { SearchInput } from "@/components/search/SearchInput";
 import { MobileSearchDialog } from "@/components/search/MobileSearchDialog";
 import { cn } from "@/lib/utils";
+import { useAddTools } from "@/components/add-tool/AddToolsSheet";
 
 const navLinks = [
   { label: "Home", href: "/dashboard" },
@@ -30,6 +31,7 @@ const focusRing =
 
 /** The nav row shown inside the shared page header. */
 const TopHeader = () => {
+  const { open: openAddTools } = useAddTools();
   const { currentUser, logout } = useAuth();
   const { profile } = useProfile();
   const { pathname } = useLocation();
@@ -107,8 +109,9 @@ const TopHeader = () => {
         <MobileSearchDialog />
         <NotificationDropdown />
 
-        <Link
-          to="/tools/add"
+        <button
+          type="button"
+          onClick={openAddTools}
           aria-label="Snap a tool"
           className={cn(
             "flex h-11 items-center gap-2 rounded-full bg-brand p-1.5 text-sm font-semibold text-brand-foreground transition-colors hover:bg-brand-strong sm:pr-4",
@@ -119,7 +122,7 @@ const TopHeader = () => {
             <Camera className="h-4 w-4" />
           </span>
           <span className="hidden whitespace-nowrap sm:inline">Snap a tool</span>
-        </Link>
+        </button>
 
         <DropdownMenu>
           <DropdownMenuTrigger asChild>

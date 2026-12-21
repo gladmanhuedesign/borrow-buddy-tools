@@ -1,6 +1,7 @@
 
 import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "@/lib/router-compat";
+import { useAddTools } from "@/components/add-tool/AddToolsSheet";
 import { useToolPhotos } from "@/hooks/useToolPhotos";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -83,6 +84,7 @@ type GroupWithMembers = {
 const GroupDetail = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const { open: openAddTools } = useAddTools();
   const { currentUser } = useAuth();
   const [inviteDialogOpen, setInviteDialogOpen] = useState(false);
   const [inviting, setInviting] = useState(false);
@@ -443,7 +445,7 @@ const GroupDetail = () => {
         <TabsContent value="tools" className="pt-4">
           <div className="flex justify-between items-center mb-4">
             <h2 className="text-lg font-semibold">Group Tools</h2>
-            <Button size="sm" onClick={() => navigate("/tools/add")}>
+            <Button size="sm" onClick={openAddTools}>
               <Plus className="mr-2 h-4 w-4" /> Add Tool
             </Button>
           </div>
@@ -463,7 +465,7 @@ const GroupDetail = () => {
                 </CardDescription>
               </CardHeader>
               <CardContent className="flex justify-center pb-6">
-                <Button onClick={() => navigate("/tools/add")}>
+                <Button onClick={openAddTools}>
                   <Plus className="mr-2 h-4 w-4" /> Add a Tool
                 </Button>
               </CardContent>

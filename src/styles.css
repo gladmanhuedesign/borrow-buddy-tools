@@ -83,6 +83,8 @@
   --color-danger-soft: var(--danger-soft);
   --color-warning: var(--warning);
   --color-warning-soft: var(--warning-soft);
+  --color-amber: var(--amber);
+  --color-amber-soft: var(--amber-soft);
   --color-header: var(--header);
   --color-header-border: var(--header-border);
   --color-action: var(--action);
@@ -126,6 +128,8 @@
   --danger-soft: oklch(0.9377 0.0282 25.26); /* #FDE4E1 */
   --warning: oklch(0.4648 0.0987 73.56); /* #7A4F00 pending */
   --warning-soft: oklch(0.9683 0.0407 90.37); /* #FFF4D6 */
+  --amber: oklch(0.6264 0.1248 70.45); /* #B7791F amber icons and borders only; amber words use --warning */
+  --amber-soft: oklch(0.9609 0.0273 83.54); /* #FBF1DE */
   --destructive: oklch(0.4663 0.1628 29.06);
   --destructive-foreground: oklch(1 0 0);
   --header: oklch(0.987 0.004 106.47); /* #FBFBF8 */

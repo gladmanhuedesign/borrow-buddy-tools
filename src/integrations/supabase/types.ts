@@ -403,6 +403,110 @@ export type Database = {
         }
         Relationships: []
       }
+      tool_drafts: {
+        Row: {
+          ai_alternatives: NonNullable<Json>
+          ai_confidence: number | null
+          ai_filled: string[]
+          batch_id: string
+          brand: string | null
+          category_id: string | null
+          common_projects: string | null
+          common_uses: string | null
+          condition: string | null
+          created_at: string
+          hidden_group_ids: string[]
+          how_to_use: string | null
+          id: string
+          image_path: string | null
+          image_url: string | null
+          name: string | null
+          owner_id: string
+          position: number
+          power_source: string | null
+          safety_tips: string | null
+          short_description: string | null
+          status: string
+          tool_type: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          ai_alternatives?: NonNullable<Json>
+          ai_confidence?: number | null
+          ai_filled?: string[]
+          batch_id?: string
+          brand?: string | null
+          category_id?: string | null
+          common_projects?: string | null
+          common_uses?: string | null
+          condition?: string | null
+          created_at?: string
+          hidden_group_ids?: string[]
+          how_to_use?: string | null
+          id?: string
+          image_path?: string | null
+          image_url?: string | null
+          name?: string | null
+          owner_id?: string
+          position?: number
+          power_source?: string | null
+          safety_tips?: string | null
+          short_description?: string | null
+          status?: string
+          tool_type?: string | null
+          updated_at?: string
+        }
+        Update: {
+          ai_alternatives?: NonNullable<Json>
+          ai_confidence?: number | null
+          ai_filled?: string[]
+          batch_id?: string
+          brand?: string | null
+          category_id?: string | null
+          common_projects?: string | null
+          common_uses?: string | null
+          condition?: string | null
+          created_at?: string
+          hidden_group_ids?: string[]
+          how_to_use?: string | null
+          id?: string
+          image_path?: string | null
+          image_url?: string | null
+          name?: string | null
+          owner_id?: string
+          position?: number
+          power_source?: string | null
+          safety_tips?: string | null
+          short_description?: string | null
+          status?: string
+          tool_type?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tool_drafts_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "tool_categories"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tool_drafts_owner_id_fkey"
+            columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tool_drafts_tool_type_fkey"
+            columns: ["tool_type"]
+            isOneToOne: false
+            referencedRelation: "tool_types"
+            referencedColumns: ["slug"]
+          },
+        ]
+      }
       tool_group_visibility: {
         Row: {
           created_at: string
@@ -870,6 +974,7 @@ export type Database = {
         Args: { p_request_status: string }
         Returns: string
       }
+      publish_tool_draft: { Args: { p_draft_id: string }; Returns: string }
       tool_shared_groups: {
         Args: { p_owner_id: string; p_tool_id: string; p_viewer: string }
         Returns: string[]
