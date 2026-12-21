@@ -10,7 +10,7 @@ export const space = { inline: 4, stack: 8, item: 12, inset: 16, margin: 20, gro
 // One device pixel: the width of every separator line (`border-hairline`, `h-hairline` in classes).
 export const hairline = StyleSheet.hairlineWidth;
 
-// Borrow Buddy's idea: the tool's photo is the tile, with a white paper label floating on it ("Paper band").
+// HasIt's idea: the tool's photo is the tile, with a white paper label floating on it ("Paper band").
 // Type: Plus Jakarta Sans 400-800. Motion verb: set down.
 // Hex mirror of the RGB channels in global.css — change a token in both places.
 export const palette = {
@@ -52,7 +52,7 @@ export const palette = {
     destructiveForeground: "#280805",
     border: "#343c37",
     input: "#28302b",
-    brand: "#6fc49c",
+    brand: "#5fbf92",
     brandForeground: "#121714",
     brandTint: "#23382e",
     dangerSoft: "#461814",

@@ -6,11 +6,11 @@ const Privacy = () => (
   <LegalPage
     kicker="Privacy"
     title="Privacy notice (draft)"
-    intro="What Borrow Buddy stores, who can see it, and what is recorded when you visit."
+    intro="What HasIt stores, who can see it, and what is recorded when you visit."
   >
     <LegalSection title="Who is responsible">
       <p>
-        <Gap>the legal name and address of the person or company that runs Borrow Buddy</Gap>
+        <Gap>the legal name and address of the person or company that runs HasIt</Gap>
       </p>
       <p>
         <Gap>a contact address for privacy questions</Gap> Until then, see the <Link to={routes.contact}>Contact page</Link>.

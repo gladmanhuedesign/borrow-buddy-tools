@@ -1,6 +1,7 @@
 import { Link, useLocation } from "@/lib/router-compat";
 import { useAuth } from "@/contexts/AuthContext";
-import { Camera, Wrench, Menu, User, Settings, HelpCircle, LogOut } from "lucide-react";
+import { Camera, Menu, User, Settings, HelpCircle, LogOut } from "lucide-react";
+import { HasItLogo } from "@/components/brand/HasItLogo";
 import { UserAvatar } from "@/components/ui/user-avatar";
 import { useProfile } from "@/hooks/useProfile";
 import {
@@ -75,8 +76,7 @@ const TopHeader = () => {
           to="/dashboard"
           className={cn("flex min-h-11 shrink-0 items-center gap-2 rounded-full font-extrabold text-foreground", focusRing)}
         >
-          <Wrench className="h-5 w-5" />
-          <span className="md:hidden lg:inline">Borrow Buddy</span>
+          <HasItLogo size={20} wordClassName="md:hidden lg:inline" />
         </Link>
 
         <nav aria-label="Main" className="hidden items-center gap-1 rounded-full bg-card p-1.5 shadow-card md:flex">

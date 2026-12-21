@@ -90,7 +90,7 @@ const Help = () => {
                 Getting Started
               </CardTitle>
               <CardDescription>
-                New to Borrow Buddy? Here's how to get started.
+                New to HasIt? Here's how to get started.
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-3">
@@ -170,7 +170,7 @@ const Help = () => {
               Frequently Asked Questions
             </CardTitle>
             <CardDescription>
-              Quick answers to common questions about Borrow Buddy.
+              Quick answers to common questions about HasIt.
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -199,7 +199,9 @@ const Help = () => {
               <Mail className="h-5 w-5 text-primary" />
               <div>
                 <h4 className="font-medium">Email Support</h4>
-                <p className="text-sm text-muted-foreground">support@toolshare.com</p>
+                <p className="mt-1 rounded-lg border-2 border-dashed border-warning bg-warning-soft px-3 py-1.5 text-sm font-bold text-warning">
+                  Contact email to come
+                </p>
               </div>
             </div>
           </CardContent>

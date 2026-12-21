@@ -75,6 +75,7 @@
   --color-brand: var(--brand);
   --color-brand-foreground: var(--brand-foreground);
   --color-brand-strong: var(--brand-strong);
+  --color-brand-on-dark: var(--brand-on-dark);
   --color-brand-soft: var(--brand-soft);
   --color-brand-tint: var(--brand-tint);
   --color-ink-soft: var(--ink-soft);
@@ -114,6 +115,7 @@
   --accent-foreground: oklch(0.2723 0.0189 160.77);
   --brand: oklch(0.5314 0.0937 161.83); /* #2F7D5B accent green */
   --brand-foreground: oklch(1 0 0);
+  --brand-on-dark: oklch(0.7337 0.1135 161.39); /* #5FBF92 accent on dark surfaces */
   --brand-strong: oklch(0.4133 0.0697 161.51); /* #22573F links */
   --brand-soft: oklch(0.9472 0.0168 164.67);
   --brand-tint: oklch(0.8979 0.0259 161.89); /* #CFE3D8 soft green chips */

@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Borrow Buddy",
+    "name": "HasIt",
     "slug": "p848920849a3a4aa586c22c3699081a27",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -29,7 +29,16 @@
       "expo-web-browser",
       "expo-image",
       "expo-font",
-      "expo-secure-store"
+      "expo-secure-store",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-mark.png",
+          "imageWidth": 200,
+          "resizeMode": "contain",
+          "backgroundColor": "#1F2A24"
+        }
+      ]
     ],
     "android": {
       "package": "app.p848920849a3a4aa586c22c3699081a27"

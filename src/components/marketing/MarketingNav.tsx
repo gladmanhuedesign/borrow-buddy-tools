@@ -4,20 +4,17 @@ import { Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { navLinks, routes } from "@/content/marketing";
-import { LogoMark } from "./illustrations";
+import { HasItLogo } from "@/components/brand/HasItLogo";
 
 export const Logo = ({ className }: { className?: string }) => (
   <Link
     to={routes.home}
     className={cn(
-      "flex min-h-11 items-center gap-2 rounded-lg text-xl font-extrabold text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
+      "flex min-h-11 items-center rounded-lg focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
       className,
     )}
   >
-    <span className="flex h-[30px] w-[30px] items-center justify-center rounded-[9px] bg-primary">
-      <LogoMark className="h-4 w-4 text-primary-foreground" />
-    </span>
-    Borrow Buddy
+    <HasItLogo size={22} />
   </Link>
 );
 

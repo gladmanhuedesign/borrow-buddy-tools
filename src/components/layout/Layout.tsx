@@ -18,7 +18,7 @@ const sectionTitles: [string, string][] = [
 
 const defaultHeader = (pathname: string): PageHeaderContent => {
   const match = sectionTitles.find(([path]) => pathname === path || pathname.startsWith(`${path}/`));
-  return { kicker: todayKicker(), title: match ? match[1] : "Borrow Buddy" };
+  return { kicker: todayKicker(), title: match ? match[1] : "HasIt" };
 };
 
 const Layout = () => {

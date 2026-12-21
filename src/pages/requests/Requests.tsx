@@ -242,7 +242,7 @@ const Requests = () => {
   const getStatusColor = (status: ToolRequest["status"]) => {
     switch (status) {
       case 'pending': return 'text-yellow-600';
-      case 'approved': return 'text-green-600';
+      case 'approved': return 'text-brand';
       case 'picked_up': return 'text-blue-600';
       case 'return_pending': return 'text-orange-600';
       case 'denied': return 'text-red-600';
@@ -382,7 +382,7 @@ const Requests = () => {
                             {new Date(request.start_date).toLocaleDateString()} - {new Date(request.end_date).toLocaleDateString()}
                           </div>
                           {request.picked_up_at && (
-                            <div className="text-xs text-green-600">
+                            <div className="text-xs text-brand">
                               Picked up: {new Date(request.picked_up_at).toLocaleDateString()}
                             </div>
                           )}
@@ -441,7 +441,7 @@ const Requests = () => {
                           {new Date(request.start_date).toLocaleDateString()} - {new Date(request.end_date).toLocaleDateString()}
                         </div>
                         {request.picked_up_at && (
-                          <div className="text-xs text-green-600">
+                          <div className="text-xs text-brand">
                             Picked up: {new Date(request.picked_up_at).toLocaleDateString()}
                           </div>
                         )}

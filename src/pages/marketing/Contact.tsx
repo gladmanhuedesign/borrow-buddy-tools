@@ -8,7 +8,7 @@ const Contact = () => (
         <Kicker>Contact</Kicker>
         <H1 className="max-w-[720px]">Get in touch.</H1>
         <p className="mt-4 max-w-[540px] text-lg text-ink-soft sm:text-[19px]">
-          Questions about Borrow Buddy, or something not working as it should?
+          Questions about HasIt, or something not working as it should?
         </p>
       </Wrap>
     }

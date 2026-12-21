@@ -138,10 +138,3 @@ export const ChecklistArt = (p: IllustrationProps) => (
     <circle cx="63" cy="143" r="8" fill={tint} fillOpacity={0.18} />
   </Line>
 );
-
-/** The small wrench mark used in the Borrow Buddy logo. */
-export const LogoMark = (p: IllustrationProps) => (
-  <Line viewBox="0 0 24 24" strokeWidth={2.4} strokeLinejoin="miter" {...p}>
-    <path d="M4 20l9-9M13 11a5 5 0 1 0 6-7l-3 3-3-1-1-3 3-3a5 5 0 0 0-7 6" />
-  </Line>
-);

@@ -26,7 +26,7 @@ export const navLinks = [
   { label: "Trust & FAQ", to: routes.trust },
 ] as const;
 
-export const tagline = "Know what you own, and who has it. Share tools with the people you trust.";
+export const tagline = "Know who has it";
 
 export interface Faq {
   question: string;
@@ -54,7 +54,7 @@ export const homeFaqs: Faq[] = [
 
 /** The full list on the Trust & FAQ page. */
 export const allFaqs: Faq[] = [
-  { question: "Is Borrow Buddy free?", answer: "Yes, for groups of friends and neighbours." },
+  { question: "Is HasIt free?", answer: "Yes, for groups of friends and neighbours." },
   {
     question: "Who can see my tools?",
     answer:
@@ -63,7 +63,7 @@ export const allFaqs: Faq[] = [
   {
     question: "What if something gets damaged?",
     answer:
-      "Agree it between you, as you would without the app. Each loan keeps its dates and messages, so the record is clear. Borrow Buddy does not provide insurance.",
+      "Agree it between you, as you would without the app. Each loan keeps its dates and messages, so the record is clear. HasIt does not provide insurance.",
   },
   {
     question: "Can someone request a tool they can't see?",
@@ -76,7 +76,7 @@ export const allFaqs: Faq[] = [
   },
   {
     question: "Is there an app?",
-    answer: "Borrow Buddy works in any browser and installs on your phone.",
+    answer: "HasIt works in any browser and installs on your phone.",
   },
 ];
 
@@ -90,51 +90,51 @@ const SITE = "https://borrow-buddy-tools.lovable.app";
 /** Each public page's own title (under 60 characters), description (under 160) and path. */
 export const pageMeta = {
   home: {
-    title: "Borrow Buddy — know what you own, and who has it",
+    title: "HasIt — Know who has it",
     description:
-      "Snap your tools, share them with the people next door, and keep a simple record of who has what and when it is due back.",
+      "Know who has it. Snap your tools, share them with the people next door, and keep a simple record of who has what and when it is due back.",
     path: "/",
   },
   howItWorks: {
-    title: "How Borrow Buddy works — shed, groups, loans, projects",
+    title: "How HasIt works — shed, groups, loans, projects",
     description:
       "Snap a tool to add it, share it with the groups you choose, lend and get it back with a clear record, and plan projects around the tools nearby.",
     path: "/how-it-works",
   },
   communities: {
-    title: "Borrow Buddy for streets, buildings and DIY clubs",
+    title: "HasIt for streets, buildings and DIY clubs",
     description:
       "One shared group for your street, building, allotment or club, so everyone can see which tools are around and who has them.",
     path: "/communities",
   },
   trust: {
-    title: "Trust, safety and FAQ — Borrow Buddy",
+    title: "Trust, safety and FAQ — HasIt",
     description:
-      "Who can see your tools, what record each loan keeps, good lending habits, and answers to common questions about Borrow Buddy.",
+      "Who can see your tools, what record each loan keeps, good lending habits, and answers to common questions about HasIt.",
     path: "/trust-and-safety",
   },
   about: {
-    title: "About Borrow Buddy",
+    title: "About HasIt",
     description:
-      "Borrow Buddy is tool sharing for neighbours and friends: a simple record of what you own, who you lent it to, and when it is due back.",
+      "HasIt is tool sharing for neighbours and friends: a simple record of what you own, who you lent it to, and when it is due back.",
     path: "/about",
   },
   contact: {
-    title: "Contact Borrow Buddy",
+    title: "Contact HasIt",
     description:
-      "How to reach Borrow Buddy with questions or problems, and where to find answers to common questions.",
+      "How to reach HasIt with questions or problems, and where to find answers to common questions.",
     path: "/contact",
   },
   privacy: {
-    title: "Privacy notice (draft) — Borrow Buddy",
+    title: "Privacy notice (draft) — HasIt",
     description:
-      "Draft privacy notice: what Borrow Buddy stores about your account, tools and loans, who can see it, and what is recorded when you visit.",
+      "Draft privacy notice: what HasIt stores about your account, tools and loans, who can see it, and what is recorded when you visit.",
     path: "/privacy",
   },
   terms: {
-    title: "Terms of use (draft) — Borrow Buddy",
+    title: "Terms of use (draft) — HasIt",
     description:
-      "Draft terms of use for Borrow Buddy: what the service is, that lending is between members, and the points still to be completed.",
+      "Draft terms of use for HasIt: what the service is, that lending is between members, and the points still to be completed.",
     path: "/terms",
   },
 } as const;

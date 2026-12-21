@@ -38,7 +38,7 @@ const TrustAndSafety = () => (
           <Kicker>Trust & safety</Kicker>
           <H1>Lend to people you know, and keep a clear record.</H1>
           <p className="mt-4 max-w-[540px] text-lg text-ink-soft sm:text-[19px]">
-            Borrow Buddy is for groups who already trust each other. Here's what we do to keep it that way.
+            HasIt is for groups who already trust each other. Here's what we do to keep it that way.
           </p>
         </div>
         <ShieldArt className="hidden w-[200px] justify-self-center min-[900px]:block" />

@@ -21,6 +21,7 @@
 - Public pages use only bundled static images (pointers in `src/assets`), never private storage or signed links, and each sets its head tags in its route file with `head: () => pageHead(...)`. Why: they must work for signed-out visitors and crawlers.
 
 ## Styling
+- The logo is drawn only by `HasItLogo` (`src/components/brand/HasItLogo.tsx` on the web, `expo/components/paper/HasItLogo.tsx` on the phone); no screen writes the product name as its own logo. Why: the capital I is a drawn glyph, and plain text reads as a lowercase l.
 - Colours, shadows and radii come from the theme tokens in `src/styles.css` (Tailwind v4, no `tailwind.config.ts`) (including status tokens `brand`, `danger`, `warning` and their `-soft` backgrounds); components never use raw colour utilities. Why: one visual style across the app.
 - Signed-in pages get their title from the shared header: set it with `usePageHeader` (`src/components/layout/page-header-context.ts`) instead of rendering an `<h1>`; `Layout` supplies a per-route default. Why: one header component, one `<h1>` per page.
 

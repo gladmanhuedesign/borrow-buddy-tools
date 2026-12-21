@@ -17,7 +17,7 @@ import { reportLovableError } from "@/lib/lovable-error-reporting";
 import NotFound from "@/pages/NotFound";
 import appCss from "../styles.css?url";
 
-const TITLE = "Borrow Buddy — know what you own, and who has it";
+const TITLE = "HasIt — Know who has it";
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   head: () => ({
@@ -28,25 +28,27 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       {
         name: "description",
         content:
-          "Snap your tools, share them with the people next door, and keep a simple record of who has what and when it is due back.",
+          "Know who has it. Snap your tools, share them with the people next door, and keep a simple record of who has what and when it is due back.",
       },
       // Home-screen install
-      { name: "theme-color", content: "#FBFBF8" },
+      { name: "theme-color", content: "#1F2A24" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" },
-      { name: "apple-mobile-web-app-title", content: "Borrow Buddy" },
+      { name: "apple-mobile-web-app-title", content: "HasIt" },
       { property: "og:title", content: TITLE },
       {
         property: "og:description",
         content:
-          "Tool sharing for neighbours and friends: snap your tools, share them with people you trust, and always know who has what.",
+          "Know who has it. Tool sharing for neighbours and friends: snap your tools, share them with people you trust, and always know who has what.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
-      { rel: "apple-touch-icon", href: "/pwa-192x192.png" },
+      { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
+      { rel: "icon", type: "image/png", sizes: "32x32", href: "/favicon-32.png" },
+      { rel: "apple-touch-icon", sizes: "180x180", href: "/apple-touch-icon.png" },
       { rel: "manifest", href: "/manifest.webmanifest" },
       // Plus Jakarta Sans
       { rel: "preconnect", href: "https://fonts.googleapis.com" },

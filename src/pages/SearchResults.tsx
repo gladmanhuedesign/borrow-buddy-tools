@@ -110,7 +110,7 @@ const SearchResults = () => {
   const getStatusColor = (status: string) => {
     switch (status) {
       case 'available':
-        return 'bg-green-100 text-green-800';
+        return 'bg-brand-soft text-brand-strong';
       case 'borrowed':
         return 'bg-yellow-100 text-yellow-800';
       case 'unavailable':

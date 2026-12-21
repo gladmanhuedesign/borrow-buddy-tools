@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { KeyboardAvoidingView, Platform, ScrollView, type TextInputInstance, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { HasItLogo } from "@/components/paper/HasItLogo";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Text } from "@/components/ui/Text";
@@ -45,7 +46,7 @@ export default function SignInScreen() {
         contentContainerStyle={{ flexGrow: 1, justifyContent: "center", paddingTop: insets.top + 24, paddingBottom: insets.bottom + 24 }}
       >
         <View className="px-margin" style={readable}>
-          <Text className="font-jk-medium text-[15px] text-muted-foreground">Borrow Buddy</Text>
+          <HasItLogo size={22} className="mb-inline" />
           <Text accessibilityRole="header" className="mt-inline font-jk-extrabold text-[34px] leading-[40px]">
             Sign in
           </Text>

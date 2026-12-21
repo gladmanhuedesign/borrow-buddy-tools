@@ -498,7 +498,7 @@ const GroupDetail = () => {
                       <Badge 
                         className={`text-xs ${
                           tool.status === 'available' 
-                            ? 'bg-green-600 hover:bg-green-700 text-white' 
+                            ? 'bg-brand hover:bg-brand-strong text-brand-foreground' 
                             : tool.status === 'borrowed'
                             ? 'bg-orange-600 hover:bg-orange-700 text-white'
                             : tool.status === 'unavailable'

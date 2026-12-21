@@ -1,4 +1,4 @@
-# Native App PRD — Borrow Buddy
+# Native App PRD — HasIt
 
 **Version:** 1.0
 **Last Updated:** 2026-04-24
@@ -9,7 +9,7 @@
 
 ## 1. Executive Summary
 
-Borrow Buddy is a community-based tool sharing platform. Members of trusted private groups can list tools they own, browse what neighbors have, and run a full request → approve → pickup → return workflow. AI-powered photo recognition auto-fills tool metadata (brand, category, condition, power source) from a single photo.
+HasIt is a community-based tool sharing platform. Members of trusted private groups can list tools they own, browse what neighbors have, and run a full request → approve → pickup → return workflow. AI-powered photo recognition auto-fills tool metadata (brand, category, condition, power source) from a single photo.
 
 This document specifies everything a native engineering team needs to **recreate full functional parity** with the existing web app on iOS and Android, including data model, backend contract, business logic, screen inventory, user flows, and native-only concerns (camera, push, offline, deep links, biometrics).
 

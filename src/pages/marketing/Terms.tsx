@@ -6,23 +6,23 @@ const Terms = () => (
   <LegalPage
     kicker="Terms"
     title="Terms of use (draft)"
-    intro="The plain-language basis on which Borrow Buddy is offered today."
+    intro="The plain-language basis on which HasIt is offered today."
   >
-    <LegalSection title="What Borrow Buddy is">
+    <LegalSection title="What HasIt is">
       <p>
-        Borrow Buddy is a tool for keeping a record of the tools you own and sharing them with groups of people
+        HasIt is a tool for keeping a record of the tools you own and sharing them with groups of people
         you choose. It is free for groups of friends and neighbours.
       </p>
       <p>
-        <Gap>the legal name and address of the person or company that provides Borrow Buddy</Gap>
+        <Gap>the legal name and address of the person or company that provides HasIt</Gap>
       </p>
     </LegalSection>
 
     <LegalSection title="Lending is between members">
       <ul>
-        <li>Loans are arranged directly between the owner and the borrower. Borrow Buddy keeps the record: dates, pick-up, return and messages.</li>
+        <li>Loans are arranged directly between the owner and the borrower. HasIt keeps the record: dates, pick-up, return and messages.</li>
         <li>If something is damaged or lost, agree it between you, as you would without the app.</li>
-        <li>Borrow Buddy does not provide insurance.</li>
+        <li>HasIt does not provide insurance.</li>
       </ul>
     </LegalSection>
 
@@ -41,7 +41,7 @@ const Terms = () => (
 
     <LegalSection title="Still to be completed">
       <ul>
-        <li><Gap>who may use Borrow Buddy, including any minimum age</Gap></li>
+        <li><Gap>who may use HasIt, including any minimum age</Gap></li>
         <li><Gap>rules for acceptable use, and when an account can be suspended or closed</Gap></li>
         <li><Gap>liability, warranties and the governing law</Gap></li>
         <li><Gap>how changes to these terms will be announced, and the date they take effect</Gap></li>

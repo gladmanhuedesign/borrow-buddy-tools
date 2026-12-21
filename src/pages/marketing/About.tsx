@@ -10,7 +10,7 @@ const About = () => (
           <Kicker>About</Kicker>
           <H1>A simple record of what you own, and who has it.</H1>
           <p className="mt-4 max-w-[540px] text-lg text-ink-soft sm:text-[19px]">
-            Borrow Buddy is tool sharing for neighbours and friends: people who already know each other, and would
+            HasIt is tool sharing for neighbours and friends: people who already know each other, and would
             lend a ladder over the fence anyway.
           </p>
         </div>
@@ -30,7 +30,7 @@ const About = () => (
             week.
           </Lead>
           <Lead className="mt-3.5">
-            Borrow Buddy keeps a simple record: what you own, who you lent it to, and when it's due back.
+            HasIt keeps a simple record: what you own, who you lent it to, and when it's due back.
           </Lead>
         </div>
         <HandoverArt className="mx-auto max-w-[320px]" />
@@ -43,7 +43,7 @@ const About = () => (
         <H2 className="mt-2.5">Four parts, nothing more.</H2>
         <CheckList
           items={[
-            "Your shed: snap a tool and Borrow Buddy suggests its name, brand, power source and safety tips.",
+            "Your shed: snap a tool and HasIt suggests its name, brand, power source and safety tips.",
             "Groups: share with your street, your building or your friends, and hide any tool from any group.",
             "Borrowing: request, pick up and return, with dates and messages kept on each loan.",
             "Projects: describe a job and see which tools you own and who in your groups can lend the rest.",

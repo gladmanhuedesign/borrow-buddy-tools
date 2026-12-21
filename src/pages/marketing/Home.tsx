@@ -19,7 +19,7 @@ const steps = [
   {
     art: <CameraArt className="max-w-[200px]" />,
     title: "Snap your tools",
-    text: "Take a photo. Borrow Buddy recognises the tool and fills in its name, brand, power source and safety tips.",
+    text: "Take a photo. HasIt recognises the tool and fills in its name, brand, power source and safety tips.",
   },
   {
     art: <HousesArt className="max-w-[330px]" />,
@@ -50,7 +50,7 @@ const Home = () => {
         <Wrap className="grid items-center gap-10 pb-16 pt-8 min-[900px]:grid-cols-2 min-[900px]:gap-14 min-[900px]:pb-20 min-[900px]:pt-12">
           <div>
             <Kicker>Tool sharing for neighbours and friends</Kicker>
-            <H1 className="lg:text-[56px] lg:leading-[1.03]">Know what you own, and who has it.</H1>
+            <H1 className="lg:text-[56px] lg:leading-[1.03]">Know who has it.</H1>
             <p className="mt-4 max-w-[500px] text-lg text-ink-soft sm:text-[19px]">
               Snap your tools, share them with the people next door, and never wonder where the hammer went again.
             </p>
@@ -118,7 +118,7 @@ const Home = () => {
               doors down buys the same thing. When you do lend one out, it's gone from memory by the following week.
             </Lead>
             <Lead className="mt-3.5">
-              Borrow Buddy keeps a simple record: what you own, who you lent it to, and when it's due back.
+              HasIt keeps a simple record: what you own, who you lent it to, and when it's due back.
             </Lead>
           </div>
         </Split>
@@ -147,7 +147,7 @@ const Home = () => {
             <Kicker>Projects</Kicker>
             <H2 className="mt-2.5">Tell it the job. It tells you who has the tools.</H2>
             <Lead className="mt-4">
-              Describe a project, like "build a raised garden bed", and Borrow Buddy lists the tools you'll need,
+              Describe a project, like "build a raised garden bed", and HasIt lists the tools you'll need,
               which ones you already own, and who in your groups can lend you the rest.
             </Lead>
             <CtaButton to={routes.register} variant="outline" className="mt-6">Try a project</CtaButton>

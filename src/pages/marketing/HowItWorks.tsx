@@ -70,7 +70,7 @@ const HowItWorks = () => (
           <Kicker>1 · Your shed</Kicker>
           <H2 className="mt-2.5">Snap it once. It knows what it is.</H2>
           <Lead className="mt-3.5">
-            Point your camera at a tool. Borrow Buddy suggests the name, brand, power source and type, and adds
+            Point your camera at a tool. HasIt suggests the name, brand, power source and type, and adds
             common uses, how to use it and safety tips.
           </Lead>
           <CheckList

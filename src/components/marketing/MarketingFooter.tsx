@@ -1,5 +1,6 @@
 import { Link } from "@/lib/router-compat";
 import { routes, tagline } from "@/content/marketing";
+import { HasItLogo } from "@/components/brand/HasItLogo";
 
 const columns = [
   {
@@ -33,7 +34,7 @@ export const MarketingFooter = () => (
   <footer className="border-t border-border pb-10 pt-14">
     <div className="mx-auto grid max-w-[1200px] gap-8 px-5 sm:px-6 md:grid-cols-[minmax(0,1.6fr)_repeat(3,minmax(0,1fr))]">
       <div>
-        <p className="text-xl font-extrabold">Borrow Buddy</p>
+        <HasItLogo size={22} />
         <p className="mt-2 max-w-xs text-muted-foreground">{tagline}</p>
       </div>
       {columns.map((col) => (

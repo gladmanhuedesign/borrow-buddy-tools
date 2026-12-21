@@ -497,7 +497,7 @@ const RequestDetail = () => {
                 {request.picked_up_at && (
                   <div>
                     <h4 className="font-medium text-sm text-muted-foreground">Picked Up</h4>
-                    <p className="text-green-600">{new Date(request.picked_up_at).toLocaleDateString()}</p>
+                    <p className="text-brand">{new Date(request.picked_up_at).toLocaleDateString()}</p>
                   </div>
                 )}
 

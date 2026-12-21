@@ -44,7 +44,7 @@ export const LegalPage = ({
           role="note"
           className="rounded-[20px] border-2 border-dashed border-warning bg-warning-soft px-5 py-4 text-[17px] font-bold text-warning"
         >
-          Draft, not yet reviewed by a lawyer. This page describes how Borrow Buddy works today. It is not final
+          Draft, not yet reviewed by a lawyer. This page describes how HasIt works today. It is not final
           legal text, and the marked gaps still need to be completed.
         </p>
         <div className="mt-10">{children}</div>

@@ -51,11 +51,11 @@ const Install = () => {
             )}
           </div>
           <CardTitle className="text-2xl">
-            {isInstalled ? "App Installed!" : "Install Borrow Buddy"}
+            {isInstalled ? "App Installed!" : "Install HasIt"}
           </CardTitle>
           <CardDescription>
             {isInstalled 
-              ? "You can now use Borrow Buddy as a native app on your device"
+              ? "You can now use HasIt as a native app on your device"
               : "Get the full app experience on your device"
             }
           </CardDescription>

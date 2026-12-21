@@ -1,9 +1,9 @@
 # Database Schema Documentation
-# BorrowBuddy Tool Sharing Platform
+# HasIt Tool Sharing Platform
 
 ## Overview
 
-BorrowBuddy uses PostgreSQL via Supabase with Row-Level Security (RLS) enabled on all tables. The schema supports multi-tenant architecture through group-based access control.
+HasIt uses PostgreSQL via Supabase with Row-Level Security (RLS) enabled on all tables. The schema supports multi-tenant architecture through group-based access control.
 
 ## Schema Diagram
 

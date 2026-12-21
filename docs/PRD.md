@@ -1,9 +1,9 @@
 # Product Requirements Document (PRD)
-# BorrowBuddy - Tool Sharing Platform
+# HasIt - Tool Sharing Platform
 
 ## Executive Summary
 
-BorrowBuddy is a community-based tool sharing platform that enables users to lend and borrow tools within private groups. The platform uses AI-powered tool recognition to simplify the listing process and provides a complete request/approval workflow for managing tool borrowing.
+HasIt is a community-based tool sharing platform that enables users to lend and borrow tools within private groups. The platform uses AI-powered tool recognition to simplify the listing process and provides a complete request/approval workflow for managing tool borrowing.
 
 ## Product Overview
 
