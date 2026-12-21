@@ -12,6 +12,19 @@ import { checkAgain, fieldsOf, publish, saveFields, skip } from "@/hooks/useTool
 import { cn } from "@/lib/utils";
 import { alternativesOf, isChecking, type DraftItem } from "@/types/toolDraft";
 import { DRAFT_FIELDS, type AnalysisAlternative, type CategoryOption, type DraftField, type DraftFields } from "@/utils/draftRules";
+import { fly, photoCopy } from "@/components/motion/fly";
+import { ScanOverlay } from "@/components/motion/ScanOverlay";
+import {
+  EASE,
+  FIELD_MS,
+  LABEL_CHIP_MS,
+  MAX_LABEL_CHIPS,
+  MOMENT_MS,
+  PARTS,
+  calm,
+  fieldDelay,
+  labelChipDelay,
+} from "@/utils/motionTimings";
 import { useAddTools } from "./AddToolsSheet";
 import { NameSuggestions, UnsureFlag } from "./UnsureFlag";
 import { VisibilityPicker, type GroupOption } from "./VisibilityPicker";
@@ -36,11 +49,66 @@ const chip = (active: boolean) =>
     active ? "bg-primary text-primary-foreground" : "bg-card text-foreground shadow-card hover:bg-secondary",
   );
 
-const AiMark = () => (
-  <span className="inline-flex items-center text-brand" title="Filled by AI">
+/** Answers already revealed once, so going Back to a tool does not replay its reveal. */
+const revealedAnswers = new Set<string>();
+const answerKey = (draft: NonNullable<DraftItem["draft"]>) => `${draft.id}:${draft.image_path ?? ""}`;
+
+interface Reveal {
+  /** The fields the AI's answer is filling in right now, in the order they appear. */
+  fields: DraftField[];
+  /** What the AI recognised, shown as chips on the photo. */
+  labels: string[];
+}
+const NO_REVEAL: Reveal = { fields: [], labels: [] };
+
+const revealOf = (item: DraftItem, eligible: (field: DraftField) => boolean): Reveal => {
+  const draft = item.draft;
+  if (!draft || isChecking(item) || revealedAnswers.has(answerKey(draft))) return NO_REVEAL;
+  const incoming = fieldsOf(draft);
+  const filledByAi = draft.ai_filled ?? [];
+  const fields = DRAFT_FIELDS.filter((field) => filledByAi.includes(field) && !!incoming[field] && eligible(field));
+  const power = incoming.power_source;
+  const labels =
+    item.stage === "ready"
+      ? [
+          fields.includes("name") ? incoming.name : null,
+          fields.includes("brand") ? incoming.brand : null,
+          fields.includes("power_source") && power
+            ? (toolPowerSourceLabels[power as keyof typeof toolPowerSourceLabels] ?? power)
+            : null,
+        ]
+          .filter((label): label is string => !!label)
+          .slice(0, MAX_LABEL_CHIPS)
+      : [];
+  return fields.length > 0 ? { fields, labels } : NO_REVEAL;
+};
+
+const AiMark = ({ delay }: { delay?: number | undefined }) => (
+  <span
+    className={cn("inline-flex items-center text-brand", delay !== undefined && "calm-pop")}
+    style={delay === undefined ? undefined : calm(delay, FIELD_MS)}
+    title="Filled by AI"
+  >
     <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
     <span className="sr-only">Filled by AI</span>
   </span>
+);
+
+const FieldLabel = ({
+  ai,
+  delay,
+  htmlFor,
+  children,
+}: {
+  ai: boolean;
+  delay: number | undefined;
+  htmlFor?: string;
+  children: ReactNode;
+}) => (
+  <div className="mb-1.5 flex items-center gap-1.5 text-sm font-semibold text-muted-foreground">
+    {htmlFor ? <label htmlFor={htmlFor}>{children}</label> : <span>{children}</span>}
+    {ai && <AiMark delay={delay} />}
+  </div>
 );
 
 const SECTIONS: Array<{ field: DraftField; label: string; placeholder: string; single?: boolean }> = [
@@ -62,6 +130,12 @@ export const ReviewCard = ({ item, position, total, isLast, categories, groups, 
   const [problem, setProblem] = useState<string | null>(null);
   const [busy, setBusy] = useState<"save" | "skip" | null>(null);
   const touched = useRef(new Set<DraftField>());
+  // A tool that was already checked reveals its answer the first time its card opens.
+  const [{ fields: reveal, labels }, setRevealing] = useState<Reveal>(() => revealOf(item, () => true));
+  const valuesRef = useRef(values);
+  valuesRef.current = values;
+  const photoRef = useRef<HTMLImageElement>(null);
+  const segmentRef = useRef<HTMLSpanElement>(null);
 
   const pending = isChecking(item);
   const stored = fieldsOf(item.draft);
@@ -73,14 +147,53 @@ export const ReviewCard = ({ item, position, total, isLast, categories, groups, 
   // When the AI answers, its values drop into the fields that are still empty and untouched.
   useEffect(() => {
     const incoming = fieldsOf(item.draft);
-    setValues((current) => {
-      const next = { ...current };
-      for (const field of DRAFT_FIELDS) {
-        if (!touched.current.has(field) && !current[field]?.trim() && incoming[field]) next[field] = incoming[field];
-      }
-      return next;
-    });
-  }, [item.draft]);
+    const current = valuesRef.current;
+    const arriving = DRAFT_FIELDS.filter(
+      (field) => !touched.current.has(field) && !current[field]?.trim() && !!incoming[field],
+    );
+    if (arriving.length > 0) {
+      setValues((before) => {
+        const next = { ...before };
+        for (const field of arriving) if (!before[field]?.trim()) next[field] = incoming[field];
+        return next;
+      });
+    }
+
+    // The first time an answer is on screen, the fields it filled are revealed one after another.
+    const next = revealOf(
+      item,
+      (field) => !touched.current.has(field) && (arriving.includes(field) || current[field] === incoming[field]),
+    );
+    if (item.draft && !isChecking(item)) revealedAnswers.add(answerKey(item.draft));
+    if (next !== NO_REVEAL) setRevealing(next);
+  }, [item, item.draft]);
+
+  // The reveal classes come off when it is over, so later taps on a chip do not replay it.
+  useEffect(() => {
+    if (reveal.length === 0) return;
+    const timer = setTimeout(() => setRevealing((now) => ({ ...now, fields: [] })), MOMENT_MS.fieldsFill + 50);
+    return () => clearTimeout(timer);
+  }, [reveal]);
+
+  /** When this field's part of the reveal starts, or undefined when it is not being revealed. */
+  const revealDelay = (field: DraftField) => {
+    const index = reveal.indexOf(field);
+    return index < 0 ? undefined : fieldDelay(index);
+  };
+  const fieldMotion = (field: DraftField) => {
+    const delay = revealDelay(field);
+    return delay === undefined ? {} : { className: "calm-field bg-card", style: calm(delay, FIELD_MS) };
+  };
+  const shimmer = (field: DraftField) => {
+    const delay = revealDelay(field);
+    return delay === undefined ? null : (
+      <span className="calm-shimmer" style={{ animationDelay: `0ms, ${delay}ms` }} aria-hidden="true" />
+    );
+  };
+  const chipMotion = (field: DraftField, active: boolean) => {
+    const delay = revealDelay(field);
+    return active && delay !== undefined ? { className: "calm-chip-on", style: calm(delay, FIELD_MS) } : {};
+  };
 
   const set = (field: DraftField, value: string | null) => {
     touched.current.add(field);
@@ -116,13 +229,28 @@ export const ReviewCard = ({ item, position, total, isLast, categories, groups, 
     }
     setBusy("save");
     setProblem(null);
+    // Measured now: once the tool is saved this card is already gone.
+    const photo = photoRef.current?.getBoundingClientRect();
+    const segment = segmentRef.current?.getBoundingClientRect();
     const result = await publish(item.key, values, hidden);
     setBusy(null);
     if (!result.ok) {
       setProblem(result.message);
       return;
     }
-    toast({ title: `${values.name?.trim()} added` });
+    toast({ title: `${values.name?.trim()} added`, variant: "ink" });
+    // The photo shrinks into this tool's progress segment while the next tool is already usable.
+    if (!isLast && photo && segment && item.previewUrl) {
+      const [start, length] = PARTS.toolAdded.flight;
+      void fly({
+        node: photoCopy(item.previewUrl, "28px"),
+        from: photo,
+        to: new DOMRect(segment.left + segment.width / 2 - 14, segment.top + segment.height / 2 - 14, 28, 28),
+        ms: length,
+        delay: start,
+        easing: EASE.overshoot,
+      });
+    }
     onDone();
   };
 
@@ -138,12 +266,7 @@ export const ReviewCard = ({ item, position, total, isLast, categories, groups, 
     onBack();
   };
 
-  const Label = ({ field, htmlFor, children }: { field: DraftField; htmlFor?: string; children: ReactNode }) => (
-    <div className="mb-1.5 flex items-center gap-1.5 text-sm font-semibold text-muted-foreground">
-      {htmlFor ? <label htmlFor={htmlFor}>{children}</label> : <span>{children}</span>}
-      {isAi(field) && <AiMark />}
-    </div>
-  );
+  const labelProps = (field: DraftField) => ({ ai: isAi(field), delay: revealDelay(field) });
 
   // While the AI is still looking, an empty field shows a soft bar; typing is possible straight away.
   const Waiting = ({ field }: { field: DraftField }) =>
@@ -182,14 +305,35 @@ export const ReviewCard = ({ item, position, total, isLast, categories, groups, 
       {total > 1 && (
         <div className="flex gap-1.5" role="img" aria-label={`Tool ${position} of ${total}`}>
           {Array.from({ length: total }, (_, index) => (
-            <span key={index} className={cn("h-1 flex-1 rounded-full", index < position ? "bg-brand" : "bg-muted")} />
+            <span key={index} className="h-1 flex-1 overflow-hidden rounded-full bg-muted">
+              {index < position && (
+                <span
+                  ref={index === position - 1 ? segmentRef : undefined}
+                  className={cn("block h-full rounded-full bg-brand", index === position - 1 && "calm-seg")}
+                />
+              )}
+            </span>
           ))}
         </div>
       )}
 
       {item.previewUrl ? (
         <div className="relative aspect-[4/3] overflow-hidden rounded-[28px] bg-muted">
-          <img src={item.previewUrl} alt="Your photo of the tool" className="h-full w-full object-cover" />
+          <img ref={photoRef} src={item.previewUrl} alt="Your photo of the tool" className="h-full w-full object-cover" />
+          {pending && <ScanOverlay />}
+          {labels.length > 0 && !pending && (
+            <ul className="pointer-events-none absolute left-3 top-3 flex max-w-[85%] flex-wrap gap-1.5" aria-hidden="true">
+              {labels.map((label, index) => (
+                <li
+                  key={label}
+                  className="calm-rise rounded-full bg-card/95 px-2.5 py-1 text-xs font-bold text-foreground shadow-card"
+                  style={calm(labelChipDelay(index), LABEL_CHIP_MS)}
+                >
+                  {label}
+                </li>
+              ))}
+            </ul>
+          )}
           <div className="absolute inset-x-3 bottom-3 flex flex-wrap items-end justify-between gap-2">
             <button
               type="button"
@@ -255,10 +399,10 @@ export const ReviewCard = ({ item, position, total, isLast, categories, groups, 
         }}
       >
         <div>
-          <Label field="name" htmlFor={`${formId}-name`}>
+          <FieldLabel {...labelProps("name")} htmlFor={`${formId}-name`}>
             Name
-          </Label>
-          <div className="relative">
+          </FieldLabel>
+          <div {...fieldMotion("name")} className={cn("relative", fieldMotion("name").className)}>
             <Input
               id={`${formId}-name`}
               value={values.name ?? ""}
@@ -269,6 +413,7 @@ export const ReviewCard = ({ item, position, total, isLast, categories, groups, 
               className={cn("h-12", unsure && !values.name && "border-amber bg-amber-soft")}
             />
             <Waiting field="name" />
+            {shimmer("name")}
           </div>
           {errors.name && (
             <p id={`${formId}-name-error`} className="mt-1.5 text-sm font-medium text-destructive">
@@ -284,10 +429,10 @@ export const ReviewCard = ({ item, position, total, isLast, categories, groups, 
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
-            <Label field="brand" htmlFor={`${formId}-brand`}>
+            <FieldLabel {...labelProps("brand")} htmlFor={`${formId}-brand`}>
               Brand
-            </Label>
-            <div className="relative">
+            </FieldLabel>
+            <div {...fieldMotion("brand")} className={cn("relative", fieldMotion("brand").className)}>
               <Input
                 id={`${formId}-brand`}
                 value={values.brand ?? ""}
@@ -297,13 +442,17 @@ export const ReviewCard = ({ item, position, total, isLast, categories, groups, 
                 className="h-12"
               />
               <Waiting field="brand" />
+              {shimmer("brand")}
             </div>
           </div>
           <div>
-            <Label field="tool_type" htmlFor={`${formId}-type`}>
+            <FieldLabel {...labelProps("tool_type")} htmlFor={`${formId}-type`}>
               Tool type
-            </Label>
-            <div className={cn("rounded-md", unsure && !values.tool_type && "ring-1 ring-amber")}>
+            </FieldLabel>
+            <div
+              {...fieldMotion("tool_type")}
+              className={cn("rounded-md", unsure && !values.tool_type && "ring-1 ring-amber", fieldMotion("tool_type").className)}
+            >
               <ToolTypeSelect
                 id={`${formId}-type`}
                 value={values.tool_type}
@@ -315,9 +464,10 @@ export const ReviewCard = ({ item, position, total, isLast, categories, groups, 
         </div>
 
         <div>
-          <Label field="category_id" htmlFor={`${formId}-category`}>
+          <FieldLabel {...labelProps("category_id")} htmlFor={`${formId}-category`}>
             Category
-          </Label>
+          </FieldLabel>
+          <div {...fieldMotion("category_id")}>
           <Select value={values.category_id ?? ""} onValueChange={(value) => set("category_id", value)}>
             <SelectTrigger
               id={`${formId}-category`}
@@ -335,6 +485,7 @@ export const ReviewCard = ({ item, position, total, isLast, categories, groups, 
               ))}
             </SelectContent>
           </Select>
+          </div>
           {errors.category_id && (
             <p id={`${formId}-category-error`} className="mt-1.5 text-sm font-medium text-destructive">
               {errors.category_id}
@@ -343,7 +494,7 @@ export const ReviewCard = ({ item, position, total, isLast, categories, groups, 
         </div>
 
         <div>
-          <Label field="condition">Condition</Label>
+          <FieldLabel {...labelProps("condition")}>Condition</FieldLabel>
           <div className="flex flex-wrap gap-2" role="group" aria-label="Condition">
             {Object.entries(toolConditionLabels).map(([value, label]) => (
               <button
@@ -351,7 +502,8 @@ export const ReviewCard = ({ item, position, total, isLast, categories, groups, 
                 type="button"
                 aria-pressed={values.condition === value}
                 onClick={() => set("condition", values.condition === value ? null : value)}
-                className={chip(values.condition === value)}
+                {...chipMotion("condition", values.condition === value)}
+                className={cn(chip(values.condition === value), chipMotion("condition", values.condition === value).className)}
               >
                 {label}
               </button>
@@ -360,7 +512,7 @@ export const ReviewCard = ({ item, position, total, isLast, categories, groups, 
         </div>
 
         <div>
-          <Label field="power_source">Power</Label>
+          <FieldLabel {...labelProps("power_source")}>Power</FieldLabel>
           <div className="flex flex-wrap gap-2" role="group" aria-label="Power">
             {Object.keys(toolPowerSourceLabels).map((value) => (
               <button
@@ -368,7 +520,8 @@ export const ReviewCard = ({ item, position, total, isLast, categories, groups, 
                 type="button"
                 aria-pressed={values.power_source === value}
                 onClick={() => set("power_source", values.power_source === value ? null : value)}
-                className={chip(values.power_source === value)}
+                {...chipMotion("power_source", values.power_source === value)}
+                className={cn(chip(values.power_source === value), chipMotion("power_source", values.power_source === value).className)}
               >
                 <PowerSourceIcon source={value} showLabel />
               </button>
@@ -394,7 +547,7 @@ export const ReviewCard = ({ item, position, total, isLast, categories, groups, 
                 >
                   <span className="min-w-0">
                     <span className="flex items-center gap-1.5 text-sm font-semibold">
-                      {label} {isAi(field) && <AiMark />}
+                      {label} {isAi(field) && <AiMark delay={revealDelay(field)} />}
                     </span>
                     {!open && (
                       <span className="block truncate text-sm text-muted-foreground">

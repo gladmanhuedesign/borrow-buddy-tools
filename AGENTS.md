@@ -31,6 +31,10 @@
 - Colours, shadows and radii come from the theme tokens in `src/styles.css` (Tailwind v4, no `tailwind.config.ts`) (including status tokens `brand`, `danger`, `warning` and their `-soft` backgrounds); components never use raw colour utilities. Why: one visual style across the app.
 - Signed-in pages get their title from the shared header: set it with `usePageHeader` (`src/components/layout/page-header-context.ts`) instead of rendering an `<h1>`; `Layout` supplies a per-route default. Why: one header component, one `<h1>` per page.
 
+## Motion
+- Animation timings come from `src/utils/motionTimings.ts` (its test caps every one-off moment) and the looks from the `calm-*` classes in `src/styles.css`; moving pieces live in `src/components/motion`, with no animation library. Why: one place keeps every moment inside the time limit, and the single reduced-motion rule there turns all `calm-*` classes into a fade.
+- Anything that flies over the page goes through `fly()` and never takes taps; the screen underneath changes first, the animation follows. Why: no animation may block a tap.
+
 ## Routing (TanStack Start)
 - Each page is a file under `src/routes`; the page component stays in `src/pages`. Public marketing pages sit under `_marketing`, signed-in pages under `_authenticated/_app`. Why: the `_authenticated` layout holds `RequireAuth`, so a page placed there cannot be reached signed out.
 - Navigation imports come from `@/lib/router-compat` (`Link`, `Navigate`, `useNavigate`, `useParams`, `useSearchParams`, `useLocation`), not straight from `@tanstack/react-router`. Why: existing call sites use react-router calling conventions, and a bare-string `navigate` on the TanStack import does nothing.

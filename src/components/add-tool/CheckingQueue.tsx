@@ -103,7 +103,7 @@ export const CheckingQueue = ({ items, onStart, onTakeAnother, onDismiss }: Chec
             ) : isChecking(item) ? (
               <Loader2 className="mr-2 h-5 w-5 animate-spin text-brand" aria-hidden="true" />
             ) : item.stage === "ready" || item.outcome === "saved" ? (
-              <span className="mr-2 flex h-6 w-6 items-center justify-center rounded-full bg-brand-soft text-brand-strong">
+              <span className="calm-pop mr-2 flex h-6 w-6 items-center justify-center rounded-full bg-brand-soft text-brand-strong">
                 <Check className="h-3.5 w-3.5" aria-hidden="true" />
               </span>
             ) : (

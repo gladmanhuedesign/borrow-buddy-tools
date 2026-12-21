@@ -1,6 +1,7 @@
 import { AlertCircle, Camera, Check, Loader2 } from "lucide-react";
 import type { DraftItem } from "@/types/toolDraft";
 import { isChecking } from "@/types/toolDraft";
+import { ScanOverlay } from "@/components/motion/ScanOverlay";
 import { cn } from "@/lib/utils";
 
 const statusText = (item: DraftItem) =>
@@ -24,9 +25,12 @@ export const ShotThumb = ({ item, className, badge = true }: { item: DraftItem; 
         <Camera className="h-5 w-5" aria-hidden="true" />
       </span>
     )}
+    {isChecking(item) && item.previewUrl && <ScanOverlay size="sm" />}
     {badge && (
       <span
+        key={item.outcome === "saved" || item.stage === "ready" ? "check" : isChecking(item) ? "wait" : "flag"}
         className={cn(
+          !isChecking(item) && "calm-pop",
           "absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-full",
           item.outcome === "saved" || item.stage === "ready"
             ? "bg-brand text-brand-foreground"

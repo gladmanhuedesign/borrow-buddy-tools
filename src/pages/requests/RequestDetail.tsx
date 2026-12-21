@@ -1,5 +1,8 @@
 import { uniqueChannelName } from "@/utils/realtimeChannel";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
+import { ApprovedMoment } from "@/components/motion/ApprovedMoment";
+import { useNotifications } from "@/hooks/useNotifications";
+import { unseenApproval } from "@/utils/approvedMoment";
 import { useParams, useNavigate } from "@/lib/router-compat";
 import { useToolPhotos } from "@/hooks/useToolPhotos";
 import { Button } from "@/components/ui/button";
@@ -36,6 +39,7 @@ interface RequestDetail {
   start_date: string;
   end_date: string;
   message: string | null;
+  requester_id: string;
   created_at: string;
   updated_at: string;
   picked_up_at: string | null;
@@ -57,10 +61,12 @@ interface RequestDetail {
     } | null;
     profiles: {
       display_name: string;
+      avatar_url: string | null;
     } | null;
   } | null;
   profiles: {
     display_name: string;
+    avatar_url: string | null;
   } | null;
 }
 
@@ -88,6 +94,31 @@ const RequestDetail = () => {
   const [returnNotes, setReturnNotes] = useState("");
   const [sendingMessage, setSendingMessage] = useState(false);
   const [processingAction, setProcessingAction] = useState(false);
+  const { notifications, markAsRead } = useNotifications();
+  const [playApproved, setPlayApproved] = useState(false);
+  const messageBox = useRef<HTMLTextAreaElement>(null);
+
+  // The borrower's first look at an approval plays the "said yes" moment once, then the notice counts as read.
+  const approvalNotice = unseenApproval({
+    notifications,
+    requestId: request?.id,
+    userId: currentUser?.id,
+    requesterId: request?.requester_id,
+    status: request?.status,
+  });
+  useEffect(() => {
+    if (!approvalNotice) return;
+    setPlayApproved(true);
+    // The approval can arrive while this page is open and still says pending.
+    setRequest((current) => (current?.status === "pending" ? { ...current, status: "approved" } : current));
+    void markAsRead(approvalNotice);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [approvalNotice]);
+
+  const openMessages = () => {
+    messageBox.current?.scrollIntoView({ block: "center" });
+    messageBox.current?.focus({ preventScroll: true });
+  };
 
   useEffect(() => {
     if (!currentUser || !id) return;
@@ -105,6 +136,7 @@ const RequestDetail = () => {
             start_date,
             end_date,
             message,
+            requester_id,
             created_at,
             updated_at,
             picked_up_at,
@@ -125,11 +157,13 @@ const RequestDetail = () => {
                 name
               ),
               profiles:owner_id (
-                display_name
+                display_name,
+                avatar_url
               )
             ),
             profiles:requester_id (
-              display_name
+              display_name,
+              avatar_url
             )
           `)
           .eq('id', id)
@@ -465,6 +499,21 @@ const RequestDetail = () => {
         <RequestStatusBadge status={request.status} />
       </div>
 
+      {isRequester && request.status === "approved" && request.tools && (
+        <ApprovedMoment
+          requestId={request.id}
+          toolName={request.tools.name}
+          toolPhotoUrl={toolPhoto.url}
+          ownerName={request.tools.profiles?.display_name ?? "The owner"}
+          ownerAvatarUrl={request.tools.profiles?.avatar_url}
+          borrowerName={request.profiles?.display_name ?? "You"}
+          borrowerAvatarUrl={request.profiles?.avatar_url}
+          pickupDate={request.start_date}
+          animate={playApproved}
+          onMessage={openMessages}
+        />
+      )}
+
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 space-y-6">
           <Card>
@@ -571,6 +620,7 @@ const RequestDetail = () => {
                 
                 <div className="flex space-x-2">
                   <Textarea
+                    ref={messageBox}
                     value={messageText}
                     onChange={(e) => setMessageText(e.target.value)}
                     onKeyDown={(e) => {

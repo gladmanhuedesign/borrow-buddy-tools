@@ -1,7 +1,9 @@
-import { Camera, Check } from "lucide-react";
+import { Camera } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/lib/router-compat";
 import type { DraftItem } from "@/types/toolDraft";
+import { CheckDraw } from "@/components/motion/CheckDraw";
+import { PARTS, calm, settleDelay } from "@/utils/motionTimings";
 import { ShotThumb } from "./ShotThumb";
 
 interface DoneScreenProps {
@@ -17,7 +19,7 @@ export const DoneScreen = ({ items, onAddMore }: DoneScreenProps) => {
   return (
     <div className="mx-auto max-w-xl space-y-6 text-center">
       <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-brand-soft text-brand-strong">
-        <Check className="h-8 w-8" aria-hidden="true" />
+        <CheckDraw className="h-8 w-8" style={calm(200, 400)} />
       </span>
       <div>
         <h2 className="text-3xl font-extrabold">
@@ -32,8 +34,8 @@ export const DoneScreen = ({ items, onAddMore }: DoneScreenProps) => {
 
       {saved.length > 0 && (
         <ul className="grid grid-cols-2 gap-3 text-left" aria-label="Tools added">
-          {saved.map((item) => (
-            <li key={item.key}>
+          {saved.map((item, index) => (
+            <li key={item.key} className="calm-settle" style={calm(settleDelay(index, saved.length), PARTS.toolAdded.settle[1])}>
               <Link
                 to={`/tools/${item.toolId}`}
                 className="block rounded-3xl bg-card p-2 shadow-card focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-ring"

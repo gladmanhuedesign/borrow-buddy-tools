@@ -1,5 +1,10 @@
-import { useState, useEffect } from "react";
-import { useParams, useNavigate } from "@/lib/router-compat";
+import { useState, useEffect, useRef } from "react";
+import { Link, useParams, useNavigate } from "@/lib/router-compat";
+import { UserAvatar } from "@/components/ui/user-avatar";
+import { fly } from "@/components/motion/fly";
+import { firstName } from "@/utils/approvedMoment";
+import { EASE, PARTS, calm } from "@/utils/motionTimings";
+import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { usePageHeader } from "@/components/layout/page-header-context";
 import { useAuth } from "@/contexts/AuthContext";
@@ -45,6 +50,45 @@ const ToolDetail = () => {
   const [toolTypeSlug, setToolTypeSlug] = useState<string | null>(null);
   const { labelFor } = useToolTypes();
   const [categories, setCategories] = useState<ToolCategory[]>([]);
+  const [owner, setOwner] = useState<{ name: string; avatarUrl: string | null } | null>(null);
+  const [sentRequestId, setSentRequestId] = useState<string | null>(null);
+  const [ownerPulse, setOwnerPulse] = useState(false);
+  const requestSpot = useRef<HTMLDivElement>(null);
+  const ownerSpot = useRef<HTMLSpanElement>(null);
+
+  // Request sent: a small green bubble carries the tool's photo from the button to its owner.
+  const showRequestSent = (requestId: string, photoUrl: string | null | undefined) => {
+    const from = requestSpot.current?.getBoundingClientRect();
+    const to = ownerSpot.current?.getBoundingClientRect();
+    setSentRequestId(requestId);
+    if (!from || !to) return;
+    const bubble = document.createElement("span");
+    Object.assign(bubble.style, {
+      borderRadius: "9999px",
+      background: "var(--brand)",
+      padding: "3px",
+      boxShadow: "var(--shadow-elevated)",
+      overflow: "hidden",
+    });
+    if (photoUrl) {
+      const image = document.createElement("img");
+      image.src = photoUrl;
+      image.alt = "";
+      Object.assign(image.style, { width: "100%", height: "100%", objectFit: "cover", borderRadius: "9999px", display: "block" });
+      bubble.appendChild(image);
+    }
+    const size = 44;
+    const [start, length] = PARTS.requestSent.flight;
+    void fly({
+      node: bubble,
+      from: new DOMRect(from.left + from.width / 2 - size / 2, from.top + from.height / 2 - size / 2, size, size),
+      to: new DOMRect(to.left + to.width / 2 - 14, to.top + to.height / 2 - 14, 28, 28),
+      ms: length,
+      delay: start,
+      easing: EASE.inOut,
+    });
+    setOwnerPulse(true);
+  };
 
   useEffect(() => {
     const fetchCategories = async () => {
@@ -79,7 +123,8 @@ const ToolDetail = () => {
           .select(`
             *,
             profiles:owner_id (
-              display_name
+              display_name,
+              avatar_url
             )
           `)
           .eq('id', id)
@@ -132,6 +177,7 @@ const ToolDetail = () => {
         
         setTool(mappedTool);
         setToolTypeSlug(toolData.tool_type ?? null);
+        setOwner(toolData.profiles ? { name: toolData.profiles.display_name, avatarUrl: toolData.profiles.avatar_url } : null);
         
         // Check if current user is the owner
         if (currentUser && toolData.owner_id === currentUser.id) {
@@ -311,26 +357,52 @@ const ToolDetail = () => {
                 </div>
               )}
               
+              {!isOwner && owner && (
+                <div className="flex items-center justify-between gap-3">
+                  <span className="text-muted-foreground">Owner</span>
+                  <span className="flex min-w-0 items-center gap-2">
+                    <span
+                      ref={ownerSpot}
+                      className={cn("rounded-full", ownerPulse && "calm-pulse")}
+                      style={ownerPulse ? calm(...PARTS.requestSent.pulse) : undefined}
+                    >
+                      <UserAvatar displayName={owner.name} avatarUrl={owner.avatarUrl} size="sm" />
+                    </span>
+                    <span className="truncate">{owner.name}</span>
+                  </span>
+                </div>
+              )}
+
               {!isOwner && (
                 <div className="mt-6 pt-4 border-t">
-                  <Button
-                    className="w-full"
-                    disabled={tool.status !== "available"}
-                    onClick={() => setRequestDialogOpen(true)}
-                  >
-                    {tool.status === "available" ? (
-                      "Request to Borrow"
+                  <div ref={requestSpot}>
+                    {sentRequestId ? (
+                      <Button asChild variant="secondary" className="calm-fade h-auto min-h-11 w-full whitespace-normal">
+                        <Link to={`/requests/${sentRequestId}`}>
+                          Request sent · {firstName(owner?.name)} will reply
+                        </Link>
+                      </Button>
                     ) : (
-                      <>
-                        <AlertCircle className="mr-2 h-4 w-4" /> Not Available
-                      </>
+                      <Button
+                        className="w-full"
+                        disabled={tool.status !== "available"}
+                        onClick={() => setRequestDialogOpen(true)}
+                      >
+                        {tool.status === "available" ? (
+                          "Request to Borrow"
+                        ) : (
+                          <>
+                            <AlertCircle className="mr-2 h-4 w-4" /> Not Available
+                          </>
+                        )}
+                      </Button>
                     )}
-                  </Button>
+                  </div>
                   <RequestToolDialog
                     tool={tool}
                     open={requestDialogOpen}
                     onOpenChange={setRequestDialogOpen}
-                    onCreated={() => navigate("/requests")}
+                    onCreated={(requestId) => showRequestSent(requestId, photo.url)}
                   />
                 </div>
               )}
