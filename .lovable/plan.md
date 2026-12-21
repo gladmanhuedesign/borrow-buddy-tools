@@ -15,7 +15,7 @@ Phase A1 (drafts, scanner changes, website add-tool flow) and Phase A2 (six moti
 | After sending a request you stay on the tool page; the button becomes "Request sent · Sam will reply" and opens the request | Same |
 | Tool page has an Owner line with avatar, where the bubble lands | The phone's tool page already has this Owner row; the bubble lands there |
 | Approved card "Sam said yes · pick up Sat 10 Jan" (date only, no address) with Add to calendar and Message Sam stays on the request page while approved; the animation plays only the first time the borrower sees it | Same, on a new request page |
-| The fields-fill-in reveal plays once per tool, the first time its card opens | Same |
+| The reveal plays once per tool, when its card first opens | Same |
 | Tool added: the photo flies to its progress segment during review; tools settle with a check on the done screen; dark toast "Hammer drill added" | Same |
 
 One difference: the phone's camera stays open, so the flash and the shrink into the tray play on the shutter, as on your motion board.
@@ -26,7 +26,7 @@ One difference: the phone's camera stays open, so the flash and the shrink into 
 - Sheet, native camera that stays open with a tray and "Done · 3", photo library (multi-select, up to 20), add without a photo.
 - Shrink and convert photos on the phone, save each as a draft, check 3 at a time, review (the AI never overwrites your typing), amber flag with names to tap under 70%, done screen.
 - "Drafts · N" in My Tools with Review and delete.
-- The phone stops falling back to the old long description when a tool has no short one (matches the website and your earlier rule).
+- The phone stops falling back to the old long description, as on the website.
 
 ### B2: requesting and messages
 - "Request" on another person's tool page: start date, end date, optional note. Only shown when the backend says you may request that tool.
@@ -61,8 +61,6 @@ One difference: the phone's camera stays open, so the flash and the shrink into 
 6. Upload to TestFlight. This is also the native rebuild: it builds the app fresh with the camera, photo library, photo shrinking and share sheet, the permission texts, push, and the HasIt icon and splash.
 7. In App Store Connect, add yourself as a tester and install from the TestFlight app.
 
-Every later phone change needs a new Upload to TestFlight to reach testers.
-
 ## Estimate
 
 Ranges lean on your two real figures (A1 2.8, A2 11.5); I cannot see credit use from here.
@@ -90,7 +88,6 @@ Operations (`src/routes/api/public/`, shapes in `src/lib/api-schemas/phone.ts`):
 - Only additions, so `API_VERSION` stays.
 - First check in B1: a 1600 px photo passes through an operation in one piece; fallback is a one-time upload link.
 - Push (B2), one migration: enable `pg_net`; table `push_devices` (owner, token, platform) with owner-only access, registered through `claim_push_device()` so a token moves when another person signs in on the same phone; `notifications.pushed_at`; an after-insert trigger on `notifications` for `request_approved` that posts the notice id to a new edge function `send-approval-push`. The function claims the notice once (`pushed_at`), reads the borrower's tokens with the service role, signs with the Apple key, sends, and deletes tokens Apple reports gone. It trusts only the id, so no secret sits in the database. Operations `registerPushDevice` and `unregisterPushDevice` in `push-devices.ts`. Secrets `APNS_KEY_P8`, `APNS_KEY_ID`, `APPLE_TEAM_ID`.
-- No other database change; the existing edge functions are unchanged.
 
 Phone files:
 - B1: `expo/app/add-tool/*` (camera, checking, review, done), the tab action, `expo/components/add-tool/*`, `expo/lib/drafts.ts`, `expo/lib/prepare-photo.ts`, My Tools, `expo/app.json` (camera and photo purpose texts; microphone off).
