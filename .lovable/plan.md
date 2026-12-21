@@ -7,7 +7,6 @@ Nothing is built or published until you approve. Order: Phase A1, A2, then B. Th
 - The AI is given a category list that does not match your categories (it offers "Garden & Outdoor", "Ladders & Scaffolding", "Safety Equipment"; yours are Garden, Electronics, Kitchen, Sports Equipment and so on). So the category often comes back empty and blocks saving. The plan fixes this by giving the AI your real list.
 - The screen asks for Condition but never saves it. The plan saves it.
 - Nothing in the app calls `batch-analyze-tools`; it only fills brand and power on older tools. It stays unchanged.
-- The current amber in the theme is #7A4F00 on #FFF4D6, not your #B7791F / #FBF1DE.
 
 ## Phases
 
@@ -15,17 +14,23 @@ Nothing is built or published until you approve. Order: Phase A1, A2, then B. Th
 1. "Snap a tool" (header, dashboard, My Tools, group page) opens the "Add tools" sheet: Take photos / Choose from photos (up to 20) / Add without a photo. Each choice has its own picker, so the shared-input bug goes away.
 2. Take photos: opens the phone's camera, returns to the tray after each shot, each shot shows spinner then check, button "Done · 3".
 3. Each photo is shrunk to about 1600 px and turned into JPEG on the device, uploaded, saved as a draft, then checked. Three are checked at once; "Start reviewing · 3 ready" appears with the first result.
-4. Review one tool at a time: "Tool 1 of 5", progress segments, Retake, Skip, "AI filled · 94% sure", sparkles on AI-filled fields, chips for Condition and Power, collapsed sections, "Who can see it: All 3 groups · Change", "Save & next".
+4. Review one tool at a time: "Tool 1 of 5", progress segments, Retake, Skip, "AI filled · 94% sure", sparkles on AI-filled fields, chips for Condition (New, Excellent, Good, Fair, Worn) and Power, collapsed sections, "Who can see it: All 3 groups · Change", "Save & next".
 5. Low confidence: amber flag, empty name, 2–3 names to tap.
 6. Done screen: "4 tools added", skipped ones listed as drafts, Add more / See my tools.
 7. One photo goes straight to the review card with skeleton fields; anything you typed is never overwritten.
-8. My Tools gets a "Drafts" row; a draft opens the review card.
+8. My Tools gets a "Drafts" row; a draft opens the review card. Drafts stay until you delete them; nothing is cleaned up automatically.
+9. Fixed along the way: the AI gets your real category list, and Condition is saved.
 
 **Phase A2: website motion** for all six moments.
 
-**Phase B: phone app (Expo)**: the same flow with the native camera and photo library, drafts in My Tools, and the motion with haptics.
+**Phase B: phone app (Expo)**
+1. The same add-tool flow with the native camera and photo library, and drafts in My Tools.
+2. Requesting a tool from the phone: a "Request" button on another person's tool page, with dates and an optional note, following the same visibility rule as the website.
+3. Messages on a request: a request page with its messages and a box to write one.
+4. All six motion moments with haptics, including "Request sent" and "Request approved" (Add to calendar / Message, which opens the request's messages).
+5. The phone stops falling back to the old long description when a tool has no short one, to match the website.
 
-## Drafts: proposed design
+## Drafts (agreed)
 
 A separate `tool_drafts` table, not a status on `tools`.
 
@@ -42,31 +47,20 @@ Yes, `analyze-tool-image` can return alternatives. Changes to it:
 - uses your real categories
 - when given a draft, checks the draft is yours and writes the answer into it, so a result is kept even if the page is closed mid-check
 
-Suggested threshold: **below 70** shows the amber flag and leaves the name empty; 70 and above shows "AI filled · N% sure". A missing tool type is also marked amber on its own field. The score is the model's own estimate, not a measured accuracy, so I'd store it on each draft and adjust the threshold after real use.
+Threshold (agreed): **below 70** shows the amber flag and leaves the name empty; 70 and above shows "AI filled · N% sure". A missing tool type is also marked amber on its own field. The score is the model's own estimate, not a measured accuracy, so it is stored on each draft and the threshold can be adjusted after real use.
 
 The AI answers once, not word by word. The chips and typed-in text are a reveal of that one answer.
 
 ## What I can't do, or that differs from the boards
 
 - **Website camera:** a browser photo input cannot stay open; each shot opens the camera and comes back to the tray, as you described. Only the phone app has the always-open camera.
-- **"pick up Sat 10 Jan, 10am":** requests store dates only, so the line would read "pick up Sat 10 Jan".
+- **Pickup line:** date only, "pick up Sat 10 Jan", as agreed.
 - **"Elm Street · 2 houses down":** there are no addresses in the app; the board line is left out.
-- **Request sent on the phone app:** the phone app cannot create a request yet, and has no messages. Phase B plays "Request approved" on the phone; "Request sent" and "Message Sam" need the request flow built first (see questions).
-- **Amber text:** #B7791F on #FBF1DE is about 3.2:1, under your 4.5:1 rule. I'd use #B7791F for icons and borders and the existing darker amber for the words.
-- **Timing clash:** six fields at 0.35s apart take about 2s, over your 1.2s limit (see questions).
+- **Fields fill in:** about 0.2s apart so the whole reveal fits in 1.2s, as agreed.
+- **Amber:** #B7791F for icons and borders, the existing darker amber for words, as agreed.
+- **Add to calendar on the phone:** it opens the phone's share sheet with a calendar file, so no calendar permission is needed.
 - **Testing:** I can't sign in as you, and I can't try a real iPhone camera or a real HEIC photo. I'll check with sample data in the browser and Quick view; your signed-in run is the real test.
-- **New native build:** the camera and photo library are native parts. The phone app needs a rebuild (up to about 15 minutes) and a fresh Upload to TestFlight, and the website must be published first so the app can reach the new draft operations.
-
-## Questions before I start
-
-1. Is the separate drafts table fine, or do you prefer a status on tools?
-2. Is 70 the right starting threshold?
-3. Condition chips: your board shows four (Like new, Good, Fair, Worn); the app has five (New, Excellent, Good, Fair, Worn). Keep five, or go to four?
-4. Fields fill in: keep 0.35s apart (about 2s in total, taps never blocked), or tighten to fit 1.2s?
-5. Pickup time: date only, or should requests gain a pickup time?
-6. Phone request flow (create a request, messages) as a later Phase C, or part of Phase B?
-7. Drafts never reviewed: keep until you delete them, or remove after 30 days?
-8. Your earlier rule says cards never fall back to the old long description, but the phone app still does when the short one is empty. Phase B touches that code: remove the fallback, or keep it?
+- **New native build:** the camera and photo library are native parts. Phase B needs a rebuild of the phone app (up to about 15 minutes) and a fresh Upload to TestFlight, and the website must be published first so the app can reach the new draft operations.
 
 ## Technical details
 
@@ -98,31 +92,28 @@ No change to `tools`, its policies, `tool_shared_groups` or matching.
 - new `src/components/add-tool/`: `AddToolsSheet`, `ShotTray`, `CheckingQueue`, `ReviewCard`, `UnsureFlag`, `VisibilityPicker`, `DoneScreen`
 - new `src/hooks/useToolDrafts.ts`, `src/utils/preparePhoto.ts`, `src/utils/analysisQueue.ts` (3 at once, retry on rate limit), each with a test
 - `src/types/toolDraft.ts`, `src/pages/tools/Tools.tsx` (Drafts row), `TopHeader.tsx`, `QuickActions.tsx`, `GroupDetail.tsx` (open the sheet)
-- `src/styles.css`: amber tokens
+- `src/styles.css`: amber icon/border token #B7791F and soft #FBF1DE; amber text keeps the existing darker token
 
 **Website files (A2)**
 - new `src/components/motion/` (scan line, field reveal, fly-to, check draw, ring burst), keyframes in `src/styles.css`, one reduced-motion switch that turns all of it into fades
 - `RequestToolDialog.tsx`, `ToolDetail.tsx` (request sent), `Requests.tsx`, `RequestDetail.tsx` (approved, with Add to calendar as a calendar file and Message linking to the request's messages)
 
 **Phone files (B)**
-- operations in `src/routes/api/public/`: `tool-drafts.ts`, `tool-drafts.$id.ts`, `tool-drafts.$id.analyze.ts`, `tool-drafts.$id.publish.ts`, `tool-options.ts`; shapes in `src/lib/api-schemas/phone.ts`, loading in `src/lib/phone-api.server.ts`; all new, so installed builds are unaffected
+- operations in `src/routes/api/public/`: `tool-drafts.ts`, `tool-drafts.$id.ts`, `tool-drafts.$id.analyze.ts`, `tool-drafts.$id.publish.ts`, `tool-options.ts`, a create step added to `requests.ts`, `requests.$id.messages.ts` (read, send, mark read); shapes in `src/lib/api-schemas/phone.ts`, loading in `src/lib/phone-api.server.ts`; existing operations keep their shapes, so installed builds are unaffected; the long-description fallback is removed in `phone-api.server.ts`
 - `expo/app/add-tool/`: `camera.tsx`, `checking.tsx`, `review.tsx`, `done.tsx`; the sheet opens from the tab bar's action button
 - `expo/components/add-tool/*`, `expo/components/motion/*`, `expo/lib/drafts.ts`, `expo/lib/prepare-photo.ts`
-- `expo/app/(tabs)/tools.tsx` (drafts), `expo/app/(tabs)/requests.tsx` (approved moment), `expo/app.json` (camera and photo permission texts)
+- `expo/app/tool/[id].tsx` (Request button and dates sheet, request sent), new `expo/app/request/[id].tsx` (details, messages, approved moment), `expo/components/requests/*`, `expo/lib/calendar-file.ts`
+- request creation relies on the database's existing rule (`can_request_tool`) and its notification triggers; no new database change for it
+- `expo/app/(tabs)/tools.tsx` (drafts), `expo/app/(tabs)/requests.tsx` (rows open the request page), `expo/app.json` (camera and photo permission texts)
 
 **Packages**
 - Website: `heic-to`, loaded only when a browser cannot read a HEIC photo itself. No animation library: CSS and the browser's own animation API.
-- Phone: `expo-camera`, `expo-image-picker`, `expo-image-manipulator` (native, need the rebuild). Already installed: `expo-haptics`, `react-native-reanimated`, `react-native-svg`.
-
-## Optional ideas
-
-- A live in-page camera on the website that stays open (needs camera permission in the browser).
-- Tighten tool photo storage: today any signed-in person can replace or delete any tool photo.
+- Phone: `expo-camera`, `expo-image-picker`, `expo-image-manipulator` (native, need the rebuild), `expo-sharing` for the calendar file. Already installed: `expo-haptics`, `react-native-reanimated`, `react-native-svg`.
 
 ## Credit estimate
 
 Estimates only, based on earlier work in this chat (adding the phone tabs cost 4.8); the real cost depends on what the checks turn up.
 - Phase A1: about 10 to 15
 - Phase A2: about 5 to 8
-- Phase B: about 12 to 18
+- Phase B: about 18 to 26 (add-tool flow and motion about 12 to 18, requesting and messages about 6 to 8)
 - AI checks while I test: under 1
